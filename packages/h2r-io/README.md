@@ -6,8 +6,8 @@ NumPy and the standard library (Python >= 3.10), so a method installs it into it
 without the bench and its dependencies.
 
 ```bash
-uv add "h2r-io @ git+ssh://git@github.com/dex-synth/h2r_bench.git@h2r-io-v1#subdirectory=packages/h2r-io"
-# or: pip install "h2r-io @ git+ssh://git@github.com/dex-synth/h2r_bench.git@h2r-io-v1#subdirectory=packages/h2r-io"
+uv add "h2r-io @ git+ssh://git@github.com/DexRetargetBench/h2r-bench.git@h2r-io-v3#subdirectory=packages/h2r-io"
+# or: pip install "h2r-io @ git+ssh://git@github.com/DexRetargetBench/h2r-bench.git@h2r-io-v3#subdirectory=packages/h2r-io"
 ```
 
 Pin a tag (`h2r-io-v<version>`) so the reader matches the formats of the tasks you evaluate on. The

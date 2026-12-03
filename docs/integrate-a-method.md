@@ -34,7 +34,7 @@ standard library (Python ≥ 3.10), so add it to your method's own environment i
 pinned to a tag:
 
 ```bash
-uv add "h2r-io @ git+ssh://git@github.com/dex-synth/h2r_bench.git@h2r-io-v1#subdirectory=packages/h2r-io"
+uv add "h2r-io @ git+ssh://git@github.com/DexRetargetBench/h2r-bench.git@h2r-io-v3#subdirectory=packages/h2r-io"
 # or put the same requirement in your requirements / lock file and install it with pip
 ```
 

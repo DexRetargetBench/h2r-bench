@@ -2,7 +2,7 @@
 
 每个方法的文档记录源码路径、独立环境、输入准备、规划／训练、部署、共同评估和产物。算法与方法专用控制仍由外部 codebase 维护。
 
-各方法的 H2R 入口只读取一个 task 目录，经 [`h2r_io`](../formats.md#加载器-h2r_io) 读取：各方法依赖 `h2r-io` 包，固定在 tag `h2r-io-v1`（ManipTrans 仍携带复制的副本），并使用 `h2r-evaluation-v2` 协议。H2R 适配代码（含方法内 rollout 导出）位于各方法公开 fork 的 `main` 分支：
+各方法的 H2R 入口只读取一个 task 目录，经 [`h2r_io`](../formats.md#加载器-h2r_io) 读取：各方法依赖 `h2r-io` 包，固定在前开发仓库 `dex-synth/h2r_bench` 的 tag `h2r-io-v1`（ManipTrans 仍携带复制的副本；本仓库从 `h2r-io-v3` 起发布，尚未有方法改用），并使用 `h2r-evaluation-v2` 协议。H2R 适配代码（含方法内 rollout 导出）位于各方法公开 fork 的 `main` 分支：
 
 | 方法 | fork | 分支 |
 | --- | --- | --- |

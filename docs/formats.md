@@ -295,7 +295,7 @@ for case in suite.cases:                 # 分发顺序
 加载器是本仓库 `packages/h2r-io/` 下的独立包 `h2r-io`，只依赖 NumPy（Python ≥ 3.10），不带 bench 的其他依赖。方法把它加入自己的依赖并固定 tag：
 
 ```bash
-uv add "h2r-io @ git+ssh://git@github.com/dex-synth/h2r_bench.git@h2r-io-v1#subdirectory=packages/h2r-io"
+uv add "h2r-io @ git+ssh://git@github.com/DexRetargetBench/h2r-bench.git@h2r-io-v3#subdirectory=packages/h2r-io"
 # 或在 requirements／锁文件中写同一行，用 pip 安装
 ```
 

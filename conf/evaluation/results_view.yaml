@@ -1,0 +1,12 @@
+# Display metadata for `view-evaluation-results`; it does not affect scoring or comparison identity.
+# `key` is the method identity reported by the controller, joined with ` · <variant>` when a variant is recorded.
+# List order fixes column order and color slots; unlisted methods follow in name order with a neutral color.
+methods:
+  - key: flashchord
+    label: FlashCHORD
+  - key: spider
+    label: SPIDER
+  - key: ConTrack-H2R
+    label: ConTrack
+  - key: maniptrans-mjlab
+    label: ManipTrans

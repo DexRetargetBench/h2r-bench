@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_028
+      mass_kg: 0.5
+      com_m:
+      - 0.055378846310008424
+      - 0.00021539845909095075
+      - 0.0014175026449176169
+      inertia_kg_m2:
+      - - 0.0020742040443132268
+        - 2.38480725922376e-05
+        - 0.00032846428544546023
+      - - 2.38480725922376e-05
+        - 0.003897382627280537
+        - 6.157456305522904e-07
+      - - 0.00032846428544546023
+        - 6.157456305522904e-07
+        - 0.0050424079406294516
+      provenance: benchmark_nominal
+      source_mesh_sha256: e3b6e32ca1c9e0759b96dc14a8f4a3dd4f9f2a2bc54acc2cf15708a565c757cd
+      basis: Empty small pan including handle, approximately 355 x 201 x 102 mm; nominal
+        mass based on category and full mesh dimensions. Uniform thin-shell inertia
+        integrated over all source triangles; not measured dynamics.

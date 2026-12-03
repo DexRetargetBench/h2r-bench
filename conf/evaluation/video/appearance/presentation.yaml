@@ -1,0 +1,8 @@
+name: presentation  # 记录所选外观；命令行使用 video/appearance=presentation 切换。
+texture: original
+asset_root: null  # 默认使用 demo 包内封存的外观；包内没有外观附件时，可指向绑定 mesh hash 的共同外观附件目录。
+background_rgb: [0.94, 0.95, 0.97]
+headlight:
+  ambient: [0.45, 0.45, 0.45]
+  diffuse: [0.6, 0.6, 0.6]
+  specular: [0.15, 0.15, 0.15]

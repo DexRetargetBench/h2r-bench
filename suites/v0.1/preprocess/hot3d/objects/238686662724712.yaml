@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '238686662724712'
+      mass_kg: 0.02
+      com_m:
+      - -0.0007505291041479044
+      - 0.05785094864425615
+      - 0.001169158623639506
+      inertia_kg_m2:
+      - - 2.9360567772297202e-05
+        - 1.5095529984129164e-07
+        - -3.121998856476722e-09
+      - - 1.5095529984129164e-07
+        - 1.4130202577124176e-06
+        - 2.755411741362883e-07
+      - - -3.121998856476722e-09
+        - 2.755411741362883e-07
+        - 2.9357679747242086e-05
+      provenance: benchmark_nominal
+      basis: 'whiteboard_marker: nominal mass based on object category and scale;
+        uniform thin-shell integration over the complete transformed source triangles.
+        Not measured HOT3D dynamics.'
+      source_mesh_sha256: 6fccaab7762c735141a443e16c7b332e3fd6d5e494987a07258e38bbf2571387

@@ -1,0 +1,22 @@
+bundle: null
+# Optional YAML mapping of sequence labels to bundle paths, for one-port browsing.
+collection: null
+viewer:
+  # 默认监听本机；远程浏览使用 SSH 端口转发。
+  host: 127.0.0.1
+  port: 11111
+  playback_speed: 1.0
+  loop: true
+  show_hands: true
+  # Independent visibility controls; start with visual meshes only.
+  show_visual: true
+  show_collision: false
+  show_table: true
+  show_axes: false
+  show_com: false
+  show_physics_panel: false
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: runs/visualization/human-demo-${now:%Y-%m-%d_%H-%M-%S}

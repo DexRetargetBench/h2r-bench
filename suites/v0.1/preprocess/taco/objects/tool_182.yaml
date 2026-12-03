@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_182
+      mass_kg: 0.08
+      com_m:
+      - 0.02404455363096069
+      - 0.0002467083853292538
+      - -0.0002649633390939272
+      inertia_kg_m2:
+      - - 2.2367005058168688e-05
+        - 3.957362689863311e-07
+        - 9.632775087658816e-07
+      - - 3.957362689863311e-07
+        - 0.0003017505465197064
+        - -2.306371885555848e-08
+      - - 9.632775087658816e-07
+        - -2.306371885555848e-08
+        - 0.00032280875283859453
+      provenance: benchmark_nominal
+      source_mesh_sha256: aee5508652ac883b5795b2bf84557eed55f8fc674b94e1e1cecb5f7a0d02cdc5
+      basis: Empty rigid spatula, approximately 211 x 76 x 11 mm; agent-authored nominal
+        mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.

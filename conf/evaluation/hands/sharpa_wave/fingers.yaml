@@ -1,0 +1,15 @@
+# Bodies of each finger for finger-level contact measurement (contact chattering rate, CCR); `{side}` is left or right.
+# Every body of a hand except its wrist (palm) body belongs to exactly one finger, including the fixed elastomer and
+# fingertip bodies. prepare-robot and prepare-metrics check this partition on the compiled model; contact sensing
+# uses the listed bodies that carry collision geometry. The order fixes the force columns of a recording.
+fingers:
+  thumb: ["{side}_thumb_CMC_VL", "{side}_thumb_MC", "{side}_thumb_MCP_VL", "{side}_thumb_PP", "{side}_thumb_DP",
+          "{side}_thumb_elastomer", "{side}_thumb_fingertip"]
+  index: ["{side}_index_MCP_VL", "{side}_index_PP", "{side}_index_MP", "{side}_index_DP", "{side}_index_elastomer",
+          "{side}_index_fingertip"]
+  middle: ["{side}_middle_MCP_VL", "{side}_middle_PP", "{side}_middle_MP", "{side}_middle_DP",
+           "{side}_middle_elastomer", "{side}_middle_fingertip"]
+  ring: ["{side}_ring_MCP_VL", "{side}_ring_PP", "{side}_ring_MP", "{side}_ring_DP", "{side}_ring_elastomer",
+         "{side}_ring_fingertip"]
+  pinky: ["{side}_pinky_MC", "{side}_pinky_MCP_VL", "{side}_pinky_PP", "{side}_pinky_MP", "{side}_pinky_DP",
+          "{side}_pinky_elastomer", "{side}_pinky_fingertip"]

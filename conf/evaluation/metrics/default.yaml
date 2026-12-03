@@ -1,0 +1,31 @@
+eval_hz: 30
+surface:
+  num_points_per_body: 128
+  candidate_count: 16384
+  seed: 0
+success:
+  position_metric: surface_mean
+  position_threshold_m: 0.05
+  orientation_threshold_deg: 30.0
+  joint_threshold_deg: 30.0
+add_auc:
+  max_distance_m: 0.10  # 当前协议固定值；修改会被拒绝。
+filter:
+  type: none  # 当前协议固定关闭滤波。
+validation:
+  quaternion_norm_atol: 1.0e-4
+aggregation:
+  seed_std_ddof: 1  # 当前协议固定使用样本标准差。
+contact:
+  # Each selected finger is on when the summed compressive normal force on the task's target object parts reaches
+  # force_on_n and off when it falls to force_off_n; between them it keeps its state.
+  # 2026-11-22 校准（24 条成功 rollout 的命令重放，五个数据集）：无接触时力恰为 0（冲击除外），
+  # force_off_n 只用于排除擦碰；force_on_n=0.2 N 仍能识别轻载稳定接触（中位数 0.68 N）。
+  force_on_n: 0.2
+  force_off_n: 0.05
+  # 短于一个计分帧（30 Hz 下 33.3 ms）的接触与分离先并入相邻状态：持续抓握中 MuJoCo 接触模型会出现微米级、
+  # 几毫秒的分离，它们随物理步长变化，不是方法的行为。当前协议固定为 1 帧。
+  min_duration_frames: 1
+  durations_ms: [100, 200]  # 当前协议固定值：200 ms 为主表，100 ms 为敏感性分析。
+  sampling: physics_solve  # 当前协议固定为每个物理步的求解。
+  window: full_task  # 当前协议固定为完整任务区间。

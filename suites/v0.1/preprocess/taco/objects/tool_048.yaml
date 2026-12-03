@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_048
+      mass_kg: 0.18
+      com_m:
+      - -0.008232127901334776
+      - -1.7744538788891657e-05
+      - -0.00033491577651233563
+      inertia_kg_m2:
+      - - 0.0003911709533051533
+        - -1.602182947761605e-07
+        - -3.8792677166644255e-05
+      - - -1.602182947761605e-07
+        - 0.000507723557534356
+        - 5.024197271506831e-07
+      - - -3.8792677166644255e-05
+        - 5.024197271506831e-07
+        - 0.0001614359402690147
+      provenance: benchmark_nominal
+      basis: Small glue gun body; no glue or cable dynamics; nominal mass based on
+        category and full source mesh dimensions. Uniform thin-shell inertia integrated
+        over all source triangles; not measured dynamics.
+      source_mesh_sha256: 28e086223940d4d08692eedb300f108ca10fa72855233309566bca3da2a07677

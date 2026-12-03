@@ -1,0 +1,133 @@
+# @package _global_
+defaults:
+- /oakink2/oakink2_defaults@_global_
+- /oakink2/objects@_global_:
+  - o02_0003_00005
+  - o02_0003_00004
+  - o02_0025_00001
+  - toothpaste_cap_hinge
+- _self_
+profile: scene_04__A007++seq__3841334c17e591cb9968__2023-04-19-10-32-34__st01
+object_profile:
+- o02_0003_00005
+- o02_0003_00004
+- o02_0025_00001
+- toothpaste_cap_hinge
+seq_key: scene_04__A007/seq__3841334c17e591cb9968__2023-04-19-10-32-34
+start: 1394
+end: 2475
+smoothing:
+  enabled: false
+physical:
+  roots:
+  - o02_0003_00005
+  - o02_0025_00001
+  scoring_parts:
+  - o02_0003_00005
+  - o02_0003_00004
+  - o02_0025_00001
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  excluded_source_ids:
+  - S10020
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands, the toothpaste tube with its hinged flip cap, and the toothbrush.
+      Rigid geometry-motion reproduction only; no tube or bristle deformation, paste
+      extrusion or fluid transfer.
+    annotation_sha256: c55cea7030a795d63063bab7d58b4d085f670b7514ffdf7b8d8447a4ebc4ec42
+    selection: Retain both annotated interaction objects and the physically attached
+      cap. Exclude the distant background mug. Preserve the original stage and source
+      poses.
+scene:
+  table:
+    center_xy_m:
+    - 0.0
+    - -0.1
+    size_xy_m:
+    - 0.85
+    - 0.65
+    height_m: 0.0
+  supports:
+    toothbrush_platform:
+      pos_m:
+      - 0.28
+      - 0.015
+      - 0.02225
+      quat_wxyz:
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      size_m:
+      - 0.13
+      - 0.24
+      - 0.0445
+      basis: Benchmark nominal local support for the unheld toothbrush at both stage
+        endpoints. Source mesh bottoms remain near z=0.0447 m, while the tube and
+        mug support a nominal z=0 table. Platform top z=0.0445 m and footprint enclose
+        both endpoint brush poses. The unannotated real support is unknown; this box
+        is an explicit proxy, not a measured scene asset.
+support:
+  rest_checks:
+  - source_id: O02@0025@00001
+    source_frame: 1394
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+  - source_id: O02@0025@00001
+    source_frame: 2474
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+evidence:
+  task:
+    source: OakInk2 program_info
+    stage_index: 1
+    primitive: squeeze_tooth_paste
+    program_key: ((1394, 2475), (1550, 2351))
+    program_sha256: ce7f278d9234d09ff127fb2936bc4614e42ab43c7cf3b64e9b066d7034696b46
+    note: Left hand manipulates the toothpaste tube; right hand picks up, holds and
+      replaces the toothbrush. Preserve the full half-open stage envelope at native
+      speed.
+  hinge:
+    source: Full-recording relative-transform least squares
+    calibration_source_frame_range:
+    - 0
+    - 3846
+    observed_range_rad:
+    - -1.2083501376678687
+    - 0.6030178359327287
+    stage_range_rad:
+    - -1.1465875936575307
+    - -0.15441570614185082
+    note: Native stage FK residual is below 1e-6 m and 1e-6 degrees. Disable smoothing
+      to retain the observed articulated relation; resampled FK is validated independently.
+  table:
+    source: benchmark_nominal
+    note: Horizontal z=0 tabletop from the stationary mug bottom near -0.0001 m and
+      initial tube bottom near -0.0012 m. The mug informs the plane but is excluded
+      from the scene. Full retained motion determines the footprint.
+  contact:
+    source: benchmark_nominal
+    note: Use shared contact defaults and source-mesh CoACD collision geometry. Exclude
+      internal collisions of the connected tube/cap pair; keep toothbrush, table and
+      platform contacts.
+  selection:
+    source: Stage annotation and complete-window geometry
+    interaction_source_ids:
+    - O02@0003@00005
+    - O02@0003@00004
+    - O02@0025@00001
+    retained_source_ids:
+    - O02@0003@00005
+    - O02@0003@00004
+    - O02@0025@00001
+    excluded_source_ids:
+    - S10020
+    note: 'The mug has no annotated role and cannot support the retained objects:
+      sampled output-frame AABB separations exceed 0.38 m from the toothbrush and
+      0.14 m from the tube. Toothbrush endpoint support is provided by the explicit
+      local platform.'

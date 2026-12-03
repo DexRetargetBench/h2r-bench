@@ -1,0 +1,27 @@
+defaults:
+  - appearance: presentation
+  - _self_
+
+# 所有外观共享这些开关；参考层只用于显示。
+enabled: true  # 只控制评估后的自动导出；显式 render-evaluation-video 始终执行。
+width: 1280
+height: 720
+terminal_hold_s: 0.75
+camera:
+  distance: null
+  lookat: null
+  elevation: -30.0
+  azimuth: 90.0
+references:
+  object:
+    enabled: true
+    rgba: [0.18, 0.82, 0.42, 0.28]
+  human_hand:
+    enabled: true
+    sides: null  # 使用任务中实际参与的手。
+    rgba: [0.25, 0.55, 0.95, 0.22]
+  robot_hand:
+    enabled: false  # 显式开启时，在运行前校验参考路径、格式与手侧。
+    sides: [left, right]
+    rgba: [0.95, 0.62, 0.18, 0.24]
+    path: null  # 方法导出的 h2r-robot-reference-v2 manifest 或其所在目录。

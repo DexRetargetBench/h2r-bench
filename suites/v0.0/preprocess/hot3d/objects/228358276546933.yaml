@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '228358276546933'
+      mass_kg: 0.45
+      com_m:
+      - -0.001949238773783784
+      - 0.06926155877407587
+      - -0.0006255461947795888
+      inertia_kg_m2:
+      - - 0.001166482779553256
+        - -6.440005687016632e-05
+        - 1.53858699175622e-06
+      - - -6.440005687016632e-05
+        - 0.0007012782536152387
+        - -4.551211107002953e-06
+      - - 1.53858699175622e-06
+        - -4.551211107002953e-06
+        - 0.0013456070591939893
+      provenance: benchmark_nominal
+      basis: 'coffee_pot: nominal mass based on object category and scale; uniform
+        thin-shell integration over the complete transformed source triangles. Not
+        measured HOT3D dynamics.'
+      source_mesh_sha256: a0f8ee0675b1fb06521af00a8e384666f2c2a124797a5ff2228f71a160a9f6ac

@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_194
+      mass_kg: 0.25
+      com_m:
+      - 0.0001420585912927245
+      - 0.00022716811622990602
+      - -0.001467614879784772
+      inertia_kg_m2:
+      - - 0.000308732380937959
+        - -3.4535005846179787e-07
+        - -1.3544444051708113e-06
+      - - -3.4535005846179787e-07
+        - 0.0003095497637723752
+        - -1.4731118568446684e-06
+      - - -1.3544444051708113e-06
+        - -1.4731118568446684e-06
+        - 0.0005076011783998534
+      provenance: benchmark_nominal
+      source_mesh_sha256: f37a9ff3269dd7975f8d77e75384140e7e0fe0009fc84491dbb311901df4234c
+      basis: Empty rigid bowl, approximately 110 x 110 x 51 mm; agent-authored nominal
+        mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.

@@ -1,0 +1,9 @@
+# 正式任务集合：每个数据集取 sequences.yaml 的 included，按文件顺序；机器人按列表顺序。
+name: h2r_suite_v0.0
+robots: [vw_xyz_sharpa_wave]
+datasets:  # 数据集 → included，或显式的 profile 列表
+  arctic: included
+  oakink2: included
+  hot3d: included
+  taco: included
+  dexterhand: included

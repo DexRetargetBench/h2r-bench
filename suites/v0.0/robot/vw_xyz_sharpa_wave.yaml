@@ -1,0 +1,120 @@
+# One robot (<arm>_<hand>), described with both hands; prepare-robot keeps the hands a task needs.
+# The model files are in the sibling folder of the same name; model metadata is generated from its MJCF,
+# so only physics and hand frames are configured.
+name: vw_xyz_sharpa_wave
+physics:
+  # 机器人碰撞 geom 的接触摩擦 [sliding, torsional, rolling]，写入机器人包 MJCF。
+  # 物体、桌面与支撑沿用场景摩擦；MuJoCo 取接触双方的较大值，手-物为 2.0、物-桌为 1.0。
+  # Sharpa 官方模型未给指尖摩擦（即 MuJoCo 默认 1.0）；取文献与材料典型值的 2 倍，与场景摩擦一起上调，
+  # 待实机斜面测试校准。
+  contact_friction: [2.0, 0.01, 0.0002]
+  # 臂关节覆盖分组：每组列出所含臂关节（两只手的，单手包只取所选手），给出 kp、dampratio 与关节 armature；
+  # armature 为 null 时保留源值（源资产六个腕关节均为 1.0）。分组与成员属于模型描述，只有数值可覆盖。
+  # 虚拟腕默认采用 F1：平移／旋转名义自然频率约 1.5 Hz；armature 已扣除手模型已有质量／惯量。
+  position_actuator_overrides:
+    wrist_translation:
+      joints: [left_x_joint, left_y_joint, left_z_joint, right_x_joint, right_y_joint, right_z_joint]
+      enabled: true
+      kp: 300.0
+      dampratio: 1.0
+      armature: 2.1274
+    wrist_rotation:
+      joints: [left_roll_joint, left_pitch_joint, left_yaw_joint, right_roll_joint, right_pitch_joint, right_yaw_joint]
+      enabled: true
+      kp: 20.0
+      dampratio: 1.0
+      armature: 0.21616
+  actuator_ctrl_limited: false
+  hand_collision_mesh_simplification:
+    enabled: true
+    maxhullvert: 64
+  hand_joints:
+    kp: null
+    kv: null
+    dampratio: null
+    friction: null
+    damping: null
+    armature: null
+    max_torque_nm: null
+    actgravcomp: null
+hands:
+  left:
+    wrist_body: left_hand_C_MC
+    wrist_frame_in_body:
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    arm_joints:  # the serial chain from the base to wrist_body, base first
+    - left_x_joint
+    - left_y_joint
+    - left_z_joint
+    - left_roll_joint
+    - left_pitch_joint
+    - left_yaw_joint
+    finger_joints:
+    - left_thumb_CMC_FE
+    - left_thumb_CMC_AA
+    - left_thumb_MCP_FE
+    - left_thumb_MCP_AA
+    - left_thumb_IP
+    - left_index_MCP_FE
+    - left_index_MCP_AA
+    - left_index_PIP
+    - left_index_DIP
+    - left_middle_MCP_FE
+    - left_middle_MCP_AA
+    - left_middle_PIP
+    - left_middle_DIP
+    - left_ring_MCP_FE
+    - left_ring_MCP_AA
+    - left_ring_PIP
+    - left_ring_DIP
+    - left_pinky_CMC
+    - left_pinky_MCP_FE
+    - left_pinky_MCP_AA
+    - left_pinky_PIP
+    - left_pinky_DIP
+  right:
+    wrist_body: right_hand_C_MC
+    wrist_frame_in_body:
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    arm_joints:  # the serial chain from the base to wrist_body, base first
+    - right_x_joint
+    - right_y_joint
+    - right_z_joint
+    - right_roll_joint
+    - right_pitch_joint
+    - right_yaw_joint
+    finger_joints:
+    - right_thumb_CMC_FE
+    - right_thumb_CMC_AA
+    - right_thumb_MCP_FE
+    - right_thumb_MCP_AA
+    - right_thumb_IP
+    - right_index_MCP_FE
+    - right_index_MCP_AA
+    - right_index_PIP
+    - right_index_DIP
+    - right_middle_MCP_FE
+    - right_middle_MCP_AA
+    - right_middle_PIP
+    - right_middle_DIP
+    - right_ring_MCP_FE
+    - right_ring_MCP_AA
+    - right_ring_PIP
+    - right_ring_DIP
+    - right_pinky_CMC
+    - right_pinky_MCP_FE
+    - right_pinky_MCP_AA
+    - right_pinky_PIP
+    - right_pinky_DIP

@@ -1,0 +1,6 @@
+# 仓库内示例：一条可再分发数据集的 sequence（arctic/hot3d 的示例无法公开随仓库提供，
+# 有许可的用户按 docs/dataset/ 准备本地数据后可用 prepare-suite suite_version=<本版本> suite=default 覆盖）。
+name: h2r_suite_v0.0_examples
+robots: [vw_xyz_sharpa_wave]
+datasets:
+  taco: [seq_20230930_121]

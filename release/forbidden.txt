@@ -1,0 +1,8 @@
+# Case-insensitive regular expressions that must not appear in exported text files.
+leanretarget
+lean_retarget
+supermimic
+regrind_rl
+\bours\b
+/home/openpai
+/data/mingrui

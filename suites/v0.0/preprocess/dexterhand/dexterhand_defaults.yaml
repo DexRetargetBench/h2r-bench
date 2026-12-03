@@ -1,0 +1,27 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: dexterhand
+profile: null
+object_profile: null
+subject: null
+sequence: null  # DexterHand session，例如 Cuboid_00；读取其 60 Hz 文件，并以 20 Hz 文件核对帧对应。
+reference_only: false
+input:
+  dexterhand_root: ${oc.env:H2R_DEXTERHAND_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+task:
+  hand_sides: [left]  # 源数据只有左手。
+physical: null
+primitive:  # 物体几何由源 metadata 生成；此处显式写出并与 metadata 逐项核对。
+  object_class: null
+  size_m: null
+collision_check:
+  enabled: true
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Agent-authored nominal rigid-body physics by object category; not measured DexterHand dynamics.

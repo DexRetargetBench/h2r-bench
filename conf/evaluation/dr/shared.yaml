@@ -1,0 +1,94 @@
+# 跨 backend 共用的观测、时序与物理扰动；各项直接配置实际值。
+# 物理倍率相对各 backend 已核验的 nominal 参数，量纲与采样语义保持一致。
+# v2：与自有方法的训练 DR 同一参数化，宽度取训练的一半（log-uniform 项按对数取一半）。
+# 分档：可直接测量或可辨识的量（质量、执行器、armature、延迟）窄；与物体相关、无法逐个辨识的量
+# （接触摩擦、CoM、惯量）和随温度、磨损漂移的关节被动摩擦宽。
+observation_noise:
+  enabled: true
+  # 每个控制 tick 均匀采样；姿态使用随机轴旋转。
+  finger_joint_half_range_rad: 0.01
+  object_position_half_range_m: 0.001
+  object_joint_half_range_rad: 0.01
+  object_orientation_half_range_rad: 0.01
+observation_bias:
+  enabled: true
+  # 每个 episode 一次的常值偏置，叠加在白噪声之上，只作用于控制器观测。
+  # 物体位置为世界系常值偏移，姿态为固定随机轴的小角度旋转（相机外参、物体模型偏差）。
+  object_position_half_range_m: 0.0025
+  object_orientation_half_range_rad: 0.025
+  object_joint_half_range_rad: 0.01
+  # 手指编码器零位：观测为 q + b，执行的位置目标为命令 − b（真实关节停在目标 − b）。
+  finger_joint_half_range_rad: 0.005
+observation_lag:
+  enabled: true
+  # 每个 episode、每组独立均匀采样，单位为秒。
+  range_s: [0.0, 0.03333333333333333]
+  groups: [object, wrist, hand]
+action_lag:
+  enabled: true
+  # 每个控制 tick 等概率选择一个延迟，单位为秒。
+  choices_s: [0.0, 0.016666666666666666]
+
+# 每个 episode 独立采样物理参数；倍率相对任务的名义值。
+material:
+  enabled: true
+  # 按接触对采样有效摩擦：名义为两组名义值的较大者（MuJoCo 的合成规则），乘以倍率后换算回
+  # robot = P_ho、object = min(P_ho, P_ot)、table = P_ot 三组 geom，两个接触对都恰好等于样本。
+  # 三个摩擦分量各自换算；同组 geom 的名义摩擦必须一致。滑动 uniform，torsional／rolling log-uniform。
+  hand_object:
+    sliding_range: [0.75, 1.25]
+    torsional_range: [0.7071067811865476, 1.4142135623730951]
+    rolling_range: [0.7071067811865476, 1.4142135623730951]
+  object_table:
+    sliding_range: [0.75, 1.25]
+    torsional_range: [0.7071067811865476, 1.4142135623730951]
+    rolling_range: [0.7071067811865476, 1.4142135623730951]
+object_mass:
+  enabled: true
+  # 每个独立物体一个均匀倍率，所有 link 的质量与惯量一起变化。
+  multiplier_range: [0.9, 1.1]
+  # 质量倍率之外，每个独立物体再乘一个独立的惯量倍率（质量分布不均匀）。
+  inertia_multiplier_range: [0.85, 1.15]
+object_com:
+  enabled: true
+  # 各 link、各轴均匀采样；null 时使用 AABB 全长乘相对范围并限制上限。
+  half_range_m: null
+  relative_half_range: 0.05
+  max_half_range_m: 0.01
+actuator_gains:
+  enabled: true
+  # 每个 actuator：stiffness 为 log-uniform，阻尼比为 uniform。
+  stiffness_multiplier_range: [0.9486832980505138, 1.0488088481701516]
+  damping_ratio_multiplier_range: [0.95, 1.05]
+joint_damping:
+  enabled: true
+  groups: [wrist, hand]
+  # 每关节独立，log-uniform；名义为 0 时仍为 0。
+  multiplier_range: [0.7071067811865476, 1.4142135623730951]
+joint_frictionloss:
+  enabled: true
+  groups: [wrist, hand]
+  # 每关节独立，log-uniform；名义为 0 时仍为 0。
+  multiplier_range: [0.7071067811865476, 1.4142135623730951]
+joint_armature:
+  enabled: true
+  groups: [wrist, hand]
+  multiplier_range: [0.9, 1.1]
+object_force:
+  enabled: true
+  # 每个自由物体各自独立受脉冲：间隔、方向和模长分别采样，作用在该物体的根 body 上。
+  # 球面均匀方向；模长为半正态样本，超过 max 时取 max（不重抽）；按该物体（含铰接部件）的实际质量／惯量换算力与力矩。
+  linear_acceleration:
+    std_m_s2: 2.4525
+    max_m_s2: 4.905
+  angular_acceleration:
+    std_rad_s2: 7.5
+    max_rad_s2: 15.0
+  # 无外力间隔均匀采样；脉冲持续时间直接以秒设置。
+  interval_s: [1.0, 5.0]
+  duration_s: 0.03333333333333333
+  frame: world
+  application_point: body_com
+  # true：脉冲开始时该物体的任一 body 与桌面或静态支撑物有接触则跳过（力与力矩一起，不推迟）；
+  # false：任何时候都施加，且不注册接触查询。
+  only_when_lifted: true

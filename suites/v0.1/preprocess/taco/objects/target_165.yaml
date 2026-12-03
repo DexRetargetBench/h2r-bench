@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_165
+      mass_kg: 0.25
+      com_m:
+      - -0.00857579487970259
+      - -0.0003558372430094048
+      - -0.0014998617906890345
+      inertia_kg_m2:
+      - - 0.0008954255113510562
+        - -8.50271020699477e-07
+        - 2.181124816390453e-06
+      - - -8.50271020699477e-07
+        - 0.0019042001764657311
+        - -5.400870377164126e-07
+      - - 2.181124816390453e-06
+        - -5.400870377164126e-07
+        - 0.0027989607518735717
+      provenance: benchmark_nominal
+      basis: Large thin serving plate; nominal mass based on category and full source
+        mesh dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: 39901d41164dc2a3ecff0443a72b6eaa624ad2812ac7e432fa88d40a2c484fd3

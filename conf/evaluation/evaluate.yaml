@@ -1,0 +1,59 @@
+defaults:
+  - dr@dr.shared: shared
+  - video: default
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+# 默认批次的 sim 由本服务执行，method-sim 由 import-method-rollout 导入。sim-dr 需显式选择。
+# sim2sim 保留为实验性入口，不纳入标准评估批次。
+task: ???
+mode: null  # null → sim。
+backend: null  # 标准 sim / sim-dr → mujoco；实验性 sim2sim → motrixsim。
+workers: 0  # CPU worker 数；0 由 UniSim 选择，与轨迹数独立。
+training_seed: null  # 训练 seed；无训练的方法可留空，不用于物理随机化。
+training_backend: null  # 方法来源信息；不参与评估随机流。
+num_trajectories: null  # null 从 seeds 推导；两者均未指定时使用 10 条。显式数量须与 seeds 长度一致。
+seeds: null  # 未指定时生成 0..N-1；显式列表须唯一、非负。
+socket: ???
+output: null  # 指定新输出目录；与 batch/name 互斥。
+batch: null  # 已由 create-evaluation-batch 创建的批次；与 output 二选一。
+name: null  # batch 下的 rollout 名；null 使用太平洋时间戳。
+spec: null  # 可选的封存 metric spec 目录；绑定计分规格与手腕定义，不自动执行计分。
+timeout_s: 120.0  # 等待控制器连接及 socket 收发的超时秒数，不是整条轨迹的总时限。
+record_hz: 30  # 所有方法共用的物理记录网格（含首末 tick），与控制频率无关；计分网格须为其子集，视频按此帧率渲染。
+
+# 只读观测采集：不改变物理碰撞或 rollout，各方法可按需覆盖，不属于评估条件。受封存 task 的观测许可约束。
+contact_sensing:
+  enabled: true
+  include_robot_robot: false  # 排除同手内部及双手之间的接触采集。
+
+physics_hz: null  # 评估物理步长；null 使用 task 的名义步长（公共默认 300 Hz）。所有方法相同。
+
+# 方法提交的机器人初态的准入规则，所有任务与方法相同；零初速度、无 warm-up 是固定规则。
+initialization:
+  max_penetration_m: 0.02  # 所有启用的碰撞对（含自碰撞）使用同一阈值，严格超限的 episode 记为 initial_collision。
+
+# bench 自有的提前终止，所有方法相同；null 关闭该项。
+termination:
+  object_deviation_m: 1.0  # 计分物体的自由根 body 原点在记录网格上偏离同一时刻共同参考超过该距离时结束该 seed。
+
+# bench 自有的微小物体外扰，使各 evaluation seed 的轨迹有少量差异；属于评估条件，所有方法相同。
+# 每个自由物体在其根 body 质心受世界系分段常值力／力矩：每段各轴独立正态采样加速度，
+# 按段起点构型下该物体（含铰接部件）的总质量与组合惯量换算为力与力矩；独立于 DR，sim-dr 同样施加。
+disturbance:
+  enabled: null  # null → sim／sim-dr 开启，实验性 sim2sim 关闭（暂不支持）；false 关闭。
+  hold_s: 0.03333333333333333  # 每段保持时长（秒），须为物理步长的正整数倍。
+  # 每轴标准差：线加速度约 1% g，角／线比例与 DR 外力脉冲相同；两者均为 0 时等同关闭。
+  linear_acceleration_std_m_s2: 0.1
+  angular_acceleration_std_rad_s2: 0.3
+
+dr:
+  enabled: null  # null 由 mode 决定，仅 sim-dr 开启；false 关闭全部扰动。
+
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

@@ -1,0 +1,9 @@
+defaults:
+  - suite: default
+  - _self_
+
+suite_version: ???  # 必须显式给出；suite 配置组、预处理与机器人都取自 suites/<suite_version>/
+output_root: runs/suites  # suite 目录写在 <output_root>/<YYMMDD-HHMM>-<name>/，时间为首次生成时的太平洋时间
+work_root: runs/preprocess  # demo 与机器人包在这里生成并缓存；suite 内的副本由它硬链接而来
+workers: 40  # 并行预处理 sequence 的进程数，超过 sequence 数时按 sequence 数；1 为在当前进程内依次处理
+overrides: []  # 作用于每条 sequence 预处理的 Hydra 覆盖，例如 input.arctic_root=/datasets/arctic

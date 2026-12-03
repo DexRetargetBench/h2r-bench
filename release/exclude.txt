@@ -1,0 +1,9 @@
+# Paths left out of the trial-user export (prefix match on repository paths).
+# Internal agent guidance, local setup and run records.
+AGENTS.md
+agents/
+local/
+temps/
+runs/
+MUJOCO_LOG.TXT
+release/

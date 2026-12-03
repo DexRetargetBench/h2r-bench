@@ -1,0 +1,16 @@
+defaults:
+  - video: default
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+run: ???
+task: null
+seeds: null
+output: null  # null 沿用自动录制的 run 内附件位置；已有输出拒绝覆盖。
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

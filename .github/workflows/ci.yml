@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # The lock pins UniSim by an SSH git URL; the runner has no SSH key, so fetch public repos over HTTPS.
+      - run: git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+      - run: uv lock --check
+      - run: uv sync --locked --group dev
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+      - name: Check trial-user export
+        if: ${{ hashFiles('release/export.py') != '' }}
+        run: uv run python release/export.py --check

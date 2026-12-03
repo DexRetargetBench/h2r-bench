@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    c43001:
+      source_id: C43001
+      mass_kg: 0.22
+      com_m:
+      - 3.692701430290614e-05
+      - -0.0032165485319906365
+      - 0.004019180836769755
+      inertia_kg_m2:
+      - - 0.00011293953322255484
+        - 2.8925903288455325e-06
+        - 2.388259493600174e-06
+      - - 2.8925903288455325e-06
+        - 0.0005609476901760517
+        - -9.445565426857792e-06
+      - - 2.388259493600174e-06
+        - -9.445565426857792e-06
+        - 0.00048343758982200225
+      provenance: benchmark_nominal
+      basis: gamecontroler. Handheld plastic game controller with internal electronics,
+        approximately 15.5 cm wide. Uniform material density over the closed oriented
+        source mesh, scaled to nominal mass.

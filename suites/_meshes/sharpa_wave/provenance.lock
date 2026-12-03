@@ -1,0 +1,70 @@
+schema_version: 1
+source:
+  repository: https://github.com/sharpa-robotics/sharpa-urdf-usd-xml.git
+  commit: 6eea427eb24189519f32b9f21674cd534d3f973c
+  imported_on: 2026-08-27
+  license: Apache-2.0
+  source_directory: wave_01
+  profile: base
+  profiles: [base, virtual_wrist_6dof]
+  variants: [left, right, bimanual]
+
+checksum_inventory:
+  path: SOURCE_MANIFEST.sha256
+  sha256: 225b0ed27335f9af12b407ca9a45cde002ccaae2cb0bd478e01cb316f631b373
+
+source_closure:
+  mesh_files: 48
+  left_mesh_files: 25
+  right_mesh_files: 23
+  left_mjcf_geoms: 54
+  right_mjcf_geoms: 54
+  bimanual_mjcf_geoms: 108
+  left_mjcf_actuators: 22
+  right_mjcf_actuators: 22
+  bimanual_mjcf_actuators: 62
+
+modifications:
+  - Corrected the local left and dual MJCF templates so the left index, middle, ring, and pinky collision geoms
+    use the official elastomer_geom class, matching the right-hand solref=[0.06, 0.9]; removed the misplaced
+    solref from their non-colliding visual geoms. Source checksums include this local patch.
+    Upstream report https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/issues/5.
+  - Set generated virtual-wrist translation kp=1000 N/m, rotation kp=300 Nm/rad, and dampratio=1;
+    disabled both MJCF force clamps and omitted URDF wrist effort limits for MuJoCo/Drake unbounded actuation.
+    This wrist adaptation leaves source files and physical finger parameters unchanged.
+  - Applied manifest-owned gravcomp=1 to all generated MJCF robot bodies, including virtual wrists;
+    this build step leaves templates, inertial properties, actuators, and URDF/USD semantics unchanged.
+  - Initially copied the selected official left, right, and dual URDF/MJCF sources byte-for-byte;
+    the local fingertip contact correction is recorded above.
+  - Copied only the mesh files referenced by the selected URDF and MJCF entry points into side-specific package paths.
+  - Added a fixed world wrapper to each delivery URDF because MuJoCo exposes its implicit root body as world.
+  - Rebased delivery URDF and MJCF mesh references to the independent portable mesh snapshot.
+  - Rebuilt each MJCF body tree from its canonical delivery URDF, then restored official body inertials, geometries,
+    joint dynamics, defaults, actuators, contacts, and solver settings from the pinned template.
+  - Kept the ten official fixed elastomer and fingertip links as named empty MJCF bodies so their frames remain
+    queryable while preserving the official 54-geoms-per-hand physical layout.
+  - >-
+    The source URDF and source MJCF differ for thumb MCP VL mass: URDF uses 0.00008 kg while base MJCF uses
+    0.0025 kg; both format-specific values are retained.
+  - >-
+    The source dual URDF represents nine bounded virtual/head rotation joints as continuous with finite limits while
+    MJCF represents the same bounded hinges with finite ranges. Delivery URDF canonicalizes retained finite joints to
+    revolute and applies the selected profile's bounded ranges so the strict cross-format checker can compare the
+    equivalent coordinates; the immutable source URDF remains unchanged.
+  - >-
+    Delivery profiles adapt the pinned dual source without changing source bytes: base removes the dummy head and
+    both virtual-wrist chains and publishes 22/44 movable joints per hand/bimanual model, while virtual_wrist_6dof
+    retains the selected six-DOF wrist chains and publishes 28/56 movable joints.
+  - >-
+    The source closure retains 62 dual MJCF actuators; profile delivery filters this set to 44 actuators for base
+    bimanual and 56 actuators for virtual-wrist bimanual, with 22/28 actuators in the corresponding single-hand
+    files.
+  - >-
+    The virtual_wrist_6dof profile overrides only the retained wrist joint limits, joint-space physics, and position
+    actuator settings with package-manifest values matching the Wuji1 virtual wrist; physical hand parameters and
+    virtual-link inertials remain source-authored apart from the fingertip contact correction above.
+
+known_risks:
+  - Cross-simulator dynamics equivalence is not claimed; only source-format fidelity and URDF/MJCF kinematic FK are
+    validated.
+  - ROS 2/RViz2 runtime, hardware behavior, and physical calibration remain unverified in this Explore iteration.

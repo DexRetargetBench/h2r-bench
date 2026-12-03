@@ -1,0 +1,43 @@
+# @package _global_
+# 沿用 physics-retarget-bench 的 scene_physics 与 coacd_detailed_v1 默认值。
+defaults:
+  - /../physics@scene: mujoco
+  - _self_
+
+object_scales: {}  # 源物体 ID -> 局部原点等比例缩放；未指定的物体为 1.0。
+scene:
+  gravity_m_s2: [0.0, 0.0, -9.81]
+  contact:
+    # 物体、桌面与支撑的接触摩擦；机器人 geom 的摩擦在机器人配置 physics.contact_friction。
+    # 与手的接触取双方较大值，由机器人一侧决定。
+    # 取材料典型值（物-桌 0.3–0.6）的 2 倍：2026-11-19 消融中，手-物摩擦为 1.0 时，
+    # 抓起与握持接近摩擦门槛，训练停滞；torsional、rolling 同样取 MuJoCo 默认值的 2 倍。
+    friction: [1.0, 0.01, 0.0002]
+  table:
+    center_xy_m: [0.0, 0.0]
+    size_xy_m: [1.0, 1.0]
+    height_m: null  # 必须在固定的 sequence 设定中明确给出顶面高度（数据集坐标）。
+    thickness_m: 0.02
+    # 任务坐标中的桌面顶面高度：整个场景（人手、物体、桌面、支撑）沿 z 平移，使 height_m 处的顶面落在这里；
+    # 平移量记入 demo 的 recipe（scene_offset_m）。DexterHand 的名义地面同样放在这里。
+    top_height_m: 0.75
+  floor: true  # z=0 的地面平面，位于公共桌面高度之下
+  supports: {}  # name -> pos_m, quat_wxyz, size_m (full dimensions), basis
+  collision:
+    recipe: coacd_detailed_v1
+    seed: 1
+    threshold: 0.02
+    max_convex_hull: 24
+    preprocess_mode: auto
+    preprocess_resolution: 50
+    resolution: 3000
+    mcts_nodes: 40
+    mcts_iterations: 200
+    mcts_max_depth: 5
+    pca: false
+    merge: true
+    decimate: true
+    max_ch_vertex: 64
+    extrude: false
+    extrude_margin: 0.01
+    apx_mode: ch

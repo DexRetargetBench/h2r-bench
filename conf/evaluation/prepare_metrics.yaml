@@ -1,0 +1,17 @@
+defaults:
+  - metrics: default
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+task: ???
+output: null  # 新计分规格目录；与 batch/name 互斥。
+batch: null  # 已存在的评估批次；与 output 二选一。
+name: null  # batch 的 inputs/metric-specs 下的规格名；null 使用太平洋时间戳。
+physics_hz: null  # 评估物理步长；null 使用 task 的名义步长。须与 evaluate-server 的 physics_hz 相同，否则评估拒绝该规格。
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

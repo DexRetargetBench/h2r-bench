@@ -1,0 +1,2 @@
+# 原生 solver 选择；迭代次数与容差来自封存 MJCF。
+solver: PGS

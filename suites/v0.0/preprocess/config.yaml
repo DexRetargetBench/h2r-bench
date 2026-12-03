@@ -1,0 +1,14 @@
+defaults:
+  - _self_
+
+task:
+  hand_sides: [left, right]
+
+sampling:
+  frequency_hz: 30.0
+
+start: 0
+end: null
+output_root: runs/preprocess
+# CoACD 凸分解缓存，按几何、CoACD 版本与全部参数寻址，可由所有输出目录和并行进程共享；不进入包身份
+collision_cache: runs/cache/collision

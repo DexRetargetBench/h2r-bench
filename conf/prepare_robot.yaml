@@ -1,0 +1,12 @@
+defaults:
+  - robot: vw_free_sharpa_wave
+  - _self_
+
+suite_version: ???  # 必须显式给出；robot 配置组与机器人模型取自 suites/<suite_version>/robot/
+hands: [left, right]  # 包内保留的手；单手任务使用 [left] 或 [right]。
+output_root: runs/preprocess/robots
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: ${output_root}/hydra/${now:%Y%m%d-%H%M%S}

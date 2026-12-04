@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+/local/
+/runs/
+/temps/
+/agents/prompts.md
+/agents/journals/
+
+# MuJoCo appends simulation warnings here from any working directory.
+MUJOCO_LOG.TXT
+# One-command dataset downloads (h2r-bench download-data).
+/h2r-data/

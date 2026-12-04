@@ -1,0 +1,27 @@
+defaults:
+  - _self_
+  - override hydra/job_logging: disabled
+
+demo: null  # A demo package directory
+# Optional YAML mapping of sequence labels to demo package paths, for one-port browsing.
+collection: null
+viewer:
+  # Listens on this machine only; forward the port over SSH for remote browsing.
+  host: 127.0.0.1
+  port: 11111
+  playback_speed: 1.0
+  loop: true
+  show_hands: true
+  # Independent visibility controls; start with visual meshes only.
+  show_visual: true
+  show_collision: false
+  show_table: true
+  show_axes: false
+  show_com: false
+  show_physics_panel: false
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

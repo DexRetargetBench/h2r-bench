@@ -1,0 +1,32 @@
+# @package _global_
+physical:
+  bodies:
+    ring:
+      source_id: Ring_00
+      mass_kg: 0.06
+      com_m:
+      - 0.0
+      - 0.0
+      - 0.0
+      inertia_kg_m2:
+      - - 6.94012869e-05
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 0.0001228025738
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 6.94012869e-05
+      provenance: benchmark_nominal
+      basis: Ring, 10 cm outer and 8 cm inner diameter, 4 cm high; nominal mass chosen by object category and size
+        for a hand-held manipulation primitive (mean density 531 kg/m^3). Inertia of the uniform solid generated
+        mesh about its COM, scaled to the nominal mass. Neither value is measured; DexterHand does not report object
+        material or mass.
+      source_mesh_sha256: cbc5e4d804765b512ba3355176cd6e27c19ba18a97c4b98540db5bf06b74231a
+primitive:
+  object_class: Ring
+  size_m:
+  - 0.1
+  - 0.08
+  - 0.04

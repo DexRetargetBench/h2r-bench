@@ -1,0 +1,23 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s06
+sequence: laptop_use_01_retake
+profile: s06-laptop_use_01_retake
+scene:
+  table:
+    center_xy_m: [0.03, 0.0]
+    size_xy_m: [0.14, 0.18]
+    height_m: 1.0614741345040708
+hinge:
+  friction: 0.15
+  damping: 0.01
+  solimpfriction: [0.9999, 0.9999, 0.001, 0.5, 2.0]
+evidence:
+  table:
+    source: benchmark_sequence_setup
+    scope: full_sequence
+    height_source: derived
+    source_frame: 0
+    note: Retain a finite support without an infinite floor. Set its top to the lowest vertex of both parts in source frame 0.

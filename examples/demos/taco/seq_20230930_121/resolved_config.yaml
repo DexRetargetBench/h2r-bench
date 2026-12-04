@@ -1,0 +1,262 @@
+task:
+  hand_sides:
+  - left
+  - right
+sampling:
+  frequency_hz: 30.0
+start: 0
+end: null
+output_root: null
+collision_cache: null
+scene:
+  timestep_s: 0.0033333333333333335
+  nativeccd: true
+  multiccd: true
+  integrator: implicitfast
+  solver: Newton
+  iterations: 20
+  ls_iterations: 50
+  tolerance: 1.0e-08
+  cone: elliptic
+  impratio: 10.0
+  contact:
+    condim: 4
+    solref:
+    - 0.02
+    - 1.0
+    solimp:
+    - 0.9
+    - 0.95
+    - 0.001
+    - 0.5
+    - 2.0
+    margin_m: 0.0
+    gap_m: 0.0
+    friction:
+    - 1.0
+    - 0.01
+    - 0.0002
+  gravity_m_s2:
+  - 0.0
+  - 0.0
+  - -9.81
+  table:
+    center_xy_m:
+    - 0.07364907106211528
+    - -0.04642548975510474
+    size_xy_m:
+    - 0.5906068890755289
+    - 0.5080891217328954
+    height_m: 0.75
+    thickness_m: 0.02
+    top_height_m: 0.75
+  floor: true
+  supports: {}
+  collision:
+    recipe: coacd_detailed_v1
+    seed: 1
+    threshold: 0.02
+    max_convex_hull: 24
+    preprocess_mode: auto
+    preprocess_resolution: 50
+    resolution: 3000
+    mcts_nodes: 40
+    mcts_iterations: 200
+    mcts_max_depth: 5
+    pca: false
+    merge: true
+    decimate: true
+    max_ch_vertex: 64
+    extrude: false
+    extrude_margin: 0.01
+    apx_mode: ch
+object_scales: {}
+quality:
+  source_audit:
+    window_s: 0.15
+    mad_multiplier: 8.0
+    translation:
+      max_step: 0.03
+      max_speed: 3.0
+      max_acceleration: 120.0
+      residual_floor: 0.01
+    rotation:
+      max_step: 30.0
+      max_speed: 1080.0
+      max_acceleration: 50000.0
+      residual_floor: 5.0
+    reviews: []
+  validity:
+    quaternion_norm_atol: 1.0e-05
+    rotation_matrix_atol: 0.0001
+    transform_bottom_row_atol: 1.0e-06
+    mano_shape_atol: 1.0e-06
+  output:
+    pose:
+      max_position_residual_m: 0.01
+      max_orientation_residual_rad: 0.08726646259971647
+    velocity:
+      max_linear_residual_m_s: 0.2
+      max_angular_residual_rad_s: 1.7453292519943295
+    overrides: {}
+  admission:
+    require_reliable_pose: false
+    require_reliable_velocity: false
+    source_warnings_block: false
+smoothing:
+  enabled: false
+  truncate_sigma: 3.0
+  max_rotation_window_deg: 90.0
+  object:
+    translation_sigma_s: 0.0167
+    rotation_sigma_s: 0.0167
+  hand:
+    wrist_translation_sigma_s: 0.0167
+    global_rotation_sigma_s: 0.0167
+    joint_rotation_sigma_s: 0.0167
+  source_guard:
+    translation_step_m: 0.03
+    rotation_step_deg: 30.0
+    split_on_derivative_warning: false
+  validation:
+    max_translation_change_m: 0.01
+    max_rotation_change_deg: 5.0
+    changes_block_admission: false
+support:
+  enabled: true
+  detection: endpoints
+  background_representation: fixed_source_mesh
+  freeze_pose: first_detected_endpoint
+  max_endpoint_translation_m: 0.005
+  max_endpoint_rotation_deg: 2.0
+  fixed_objects: {}
+  sample_hz: 10.0
+  max_gap_m: 0.01
+  max_penetration_m: 0.002
+  min_upward_normal: 0.7
+  max_motion_m: 0.005
+  max_motion_deg: 2.0
+  decisions: []
+  replacements: {}
+  rest_checks_enabled: true
+  rest_checks:
+  - source_id: tool_099
+    source_frame: 0
+    duration_s: 10.0
+    max_translation_m: 0.005
+    max_rotation_deg: 2.0
+  - source_id: target_022
+    source_frame: 0
+    duration_s: 10.0
+    max_translation_m: 0.005
+    max_rotation_deg: 2.0
+collision_check:
+  enabled: true
+  sampling: output_frames
+  group_by: physical_object_id
+  exclude_same_object: true
+  include_fixed: true
+  max_penetration_m: 0.01
+appearance: {}
+collision_overrides: {}
+dataset: taco
+profile: seq_20230930_121
+object_profile:
+- tool_099
+- target_022
+subject: v1
+sequence: '20230930_121'
+reference_only: false
+input:
+  mano_root: null
+  physics_source: benchmark_nominal
+  taco_root: null
+physical:
+  bodies:
+    tool:
+      source_id: tool_099
+      mass_kg: 0.15
+      com_m:
+      - -0.004268587553707164
+      - 0.00011367936220698257
+      - -0.0029637726515852397
+      inertia_kg_m2:
+      - - 0.0001366630333916714
+        - -1.0021560402643282e-06
+        - -3.6212959444585066e-06
+      - - -1.0021560402643282e-06
+        - 0.0001421327731708498
+        - -3.162234846039359e-07
+      - - -3.6212959444585066e-06
+        - -3.162234846039359e-07
+        - 0.00017398858920897895
+      provenance: benchmark_nominal
+      source_mesh_sha256: 04a7992719a1ee2beccc9de517d0ff7c5c33f954a3542fb7b9f895bd725554d9
+      basis: Empty rigid cup, approximately 96 x 83 x 71 mm; agent-authored nominal
+        mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.
+    target:
+      source_id: target_022
+      mass_kg: 0.25
+      com_m:
+      - -0.00014405881119706408
+      - -0.00010162925273404318
+      - 0.001164313535992768
+      inertia_kg_m2:
+      - - 0.00038144640685679773
+        - -9.529468132525709e-07
+        - 1.2884926496501301e-06
+      - - -9.529468132525709e-07
+        - 0.0003839695545647549
+        - 2.0381027439318357e-06
+      - - 1.2884926496501301e-06
+        - 2.0381027439318357e-06
+        - 0.0005792977452143072
+      provenance: benchmark_nominal
+      source_mesh_sha256: 35c52d853b85aa521eeadda78abb2bd370975611c8c35cd9a9d4c96746d8418c
+      basis: Empty rigid bowl, approximately 118 x 117 x 70 mm; agent-authored nominal
+        mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.
+  roots:
+  - tool
+  - target
+  joints: {}
+  scoring_parts:
+  - tool
+  - target
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: bimanual_two_rigid_object_motion_reproduction
+    selection: Complete source sequence and both hands; both source objects remain
+      free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation.
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Agent-authored nominal rigid-body physics; not measured TACO dynamics.
+  task:
+    source: TACO V1 (pour in some, cup, bowl)/20230930_121
+    note: Complete source sequence at official 30 Hz; no crop, padding, smoothing
+      or speed change.
+  table:
+    source: benchmark_nominal
+    endpoint_bottom_heights_m:
+      tool_099:
+      - 0.551695578509445
+      - 0.5516441791338285
+      target_022:
+      - 0.552379888759727
+      - 0.5520012347719259
+    note: Minimum complete-mesh bottom height over both objects at first/last frames
+      minus 0.5 mm. Fixed horizontal support; whole-sequence XY envelope plus 15 cm
+      per side. Inferred from geometry, not a measured table.
+  rest:
+    source: benchmark_nominal
+    note: First source frame, zero initial velocity, no hands, control or auxiliary
+      forces, both original free bodies, 10 s free dynamics, 5 mm / 2 degree limits.
+      Static checks use 300 Hz, matching the evaluation physics frequency. Does not
+      establish robot control success.
+triplet: (pour in some, cup, bowl)

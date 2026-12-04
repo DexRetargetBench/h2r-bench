@@ -1,0 +1,112 @@
+# @package _global_
+defaults:
+- /oakink2/oakink2_defaults@_global_
+- /oakink2/objects@_global_:
+  - c12001
+  - o02_0030_00002
+  - o02_0015_00020
+- _self_
+profile: scene_01__A001++seq__b29ee6fc3a226cd716ec__2023-04-27-19-39-19__st00
+object_profile:
+- c12001
+- o02_0030_00002
+- o02_0015_00020
+seq_key: scene_01__A001/seq__b29ee6fc3a226cd716ec__2023-04-27-19-39-19
+start: 1111
+# Source-array indices at 120 Hz; include the sample at stage-relative t=25 s.
+end: 4112
+physical:
+  roots:
+  - c12001
+  - o02_0030_00002
+  # support.fixed_objects turns the source jar into fixed environment; it is removed from the free roots on export.
+  - o02_0015_00020
+  joints: {}
+  scoring_parts:
+  - c12001
+  - o02_0030_00002
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  excluded_source_ids:
+  - O02@0015@00019
+  - S10021
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands, spoon, bowl and the source jar used for scooping are retained.
+      Spoon and bowl keep their original source trajectories as free rigid bodies.
+      The jar is fixed environment geometry at its first output pose. No fluid or food simulation.
+    annotation_sha256: 257ba96917e5b9e4a103954eabc87f4e790046464f81b523f3396cca881159de
+    selection: Spoon and bowl are the annotated manipulated and scored objects. The
+      source jar retains its visual and collision meshes as fixed environment geometry;
+      it is excluded from interaction reference columns and the ADD average.
+scene:
+  table:
+    center_xy_m:
+    - 0.109
+    - -0.048
+    size_xy_m:
+    - 0.9500000000000001
+    - 0.65
+    height_m: 0.0
+support:
+  fixed_objects:
+    source_jar:
+      source_ids:
+      - O02@0015@00020
+      freeze_frame_idx: 0
+      reason: Static source container for scooping. Over the complete 25-second window,
+        motion relative to the first output pose is below 0.56 mm and 0.40 degrees.
+        Preserve its original visual and collision meshes at the first output pose.
+  rest_checks:
+  - source_id: C12001
+    source_frame: 1111
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+  - source_id: O02@0030@00002
+    source_frame: 1111
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+evidence:
+  task:
+    source: OakInk2 program_info
+    stage_index: 0
+    primitive: scoop
+    program_key: ((1111, 5082), (1111, 4598))
+    program_sha256: 9db436207c2781eda6ce4ccb8ea53895fad761caeba9780f20b8f6ac55536354
+    crop:
+      relative_time_s: [0.0, 25.0]
+      source_hz: 120
+      source_frame_range: [1111, 4112]
+      reason: Retain only the first 25 seconds of the reviewed spoon stage; later motion is unusable.
+    note: Crop relative to the original stage start at source-array index 1111.
+      Half-open source window includes the t=25 s endpoint, yielding 751 samples at 30 Hz.
+      Original program_key remains recorded above. Smoothing disabled; source poses and clock preserved.
+  table:
+    source: benchmark_nominal
+    initial_interaction_bottom_m:
+      C12001: -0.0007816903390806887
+      O02@0030@00002: 0.007189375243420976
+      O02@0015@00020: 0.0012757291688579725
+    note: Nominal source-world y=0 tabletop mapped to z=0; not a measured surface.
+      Original first-frame heights are recorded without shifting poses. Inclusion
+      does not claim a 5 mm support screen or a passing no-hand rest check.
+  contact:
+    source: benchmark_nominal
+    note: Contact friction inherits scene_defaults.yaml; not measured OakInk2 materials.
+  selection:
+    source: OakInk2 program_info and initial source geometry
+    interaction_source_ids:
+    - C12001
+    - O02@0030@00002
+    note: Retain the first 25 seconds of the reviewed spoon-and-bowl stage and its
+      fixed source container. Collision and unheld rest checks follow the shared Hydra switches.
+    retained_source_ids:
+    - C12001
+    - O02@0030@00002
+    - O02@0015@00020
+smoothing:
+  enabled: false

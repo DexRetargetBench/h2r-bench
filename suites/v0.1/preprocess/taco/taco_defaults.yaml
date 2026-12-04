@@ -1,0 +1,23 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: taco
+profile: null
+object_profile: null
+subject: null
+sequence: null
+reference_only: false
+input:
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+  taco_root: ${oc.env:H2R_TACO_ROOT,null}
+physical: null
+collision_check:
+  enabled: true
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Agent-authored nominal rigid-body physics; not measured TACO dynamics.
+triplet: null

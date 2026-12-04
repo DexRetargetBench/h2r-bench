@@ -1,0 +1,11 @@
+DexRetargetBench (h2r-bench)
+Copyright 2026 Mingrui Yu
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Sharpa Wave hand model files under suites/_meshes/sharpa_wave/ come from
+https://github.com/sharpa-robotics/sharpa-urdf-usd-xml, Copyright 2025 Sharpa Group,
+licensed under the Apache License, Version 2.0; see suites/_meshes/sharpa_wave/.
+
+Datasets, the MANO hand model and packages derived from them are not covered by this
+license; they keep the licenses of their sources.

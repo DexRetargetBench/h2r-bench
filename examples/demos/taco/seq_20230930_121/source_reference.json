@@ -1,0 +1,150 @@
+{
+  "format": "h2r-taco-source-v1",
+  "dataset": "taco",
+  "dataset_revision": "fa8ed8b4cf5d46949b90ef852128811a2854066a",
+  "subject": "v1",
+  "sequence": "20230930_121",
+  "triplet": "(pour in some, cup, bowl)",
+  "object": "scene",
+  "status": "reference_only",
+  "source_frame_range": [
+    0,
+    198
+  ],
+  "source_frame_count": 198,
+  "stop_exclusive": true,
+  "source_hz": 30.0,
+  "reference_hz": 30.0,
+  "speed": 1.0,
+  "duration_s": 6.566666666666666,
+  "frame_convention": {
+    "object_array": "zero based",
+    "hand_key": "five-digit, one based: source_frame + 1",
+    "clock_basis": "Official visualization.py at fd3b5a6b39565ca6935a91d35d5e91dde03c5142: 30 fps"
+  },
+  "coordinates": {
+    "units": "metres",
+    "quaternion": "wxyz",
+    "source_up": "+z",
+    "benchmark_up": "+z",
+    "source_to_benchmark": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "benchmark_to_source": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "mano": {
+    "convention": "h2r-mano-v1",
+    "sides": [
+      "left",
+      "right"
+    ],
+    "tip_vertex_ids": [
+      744,
+      320,
+      443,
+      554,
+      671
+    ],
+    "left_shapedirs_x_mirrored": false,
+    "joint_order": "MANO 16 + thumb/index/middle/ring/little tips",
+    "source": "48 axis-angle coefficients with a flat mean; wrist translation"
+  },
+  "object_geometry": {
+    "part_order": [
+      "tool_099",
+      "target_022"
+    ],
+    "source_ids": {
+      "tool_099": "tool_099",
+      "target_022": "target_022"
+    },
+    "mesh_unit_to_m": 0.01,
+    "mesh_ids": {
+      "tool_099": "099",
+      "target_022": "022"
+    }
+  },
+  "inputs": {
+    "tool_099": {
+      "path": "taco:Object_Poses/(pour in some, cup, bowl)/20230930_121/tool_099.npy",
+      "sha256": "6dcfdb26ac0a03f714ab5d9bd5c40fe2e05e1ec9207447227d0560e7dc7b66e4"
+    },
+    "target_022": {
+      "path": "taco:Object_Poses/(pour in some, cup, bowl)/20230930_121/target_022.npy",
+      "sha256": "5194b8c1020bd9b1c00f107b8f583807e387f7031222647c6b30f06c8b19eedf"
+    },
+    "left_hand": {
+      "path": "taco:Hand_Poses/(pour in some, cup, bowl)/20230930_121/left_hand.pkl",
+      "sha256": "99a76fef1e2d901e85f943c4303b608712ab2885ee141d2cf3900f5fc6416cc5"
+    },
+    "left_hand_shape": {
+      "path": "taco:Hand_Poses/(pour in some, cup, bowl)/20230930_121/left_hand_shape.pkl",
+      "sha256": "404bd8c8c141e8d1d9083858f0498ebb2d85cbec99fd6ce583242d0473eee272"
+    },
+    "right_hand": {
+      "path": "taco:Hand_Poses/(pour in some, cup, bowl)/20230930_121/right_hand.pkl",
+      "sha256": "1965c82142c3f93189054a100992eb13701ad18f8c526cb7cf2b3331c5d93217"
+    },
+    "right_hand_shape": {
+      "path": "taco:Hand_Poses/(pour in some, cup, bowl)/20230930_121/right_hand_shape.pkl",
+      "sha256": "8b7ce59cb067a9384d2b0ebd8bb4844773ec5f0d94aca8f315f7027c8d98fe37"
+    }
+  },
+  "evaluation": null,
+  "task": {
+    "hand_sides": [
+      "left",
+      "right"
+    ]
+  },
+  "array_sha256": "4966b882ae17075819967d5ebe907022334a5f58d0a7c867d9bff2fd438f100a",
+  "scope": "unfiltered native parameters; coordinates as declared in this file"
+}

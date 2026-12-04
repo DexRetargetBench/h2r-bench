@@ -1,0 +1,170 @@
+{
+  "dataset": "taco",
+  "profile": "seq_20230930_121",
+  "task": {
+    "hand_sides": [
+      "left",
+      "right"
+    ]
+  },
+  "reference_hz": 30.0,
+  "duration_s": 6.566666666666666,
+  "coordinates": {
+    "units": "metres",
+    "quaternion": "wxyz",
+    "up": "+z",
+    "source_to_benchmark": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "quaternion_convention": "wxyz-unit-continuous-v1",
+  "mano": {
+    "convention": "h2r-mano-v1",
+    "sides": [
+      "left",
+      "right"
+    ],
+    "tip_vertex_ids": [
+      744,
+      320,
+      443,
+      554,
+      671
+    ],
+    "left_shapedirs_x_mirrored": false,
+    "joint_order": "MANO 16 + thumb/index/middle/ring/little tips",
+    "source": "48 axis-angle coefficients with a flat mean; wrist translation",
+    "assets": [
+      {
+        "name": "MANO_LEFT.pkl",
+        "sha256": "c4022f7083f2ca7c78b2b3d595abbab52debd32b09d372b16923a801f0ea6a30"
+      },
+      {
+        "name": "MANO_RIGHT.pkl",
+        "sha256": "45d60aa3b27ef9107a7afd4e00808f307fd91111e1cfa35afd5c4a62de264767"
+      }
+    ]
+  },
+  "object_geometry": {
+    "part_order": [
+      "tool",
+      "target"
+    ],
+    "object_scales": {
+      "tool": 1.0,
+      "target": 1.0
+    }
+  },
+  "sampling": {
+    "endpoint_policy": "floor_uniform_v1",
+    "interpolation": "linear_and_so3",
+    "source_start_time_s": 0.0,
+    "source_duration_s": 6.566666666666666,
+    "output_duration_s": 6.566666666666666,
+    "omitted_tail_s": 0.0
+  },
+  "processing": {
+    "version": "h2r-processing-v1",
+    "reference_variant": "unfiltered"
+  },
+  "source": {
+    "dataset_revision": "fa8ed8b4cf5d46949b90ef852128811a2854066a",
+    "subject": "v1",
+    "sequence": "20230930_121",
+    "triplet": "(pour in some, cup, bowl)",
+    "object": "scene",
+    "source_frame_range": [
+      0,
+      198
+    ],
+    "source_frame_count": 198,
+    "source_hz": 30.0,
+    "frame_convention": {
+      "object_array": "zero based",
+      "hand_key": "five-digit, one based: source_frame + 1",
+      "clock_basis": "Official visualization.py at fd3b5a6b39565ca6935a91d35d5e91dde03c5142: 30 fps"
+    },
+    "object_selection": {
+      "source_ids": [
+        "tool_099",
+        "target_022"
+      ],
+      "retained_source_ids": [
+        "tool_099",
+        "target_022"
+      ],
+      "excluded_source_ids": [],
+      "interaction_source_ids": [
+        "tool_099",
+        "target_022"
+      ],
+      "environment_source_ids": []
+    },
+    "coordinates": {
+      "units": "metres",
+      "quaternion": "wxyz",
+      "source_up": "+z",
+      "benchmark_up": "+z",
+      "benchmark_to_source": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "object_geometry": {
+      "source_ids": {
+        "tool": "tool_099",
+        "target": "target_022"
+      },
+      "mesh_unit_to_m": 0.01,
+      "mesh_ids": {
+        "tool_099": "099",
+        "target_022": "022"
+      }
+    }
+  }
+}

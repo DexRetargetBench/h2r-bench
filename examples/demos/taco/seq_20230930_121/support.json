@@ -1,0 +1,82 @@
+{
+  "format": "h2r-support-v2",
+  "scope": "final output endpoints",
+  "parameters": {
+    "enabled": true,
+    "detection": "endpoints",
+    "background_representation": "fixed_source_mesh",
+    "freeze_pose": "first_detected_endpoint",
+    "max_endpoint_translation_m": 0.005,
+    "max_endpoint_rotation_deg": 2.0,
+    "fixed_objects": {},
+    "sample_hz": 10.0,
+    "max_gap_m": 0.01,
+    "max_penetration_m": 0.002,
+    "min_upward_normal": 0.7,
+    "max_motion_m": 0.005,
+    "max_motion_deg": 2.0,
+    "decisions": [],
+    "replacements": {},
+    "rest_checks_enabled": true,
+    "rest_checks": [
+      {
+        "source_id": "tool_099",
+        "source_frame": 0,
+        "duration_s": 10.0,
+        "max_translation_m": 0.005,
+        "max_rotation_deg": 2.0
+      },
+      {
+        "source_id": "target_022",
+        "source_frame": 0,
+        "duration_s": 10.0,
+        "max_translation_m": 0.005,
+        "max_rotation_deg": 2.0
+      }
+    ]
+  },
+  "endpoint_frames": [
+    0,
+    197
+  ],
+  "endpoint_source_time_s": [
+    0.0,
+    6.566666666666666
+  ],
+  "candidates": [],
+  "fixed_objects": [],
+  "endpoint_checks": [],
+  "retained_source_ids": [
+    "target_022",
+    "tool_099"
+  ],
+  "decisions": [],
+  "replacements": {},
+  "unresolved": [],
+  "rest_checks_enabled": true,
+  "rest_checks_status": "completed",
+  "rest_checks": [
+    {
+      "source_id": "tool_099",
+      "source_frame": 0,
+      "duration_s": 10.0,
+      "max_translation_m": 0.005,
+      "max_rotation_deg": 2.0,
+      "steps": 3000,
+      "translation_m": 0.0013924910921346973,
+      "rotation_deg": 1.5758680687983995,
+      "passed": true
+    },
+    {
+      "source_id": "target_022",
+      "source_frame": 0,
+      "duration_s": 10.0,
+      "max_translation_m": 0.005,
+      "max_rotation_deg": 2.0,
+      "steps": 3000,
+      "translation_m": 0.0025914708673728222,
+      "rotation_deg": 1.316110390941377,
+      "passed": true
+    }
+  ]
+}

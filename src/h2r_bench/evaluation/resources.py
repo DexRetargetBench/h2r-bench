@@ -1,0 +1,373 @@
+"""Wall-clock resources: method build stages timed from outside, and the controller's share of each run.
+
+`time-stage` runs one documented build command (a method's preparation or training) in the foreground
+and appends one line to a per-case JSONL record. A build that serves several cases at once (one policy trained
+on a group of tasks) is timed once into a shared record whose stages list those cases (`--cases`); each case
+links it at declaration. The summary reads the records through the evaluation set, ties them to the evaluated
+checkpoint by hash when both record one, and reports the per-sequence times beside the controller time the
+evaluator measured; a shared part appears in every case it serves, flagged, and counts once in group totals.
+
+The efficiency metric `synthesis_time_ratio` is the successful build time (preparation and training, CPU and
+GPU stages; failed attempts and evaluation rollouts excluded) per second of human input. A shared stage is
+split among the cases it serves in proportion to their human duration.
+"""
+
+import json
+import math
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+from h2r_io.files import sha256
+from .layout import utc_now
+
+RECORD_FORMAT = "h2r-build-stage-v1"
+STAGES = ("prepare", "train")
+STATUSES = ("succeeded", "failed", "missing_artifact")
+ONLINE_FIELDS = ("controller_start_wait_s", "controller_step_wait_s", "control_steps", "physics_ticks")
+
+
+def visible_gpus():
+    """The GPUs this process may use, as nvidia-smi names them; None when they cannot be queried."""
+    try:
+        result = subprocess.run(["nvidia-smi", "--query-gpu=index,uuid,name", "--format=csv,noheader"],
+                                capture_output=True, text=True, timeout=30, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    gpus = [dict(zip(("index", "uuid", "name"), (value.strip() for value in line.split(",", 2))))
+            for line in result.stdout.splitlines() if line.count(",") >= 2]
+    selection = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if selection is None:
+        return [{**gpu, "index": int(gpu["index"])} for gpu in gpus]
+    chosen = []
+    for item in (value.strip() for value in selection.split(",")):
+        # CUDA accepts an index or a (prefix of a) UUID and ignores everything after an entry it cannot resolve.
+        gpu = next((g for g in gpus if item == g["index"] or (item.startswith("GPU-") and g["uuid"].startswith(item))),
+                   None)
+        if gpu is None:
+            break
+        chosen.append({**gpu, "index": int(gpu["index"])})
+    return chosen
+
+
+def run_stage(record, stage, command, *, artifact=None, cases=None):
+    """Run one build command in the foreground, append its record and return the shell exit status.
+
+    `cases`: the case ids a shared build serves (one training run for a group of tasks); None for a build of
+    one case."""
+    record = Path(record).resolve()
+    if stage not in STAGES:
+        raise ValueError(f"stage must be one of {STAGES}")
+    if not command:
+        raise ValueError("No command to time")
+    if cases is not None:
+        _check_cases(cases)
+    if record.exists():
+        read_build_record(record)  # append only to a build record
+    record.parent.mkdir(parents=True, exist_ok=True)
+    entry = {"format": RECORD_FORMAT, "stage": stage, "command": [str(part) for part in command],
+             "cwd": os.getcwd(), "host": {"hostname": socket.gethostname(), "cpu_count": os.cpu_count()},
+             "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"), "visible_gpus": visible_gpus(),
+             "started_at": utc_now().isoformat()}
+    if cases is not None:
+        entry["cases"] = list(cases)
+    started = time.monotonic()
+    process = subprocess.Popen(entry["command"])
+
+    def forward(signum, frame):
+        process.send_signal(signum)
+
+    # A terminal interrupt already reaches the command; a termination of this process is passed on to it.
+    handlers = {signal.SIGINT: signal.SIG_IGN, signal.SIGTERM: forward, signal.SIGHUP: forward}
+    previous = {number: signal.signal(number, handler) for number, handler in handlers.items()}
+    try:
+        returncode = process.wait()
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+    entry.update(finished_at=utc_now().isoformat(), wall_s=time.monotonic() - started, returncode=returncode,
+                 status="succeeded" if returncode == 0 else "failed")
+    if artifact is not None:
+        path = Path(artifact).resolve()
+        digest = sha256(path) if returncode == 0 and path.is_file() else None
+        entry["artifact"] = {"path": str(path), "sha256": digest}
+        if returncode == 0 and digest is None:
+            entry["status"] = "missing_artifact"
+            print(f"time-stage: the command succeeded but did not produce {path}", file=sys.stderr, flush=True)
+    with record.open("a") as stream:
+        stream.write(json.dumps(entry, allow_nan=False) + "\n")
+    if entry["status"] == "missing_artifact":
+        return 1
+    return 128 - returncode if returncode < 0 else returncode
+
+
+def _check_cases(cases):
+    if (not isinstance(cases, (list, tuple)) or not cases or len(set(cases)) != len(cases)
+            or not all(isinstance(c, str) and c for c in cases)):
+        raise ValueError("cases must be a nonempty list of distinct case ids")
+
+
+def read_build_record(path):
+    """Every stage record of one build, in the order they were appended."""
+    path = Path(path)
+    records = []
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            value = json.loads(line)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"{path}:{number} is not JSON") from error
+        wall = value.get("wall_s") if isinstance(value, dict) else None
+        artifact = value.get("artifact") if isinstance(value, dict) else None
+        gpus = value.get("visible_gpus") if isinstance(value, dict) else None
+        if (not isinstance(value, dict) or value.get("format") != RECORD_FORMAT or value.get("stage") not in STAGES
+                or value.get("status") not in STATUSES or type(wall) not in (int, float) or not math.isfinite(wall)
+                or wall < 0 or not isinstance(value.get("host"), dict)
+                or not (artifact is None or isinstance(artifact, dict) and set(artifact) == {"path", "sha256"})
+                or not (gpus is None or isinstance(gpus, list) and all(isinstance(g, dict) and "name" in g
+                                                                       for g in gpus))):
+            raise ValueError(f"{path}:{number} is not an {RECORD_FORMAT} record")
+        if "cases" in value:
+            try:
+                _check_cases(value["cases"])
+            except ValueError as error:
+                raise ValueError(f"{path}:{number}: {error}") from None
+        records.append(value)
+    return records
+
+
+def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, durations=None):
+    """Per-stage wall time of one case's build, tied to the evaluated checkpoint when both record its hash.
+
+    `shared`: a record of builds serving several cases; its stages listing `case_id` join this case's build.
+    A stage may have runs in both records (e.g. a per-task preparation and a group-level packing step): its
+    time is the sum, and `shared` gives that record's hash, case count and its part of the time.
+    `durations`: human seconds of every case the shared record lists; each successful shared run is then split
+    among its cases by duration, giving this case's `allocated_wall_s` and the build's `processing_s`."""
+    own = read_build_record(path) if path is not None else []
+    if path is not None and not own:
+        raise ValueError(f"Build record has no stages: {path}")
+    if any("cases" in r for r in own):
+        raise ValueError(f"Build record {path} holds shared stages; link it as the shared build record")
+    common, shared_info = [], {}
+    if shared is not None:
+        if case_id is None:
+            raise ValueError("A shared build record needs the case id")
+        common = [r for r in read_build_record(shared) if case_id in r.get("cases", ())]
+        if not common:
+            raise ValueError(f"Shared build record {shared} lists no stage for {case_id}")
+        shared_info = {"record_sha256": sha256(shared), "n_cases": max(len(r["cases"]) for r in common)}
+    records = own + common
+    if not records:
+        raise ValueError("No build record")
+
+    if shared is not None and durations is not None:
+        missing = sorted({c for r in common for c in r["cases"]} - set(durations))
+        if missing:
+            raise ValueError(f"No human duration for cases of shared build record {shared}: {', '.join(missing)}")
+
+    def part(selected):
+        """Summed successful time of one record's runs of a stage (None if none succeeded) and the failures."""
+        succeeded = [r["wall_s"] for r in selected if r["status"] == "succeeded"]
+        return (float(sum(succeeded)) if succeeded else None, len(selected), len(selected) - len(succeeded),
+                float(sum(r["wall_s"] for r in selected if r["status"] != "succeeded")))
+
+    def allocated(selected):
+        """This case's share of the successful shared runs, each split among its cases by human duration."""
+        if durations is None:
+            return None
+        return float(sum(r["wall_s"] * durations[case_id] / sum(durations[c] for c in r["cases"])
+                         for r in selected if r["status"] == "succeeded"))
+
+    stages = {}
+    for stage in STAGES:
+        parts = [part(s) for s in ([r for r in own if r["stage"] == stage], [r for r in common if r["stage"] == stage])]
+        present = [x for x in parts if x[1]]
+        if not present:
+            continue
+        walls = [x[0] for x in present]
+        stages[stage] = {"wall_s": None if None in walls else float(sum(walls)),
+                         "n_runs": sum(x[1] for x in present), "n_failed": sum(x[2] for x in present),
+                         "failed_wall_s": float(sum(x[3] for x in present))}
+        if parts[1][1]:
+            stages[stage]["shared"] = {**shared_info, "wall_s": parts[1][0], "n_runs": parts[1][1],
+                                       "n_failed": parts[1][2]}
+            if durations is not None:
+                stages[stage]["shared"]["allocated_wall_s"] = allocated(
+                    [r for r in common if r["stage"] == stage])
+    # Training produces the evaluated checkpoint; a preparation artifact is provenance only.
+    trained = sorted((r for r in records if r["stage"] == "train" and r["status"] == "succeeded"
+                      and r.get("artifact") and r["artifact"]["sha256"]), key=lambda r: str(r.get("started_at")))
+    artifacts = [r["artifact"]["sha256"] for r in trained]
+    verification = "unverified"
+    if checkpoint_sha256 and artifacts:
+        # Resumed training appends further stages; the latest product must be what was evaluated.
+        if artifacts[-1] != checkpoint_sha256:
+            raise ValueError(f"The latest training artifact in build record {path or shared} is not the evaluated "
+                             "checkpoint")
+        verification = "checkpoint_sha256"
+    complete = all(stage["wall_s"] is not None for stage in stages.values())
+    wall = float(sum(stage["wall_s"] for stage in stages.values())) if complete else None
+    processing = None
+    if complete and (shared is None or durations is not None):
+        # This case's own runs in full; of a shared run, only its duration share.
+        processing = wall + sum(stage["shared"]["allocated_wall_s"] - stage["shared"]["wall_s"]
+                                for stage in stages.values() if "shared" in stage)
+    return {"record_sha256": sha256(path) if path is not None else None, "verification": verification,
+            "status": "complete" if complete else "incomplete", "stages": stages,
+            "wall_s": wall, "processing_s": processing,
+            "visible_gpus": sorted({gpu["name"] for r in records for gpu in r.get("visible_gpus") or []}),
+            "hosts": sorted({str(r["host"].get("hostname")) for r in records})}
+
+
+def online_resources(run):
+    """The controller's share of one evaluation run; None when the run did not record it."""
+    if not run or any(type(run.get(key)) not in (int, float) for key in ONLINE_FIELDS):
+        return None
+    steps, simulated = run["control_steps"], run["physics_ticks"] * run["dt_s"]
+    wait = run["controller_step_wait_s"]
+    return {"controller_start_wait_s": run["controller_start_wait_s"], "controller_step_wait_s": wait,
+            "control_steps": steps, "simulated_s": simulated, "n_episodes": run.get("num_trajectories"),
+            "controller_step_ms": 1000 * wait / steps if steps else None,
+            "controller_s_per_simulated_s": wait / simulated if simulated else None}
+
+
+def sequence_resources(sources):
+    """One case of one group: its build once, and the controller time of all its runs together."""
+    builds = {json.dumps(b, sort_keys=True): b for b in ((s.get("resources") or {}).get("build") for s in sources) if b}
+    if len(builds) > 1:
+        raise ValueError("Different build records for one case require separate comparison groups")
+    humans = {(s.get("resources") or {}).get("human_s") for s in sources}
+    if len(humans) > 1:
+        raise ValueError("Runs of one case record different human durations")
+    online = [o for o in ((s.get("resources") or {}).get("online") for s in sources) if o]
+    combined = None
+    if online:
+        wait, steps = sum(o["controller_step_wait_s"] for o in online), sum(o["control_steps"] for o in online)
+        simulated = sum(o["simulated_s"] for o in online)
+        combined = {"n_runs": len(online), "controller_start_wait_s": float(np.mean([o["controller_start_wait_s"]
+                                                                                    for o in online])),
+                    "controller_step_wait_s": wait, "control_steps": steps, "simulated_s": simulated,
+                    "controller_step_ms": 1000 * wait / steps if steps else None,
+                    "controller_s_per_simulated_s": wait / simulated if simulated else None}
+    return {"build": next(iter(builds.values()), None), "online": combined, "human_s": humans.pop() if humans else None}
+
+
+def efficiency(resources):
+    """`synthesis_time_ratio` over cases: their build time per second of their human input, pooled.
+
+    `resources`: the sequence resources of every declared case. Two kinds of case are left out of both sums and
+    counted apart, so the value is the cost of the cases the method actually deployed: an incomplete build (a
+    stage that never succeeded, so no deployable product) and a case whose `executed` is False (every evaluated
+    trajectory was rejected at initialization, so the product never ran). A counted case without a build record
+    leaves the value unrecorded or its coverage incomplete."""
+    resources = list(resources)
+    builds = [r.get("build") for r in resources]
+    recorded = sum(b is not None for b in builds)
+    failed = [b is not None and b.get("status") != "complete" for b in builds]
+    idle = [not f and r.get("executed") is False for r, f in zip(resources, failed)]
+    counted = [r for r, f, i in zip(resources, failed, idle) if not f and not i]
+    processing = [(r.get("build") or {}).get("processing_s") for r in counted]
+    human = [r.get("human_s") for r in counted]
+    valid = bool(counted) and all(p is not None and h for p, h in zip(processing, human))
+    total, seconds = (float(sum(processing)), float(sum(human))) if valid else (None, None)
+    if valid:
+        status = "valid"
+    elif not counted:
+        status = "incomplete_build" if any(failed) else "not_executed" if any(idle) else "unrecorded"
+    else:
+        status = "incomplete_coverage" if any(r.get("build") for r in counted) else "unrecorded"
+    return {"mean": total / seconds if valid else None, "std": None, "unit": "s/s", "direction": "lower",
+            "population": "all_input", "status": status, "processing_s": total, "human_s": seconds,
+            "n_sequences": len(resources), "n_recorded": recorded, "n_counted": len(counted),
+            "n_excluded_incomplete_build": sum(failed), "n_excluded_not_executed": sum(idle),
+            "n_valid": sum(p is not None and bool(h) for p, h in zip(processing, human))}
+
+
+def describe(values, *, total=True, shared=None):
+    """Statistics over sequences. shared[i]: (record hash, time) of the shared part of value i, or None; the
+    total counts each shared part once (the statistics still describe what each case cost)."""
+    values = list(values)
+    shared = list(shared) if shared is not None else [None] * len(values)
+    pairs = [(float(v), s) for v, s in zip(values, shared) if v is not None]
+    if not pairs:
+        return None
+    values = [v for v, _ in pairs]
+    result = {"mean": float(np.mean(values)), "median": float(np.median(values)), "min": min(values),
+              "max": max(values), "n_sequences": len(values)}
+    if not total:
+        return result
+    once = {s[0]: s[1] for _, s in pairs if s is not None}
+    out = {"total": float(sum(v - (s[1] if s else 0.0) for v, s in pairs) + sum(once.values())), **result}
+    if once:
+        out["n_shared_sequences"] = sum(s is not None for _, s in pairs)
+        out["n_shared_builds"] = len(once)
+    return out
+
+
+def _shared_part(build, stage):
+    shared = build["stages"][stage].get("shared")
+    return (shared["record_sha256"], shared["wall_s"] or 0.0) if shared else None
+
+
+def group_resources(sequences):
+    """Per-sequence statistics over the cases of one group; unrecorded cases only reduce the counts."""
+    builds = [s["resources"]["build"] for s in sequences if s["resources"]["build"]]
+    online = [s["resources"]["online"] for s in sequences if s["resources"]["online"]]
+    stages = {stage: describe([b["stages"][stage]["wall_s"] for b in builds if stage in b["stages"]],
+                              shared=[_shared_part(b, stage) for b in builds if stage in b["stages"]])
+              for stage in STAGES}
+    # Whole builds: per case its own time, plus every shared part once.
+    complete = [b for b in builds if b["wall_s"] is not None]
+    wall = describe(b["wall_s"] for b in builds)
+    once = {(s[0], stage): s[1] for b in complete for stage in b["stages"] if (s := _shared_part(b, stage))}
+    if once:
+        wall["total"] = float(sum(b["wall_s"] - sum(s[1] for stage in b["stages"] if (s := _shared_part(b, stage)))
+                                  for b in complete) + sum(once.values()))
+    return {"n_sequences": len(sequences),
+            "build": {"n_recorded": len(builds),
+                      "n_verified": sum(b["verification"] == "checkpoint_sha256" for b in builds),
+                      "n_complete": sum(b["status"] == "complete" for b in builds),
+                      "stages": {stage: value for stage, value in stages.items() if value},
+                      "wall_s": wall,
+                      "visible_gpus": sorted({gpu for b in builds for gpu in b["visible_gpus"]})},
+            "online": {"n_recorded": len(online),
+                       "controller_step_ms": describe((o["controller_step_ms"] for o in online), total=False),
+                       "controller_s_per_simulated_s": describe((o["controller_s_per_simulated_s"] for o in online),
+                                                                total=False),
+                       "controller_start_wait_s": describe((o["controller_start_wait_s"] for o in online),
+                                                           total=False)}}
+
+
+def main(arguments):
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="h2r-bench time-stage", usage="%(prog)s --record PATH --stage {prepare,train} [--artifact PATH] -- COMMAND ...",
+        description="Run one method build command and append its wall-clock record. Exits with the command's status.")
+    parser.add_argument("--record", type=Path, required=True, help="Per-case JSONL record, created or appended")
+    parser.add_argument("--stage", choices=STAGES, required=True)
+    parser.add_argument("--artifact", type=Path,
+                        help="File the command must produce, hashed after success (the checkpoint for training)")
+    parser.add_argument("--cases", nargs="+", help="Case ids one shared build serves (e.g. one policy for a group of "
+                        "tasks); the record is then linked per case with declare-evaluation --shared-build-record")
+    split = arguments.index("--") if "--" in arguments else len(arguments)
+    args = parser.parse_args(arguments[:split])  # Prints the help for --help.
+    if split == len(arguments):
+        parser.error("separate the timed command with --")
+    command = arguments[split + 1:]
+    if not command:
+        parser.error("no command after --")
+    try:
+        status = run_stage(args.record, args.stage, command, artifact=args.artifact, cases=args.cases)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    if status:
+        raise SystemExit(status)

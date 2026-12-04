@@ -1,0 +1,47 @@
+# @package _global_
+defaults:
+- /dexterhand/dexterhand_defaults@_global_
+- /dexterhand/objects@_global_:
+  - Cuboid_00
+- _self_
+profile: Cuboid_00_16200
+object_profile:
+- Cuboid_00
+sequence: Cuboid_00
+start: 16200
+end: 17400
+physical:
+  roots:
+  - cuboid
+  joints: {}
+  scoring_parts:
+  - cuboid
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: left_hand_in_hand_rigid_object_motion_reproduction
+    selection: 20 s window of the 60 Hz release; the object is in the left hand at both ends. One free rigid primitive; no grasp acquisition or placement.
+scene:
+  table:
+    height_m: -0.335816
+    center_xy_m:
+    - 0.092461
+    - -0.097322
+    size_xy_m:
+    - 0.866300
+    - 0.872494
+evidence:
+  task:
+    source: DexterHand Cuboid_00-fps_60.npz frames [16200, 17400) (20 Hz frames [5400, 5800))
+    note: Source frames at 60 Hz; no synthetic padding, smoothing, or speed change.
+  table:
+    source: benchmark_nominal
+    lowest_vertex_heights_m:
+      hand: -0.035816
+      object: -0.032390
+    note: DexterHand has no table; the object stays in the hand. Nominal floor whose top is 0.30 m below the
+      lowest hand or object vertex of the window, XY envelope of both plus 0.30 m per side. Not touched by the
+      demonstration; catches a dropped object.

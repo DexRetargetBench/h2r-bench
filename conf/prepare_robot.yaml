@@ -1,0 +1,12 @@
+defaults:
+  - robot: vw_free_sharpa_wave
+  - _self_
+
+suite_version: ???  # Required; the robot group and the robot models come from suites/<suite_version>/robot/
+hands: [left, right]  # Hands of the package; a robot with hand_selection: all (every v0.1 robot) always keeps both
+output_root: runs/preprocess/robots
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: ${output_root}/hydra/${now:%Y%m%d-%H%M%S}

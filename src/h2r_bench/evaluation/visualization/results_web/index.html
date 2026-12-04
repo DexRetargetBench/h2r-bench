@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evaluation Results · DexRetargetBench</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#/matrix"><span class="brand-mark">DexRetargetBench</span><span>Evaluation Results</span></a>
+      <nav id="nav" aria-label="Pages">
+        <a data-page="matrix" href="#/matrix">Matrix</a>
+        <a data-page="reports" href="#/reports">Reports</a>
+      </nav>
+      <button id="refresh" class="secondary" type="button">Refresh</button>
+    </header>
+    <section id="controls" class="controls" aria-label="Comparison context" hidden>
+      <div id="scope" class="scope-chip"></div>
+      <label>Results<select id="release"></select></label>
+      <label>Context<select id="context"></select></label>
+      <label>Condition<select id="condition"></select></label>
+      <label>Metric<select id="metric"></select></label>
+      <label class="check"><input id="show-std" type="checkbox" /> Evaluation-seed std</label>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <main id="page"></main>
+  </body>
+</html>

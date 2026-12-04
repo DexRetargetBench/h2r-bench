@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0010_00003:
+      source_id: O02@0010@00003
+      mass_kg: 0.32
+      com_m:
+      - -0.0016279227860287934
+      - -0.014055380205819165
+      - -0.0054946555848005545
+      inertia_kg_m2:
+      - - 0.0006173482401705082
+        - -1.8394049827318254e-06
+        - -5.03273234183183e-07
+      - - -1.8394049827318254e-06
+        - 0.0005443240315108963
+        - -1.1385474031045946e-05
+      - - -5.03273234183183e-07
+        - -1.1385474031045946e-05
+        - 0.0005353701320015805
+      provenance: benchmark_nominal
+      basis: green mug. Ceramic mug, approximately 10 cm tall. Uniform thin-shell
+        mass integrated over source triangles; open scan, no volume or collision-hull
+        density estimate.

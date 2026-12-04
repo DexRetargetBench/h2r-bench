@@ -1,0 +1,340 @@
+"""The `h2r-bench` command line."""
+
+import argparse
+from pathlib import Path
+import sys
+
+from .evaluation.conditions import BACKENDS, BATCH_MODES, DEFAULT_MODES
+
+
+def evaluation_output(parser, directory):
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--output", type=Path, help="Explicit output directory")
+    destination.add_argument("--batch", type=Path, help="Existing evaluation batch directory")
+    parser.add_argument("--name", help="Output name within the batch (default: UTC timestamp)")
+    parser.set_defaults(output_directory=directory)
+
+
+# Every command in the order `h2r-bench --help` lists it: (group, [(command, help, module)]).
+# A module means the command parses its own arguments (Hydra or a dedicated parser) through that module's main();
+# modules in BY_NAME also receive the command name. Commands without a module are defined in main().
+COMMANDS = [
+    ("Data and demos", [
+        ("download-data", "Download official raw dataset sources (and hosted demo packages)", "data.download"),
+        ("preprocess-human-demo", "Build a sealed demo package from a raw recording", "preprocess.cli"),
+        ("view-human-demo", "View a demo package and its physical parameters in the browser", "preprocess.cli"),
+        ("download-arctic-rgb", "Download one official ARCTIC RGB sequence", "preprocess.visualization.arctic_rgb"),
+        ("prepare-arctic-rgb", "Prepare source-aligned ARCTIC RGB videos", "preprocess.visualization.arctic_rgb"),
+        ("view-arctic-rgb", "Inspect ARCTIC RGB cameras, source frames and time", "preprocess.visualization.arctic_rgb"),
+    ]),
+    ("Robots, tasks and suites", [
+        ("prepare-robot", "Prepare the package of one robot of a suite version", "robots.model"),
+        ("view-robot", "Drag the joints of a robot package in the browser", None),
+        ("prepare-task", "Assemble one demo and one robot package into a standalone task", None),
+        ("prepare-suite", "Build every demo, robot and task of a suite version", "suite"),
+        ("list-suite", "Print the cases of a suite in order: case_id, task directory", None),
+        ("freeze-suite-version", "Release a suite version: write its release.json from its official suite", None),
+    ]),
+    ("Evaluation", [
+        ("create-evaluation-batch", "Create a time-stamped evaluation batch", None),
+        ("prepare-metrics", "Freeze the scoring specification of a task", "evaluation.scoring"),
+        ("declare-evaluation", "Declare methods, cases, modes and seeds before running", None),
+        ("evaluate-server", "Run the physics server a method controller connects to", "evaluation.cli"),
+        ("import-method-rollout", "Import a method's own-simulator rollout as a method-sim run", None),
+        ("time-stage", "Time one build command of a method (prepare or train)", "evaluation.resources"),
+    ]),
+    ("Scoring and reports", [
+        ("score-evaluation", "Score one rollout per seed", None),
+        ("summarize-evaluations", "Summarize a declared evaluation set into a report", None),
+        ("compare-evaluations", "Reproduce a saved cross-batch comparison", None),
+    ]),
+    ("Results and viewers", [
+        ("create-release", "Create a result release: a fixed target table filled cell by cell", None),
+        ("add-to-release", "Fill release cells from one report", None),
+        ("show-release", "Print a release's filled and target cells", None),
+        ("freeze-release", "Freeze a release", None),
+        ("view-evaluation-results", "Browse reports and releases in a local dashboard", None),
+        ("view-evaluation", "Replay a rollout in the browser", None),
+        ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
+    ]),
+]
+BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb"}
+# Errors a user can act on are printed as one line. Only these exact types: subclasses such as JSON decode
+# errors and errors from bugs keep their traceback.
+USER_ERRORS = (ValueError, FileExistsError, FileNotFoundError, NotADirectoryError)
+
+
+def command_listing():
+    width = max(len(name) for _, commands in COMMANDS for name, _, _ in commands)
+    lines = []
+    for group, commands in COMMANDS:
+        lines += ["", f"{group}:", *(f"  {name:<{width}}  {text}" for name, text, _ in commands)]
+    return "\n".join(lines[1:])
+
+
+def main():
+    from importlib import import_module
+
+    modules = {name: module for _, commands in COMMANDS for name, _, module in commands}
+    descriptions = {name: text for _, commands in COMMANDS for name, text, _ in commands}
+    command = sys.argv[1] if len(sys.argv) > 1 else None
+    if modules.get(command):
+        module = import_module(f"{__package__}.{modules[command]}")
+        return module.main(command, sys.argv[2:]) if modules[command] in BY_NAME else module.main(sys.argv[2:])
+    parser = argparse.ArgumentParser(
+        prog="h2r-bench", usage="h2r-bench <command> [options]",
+        description="DexRetargetBench: common tasks and physical evaluation for human-to-robot retargeting.",
+        epilog=command_listing() + "\n\nRun h2r-bench <command> --help for the options of a command.",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="<command>", prog="h2r-bench",
+                                     help=argparse.SUPPRESS)
+    parsers = {name: commands.add_parser(name, description=descriptions[name]) for name in modules}
+    batch = parsers["create-evaluation-batch"]
+    batch.add_argument("--label", default="evaluation")
+    batch.add_argument("--root", type=Path, default=Path("runs/evaluation"))
+    declare = parsers["declare-evaluation"]
+    declare.add_argument("--batch", type=Path, required=True)
+    declare.add_argument("--method", required=True, help="Controller binding identity, e.g. my-method")
+    declare.add_argument("--suite", type=Path, help="Declare every case of this suite; replaces --case/--task/--spec/--run-prefix")
+    declare.add_argument("--case", help="case_id shared by paired methods")
+    declare.add_argument("--task", type=Path, help="Task directory (relative to the batch or absolute)")
+    declare.add_argument("--spec", type=Path, help="Metric spec directory (relative to the batch or absolute)")
+    declare.add_argument("--run-prefix", help="Rollouts are named <prefix>-<mode>")
+    declare.add_argument("--backend", choices=BACKENDS, required=True)
+    declare.add_argument("--modes", nargs="+", choices=BATCH_MODES, default=DEFAULT_MODES,
+                         help="Evaluation modes (default: %(default)s)")
+    declare.add_argument("--seeds", type=int, nargs="+", default=list(range(10)))
+    declare.add_argument("--method-sim-trajectories", type=int, default=10,
+                         help="Trajectories of the method's own-simulator rollout (method-sim): 1 for a "
+                              "deterministic simulator")
+    declare.add_argument("--training-seed", type=int)
+    declare.add_argument("--training-backend")
+    declare.add_argument("--group-prefix", help="Groups are <prefix>-<mode>; default: the mode")
+    declare.add_argument("--variant", help="Deployment variant reported as its own comparison group")
+    declare.add_argument("--checkpoint-environment-steps", type=int)
+    declare.add_argument("--build-record", help="The case's time-stage record; with --suite, a path containing {case_id}")
+    declare.add_argument("--shared-build-record",
+                         help="A time-stage record of a build serving several cases (time-stage --cases); "
+                              "must list each declared case")
+    declare.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
+                         help="Evaluation condition override, the same as given to evaluate-server "
+                              "(dr.*, physics_hz, initialization.*, disturbance.*, termination.*); repeat as needed")
+    listing = parsers["list-suite"]
+    listing.add_argument("suite", type=Path)
+    score = parsers["score-evaluation"]
+    score.add_argument("--run", type=Path, required=True)
+    score.add_argument("--spec", type=Path, required=True)
+    evaluation_output(score, "reports")
+    score.add_argument("--task", type=Path)
+    score.add_argument("--seeds", type=int, nargs="+", help="Expected seeds, including missing episodes")
+    rollout = parsers["import-method-rollout"]
+    rollout.add_argument("--package", type=Path, required=True, help="An h2r-method-rollout-v1 directory")
+    rollout.add_argument("--task", type=Path, required=True)
+    rollout.add_argument("--spec", type=Path, required=True, help="Metric spec the run is scored with")
+    rollout.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
+                         help="Evaluation condition override, the same as given to declare-evaluation "
+                              "(physics_hz, initialization.*, termination.* apply to method-sim); repeat as needed")
+    evaluation_output(rollout, "rollouts")
+    summary = parsers["summarize-evaluations"]
+    summary.add_argument("--evaluation-set", type=Path, help="Evaluation set or a report's summary.json; defaults to the batch's evaluation_set.json")
+    evaluation_output(summary, "reports")
+    compare = parsers["compare-evaluations"]
+    compare.add_argument("--evaluation-set", type=Path, required=True,
+                         help="Evaluation set or saved report containing comparison.selections")
+    evaluation_output(compare, "reports")
+    release = parsers["create-release"]
+    # Grid options default to None so that --from can refuse them; create_release supplies the defaults.
+    release.add_argument("--root", type=Path, help="Directory of releases (default: runs/results)")
+    release.add_argument("--name", required=True, help="Release directory name")
+    release.add_argument("--title", help="Display title (default: the name)")
+    release.add_argument("--from", dest="source", type=Path,
+                         help="Start a new draft next to this release: same target grid and current selections")
+    release.add_argument("--suite", type=Path, help="Suite whose cases are the release's rows")
+    release.add_argument("--method", action="append", default=[], help="Method identity; repeat, in display order")
+    release.add_argument("--modes", nargs="+", choices=BATCH_MODES,
+                         help=f"Evaluation modes (default: {' '.join(DEFAULT_MODES)})")
+    release.add_argument("--mode-methods", action="append", default=[], metavar="MODE=METHOD[,METHOD...]",
+                         help="Target only these methods in a mode, e.g. sim-dr=my-method; repeat per mode")
+    release.add_argument("--training-seeds", nargs="+", metavar="SEED",
+                         help="Training seeds of every cell, or none for methods without training (default: 42)")
+    release.add_argument("--seeds", type=int, nargs="+", help="Evaluation seeds of every cell (default: 0-9)")
+    release.add_argument("--backend", choices=BACKENDS, help="Evaluation backend (default: mujoco)")
+    release.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
+                         help="Evaluation condition override, the same as given to declare-evaluation")
+    add = parsers["add-to-release"]
+    add.add_argument("release", type=Path)
+    add.add_argument("--report", type=Path, required=True, help="Report directory or its summary.json")
+    add.add_argument("--groups", nargs="+", help="Only these report group IDs (default: every matching group)")
+    add.add_argument("--replace", action="store_true", help="Replace cells that already hold a result")
+    add.add_argument("--reason", help="Why filled cells are replaced; required with --replace")
+    show = parsers["show-release"]
+    show.add_argument("release", type=Path)
+    freeze = parsers["freeze-release"]
+    freeze.add_argument("release", type=Path)
+    freeze.add_argument("--allow-incomplete", action="store_true", help="Freeze with empty target cells")
+    results = parsers["view-evaluation-results"]
+    results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
+    results.add_argument("--releases", type=Path, default=Path("runs/results"),
+                         help="Directory of releases; ignored when absent")
+    results.add_argument("--release", help="Release shown by default (default: the newest release)")
+    results.add_argument("--host", default="127.0.0.1")
+    results.add_argument("--port", type=int, default=11119)
+    results.add_argument("--view-config", type=Path,
+                         help="Optional method display names and order (default: conf/evaluation/results_view.yaml "
+                              "of this checkout); ignored when the file is absent")
+    robot_view = parsers["view-robot"]
+    source = robot_view.add_mutually_exclusive_group(required=True)
+    source.add_argument("--package", type=Path, help="Robot package or task directory")
+    source.add_argument("--suite-version", help="Suite version whose robot is prepared temporarily")
+    robot_view.add_argument("--robot", help="Robot of --suite-version (default: the prepare-robot default)")
+    robot_view.add_argument("--hands", nargs="+", choices=("left", "right"),
+                            help="Hands of a temporarily prepared robot (default: both)")
+    robot_view.add_argument("--host", default="127.0.0.1")
+    robot_view.add_argument("--port", type=int, default=11112)
+    freeze = parsers["freeze-suite-version"]
+    freeze.add_argument("version", help="Suite version directory under suites/")
+    freeze.add_argument("suite", type=Path, help="The formal suite generated from that version")
+    task = parsers["prepare-task"]
+    task.add_argument("--demo", type=Path, required=True, help="Demo package directory")
+    task.add_argument("--robot", type=Path, required=True, help="Robot package with the hands of the demo")
+    task.add_argument("--output", type=Path, required=True, help="New task directory")
+    view = parsers["view-evaluation"]
+    view.add_argument("--run", type=Path, required=True)
+    view.add_argument("--task", type=Path, help="Override the recorded task path for this machine")
+    view.add_argument("--seed", type=int, help="Initially selected seed; all recorded seeds remain selectable")
+    view.add_argument("--host", default="127.0.0.1")
+    view.add_argument("--port", type=int, default=11111)
+    args = parser.parse_args()
+    if hasattr(args, "output_directory"):
+        from .evaluation.layout import resolve_output
+        try:
+            args.output = resolve_output(args.output, args.batch, args.output_directory, args.name)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
+    try:
+        if args.command == "declare-evaluation":
+            from .evaluation.declaration import declare, declare_suite
+            single = (args.case, args.task, args.spec, args.run_prefix)
+            if (args.suite is None) == any(value is None for value in single) or (args.suite and any(single)):
+                parser.error("declare-evaluation takes either --suite, or all of --case, --task, --spec and --run-prefix")
+            options = dict(method=args.method, backend=args.backend, modes=args.modes, seeds=args.seeds,
+                           method_sim_trajectories=args.method_sim_trajectories,
+                           training_seed=args.training_seed, training_backend=args.training_backend,
+                           group_prefix=args.group_prefix, variant=args.variant, overrides=args.override,
+                           checkpoint_environment_steps=args.checkpoint_environment_steps, build_record=args.build_record,
+                           shared_build_record=args.shared_build_record)
+            if args.suite:
+                entries = declare_suite(args.batch, args.suite, **options)
+            else:
+                entries = declare(args.batch, case_id=args.case, task=args.task, spec=args.spec,
+                                  run_prefix=args.run_prefix, **options)
+            print("\n".join(entry["run"] for entry in entries))
+        elif args.command == "freeze-suite-version":
+            from .suite import freeze_suite_version
+            path, report = freeze_suite_version(args.version, args.suite)
+            print(path)
+            for version, counts in report.items():
+                print(f"{version}: tasks {counts['shared_tasks']} shared, {counts['new_tasks']} new; "
+                      f"robot packages {counts['shared_robots']} shared, {counts['new_robots']} new")
+        elif args.command == "list-suite":
+            import h2r_io
+            for case in h2r_io.load_suite(args.suite).cases:
+                print(f"{case.case_id}\t{case.task}")
+        elif args.command == "create-evaluation-batch":
+            from .evaluation.layout import create_batch
+            print(create_batch(args.label, args.root))
+        elif args.command == "create-release":
+            from .evaluation import release as releases
+            grid = {"root": args.root, "modes": args.modes, "training_seeds": args.training_seeds, "seeds": args.seeds,
+                    "backend": args.backend}
+            if args.source is not None:
+                given = [k for k, v in grid.items() if v is not None] + [k for k in ("suite", "method", "override",
+                                                                                 "mode_methods") if getattr(args, k)]
+                if given:
+                    parser.error("create-release --from takes only --name and --title; the grid comes from the source "
+                                 f"release (got --{', --'.join(k.replace('_', '-') for k in given)})")
+                print(releases.derive_release(args.source, args.name, title=args.title))
+            else:
+                if args.suite is None or not args.method:
+                    parser.error("create-release needs --suite and at least one --method, or --from")
+                mode_methods = {}
+                for item in args.mode_methods:
+                    mode, separator, names = item.partition("=")
+                    if not separator or mode in mode_methods:
+                        parser.error("--mode-methods takes MODE=METHOD[,METHOD...] once per mode")
+                    mode_methods[mode] = [name for name in names.split(",") if name]
+                if args.training_seeds is not None:
+                    try:
+                        grid["training_seeds"] = [None if s == "none" else int(s) for s in args.training_seeds]
+                    except ValueError:
+                        parser.error("--training-seeds takes integers, or none for methods without training")
+                root = grid.pop("root") or Path("runs/results")
+                print(releases.create_release(root, args.name, suite=args.suite, methods=args.method,
+                                              overrides=args.override, title=args.title, mode_methods=mode_methods,
+                                              **{k: v for k, v in grid.items() if v is not None}))
+        elif args.command == "add-to-release":
+            from .evaluation.release import add_to_release, status_lines
+            added, skipped, rejected = add_to_release(args.release, args.report, groups=args.groups,
+                                                      replace=args.replace, reason=args.reason)
+            print(f"Added {len(added)} cells")
+            for title, items in (("Skipped", skipped), ("Rejected", rejected)):
+                if items:
+                    print(f"{title} ({len(items)}):", *(f"  {item}" for item in items), sep="\n")
+            print("\n".join(status_lines(args.release)))
+            if not added:
+                parser.exit(1, "No cells were added\n")
+        elif args.command == "show-release":
+            from .evaluation.release import status_lines
+            print("\n".join(status_lines(args.release)))
+        elif args.command == "freeze-release":
+            from .evaluation.release import freeze_release
+            print(freeze_release(args.release, allow_incomplete=args.allow_incomplete))
+        elif args.command == "view-evaluation-results":
+            from .config import config_directory
+            from .evaluation.visualization.results_server import serve
+            view_config = args.view_config or config_directory() / "evaluation/results_view.yaml"
+            serve(args.root, host=args.host, port=args.port, view_config=view_config,
+                  releases=args.releases, release=args.release)
+        elif args.command == "score-evaluation":
+            from .evaluation.scoring import score_run
+            score_run(args.run, args.spec, args.output, task_path=args.task, seeds=args.seeds)
+            print(args.output)
+        elif args.command == "import-method-rollout":
+            from .evaluation.method_rollout import import_method_rollout
+            print(import_method_rollout(args.package, args.task, args.spec, args.output, overrides=args.override))
+        elif args.command == "compare-evaluations":
+            from .evaluation.comparison import compare_evaluations
+            print(compare_evaluations(args.evaluation_set, args.output))
+        elif args.command == "summarize-evaluations":
+            from .evaluation.aggregate import summarize_set
+            if args.evaluation_set is None:
+                if args.batch is None:
+                    parser.error("--evaluation-set is required with --output")
+                args.evaluation_set = args.batch / "evaluation_set.json"
+            print(summarize_set(args.evaluation_set, args.output))
+        elif args.command == "view-evaluation":
+            from .evaluation.visualization.viser import serve
+            serve(args.run, args.task, seed=args.seed, host=args.host, port=args.port)
+        elif args.command == "view-robot":
+            if args.package is not None and (args.robot is not None or args.hands is not None):
+                parser.error("--robot and --hands apply only to a robot prepared from --suite-version")
+            from .config import suite_version_directory
+            from .robots.viewer import serve
+            if args.suite_version is not None:
+                try:
+                    suite_version_directory(args.suite_version)
+                except ValueError as error:
+                    parser.error(str(error).replace("suite_version=<version>", "--suite-version"))
+            serve(args.package, suite_version=args.suite_version, robot=args.robot, hands=args.hands,
+                  host=args.host, port=args.port)
+        elif args.command == "prepare-task":
+            from .evaluation.task import prepare_task
+            print(prepare_task(args.demo, args.robot, args.output))
+
+    except USER_ERRORS as error:
+        if type(error) not in USER_ERRORS:
+            raise
+        parser.exit(1, f"h2r-bench {args.command}: error: {error}\n")
+
+if __name__ == "__main__":
+    main()

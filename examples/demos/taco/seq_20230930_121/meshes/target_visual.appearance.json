@@ -1,0 +1,12 @@
+{
+  "source_obj": "taco:object_models_released/022_cm.obj",
+  "source_obj_sha256": "35c52d853b85aa521eeadda78abb2bd370975611c8c35cd9a9d4c96746d8418c",
+  "source_flags": [],
+  "has_source_material": false,
+  "has_vertex_colors": false,
+  "status": "untextured",
+  "reason": "Source OBJ has no material library",
+  "format": "h2r-mesh-appearance-v1",
+  "mesh_sha256": "51ed250ba70d834b9f1bfea4ea3ace01eb96ceff8b803c799399efb4041d21e3",
+  "unit_to_m": 0.01
+}

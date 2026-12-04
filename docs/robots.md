@@ -1,0 +1,61 @@
+# Robots
+
+Robots belong to a [suite version](suites/README.md): each has a configuration `suites/<version>/robot/<name>.yaml` and model files in `suites/<version>/robot/<name>/`, with meshes in `suites/_meshes/<hand>/`. A robot package always holds both hands; a task's `hand_sides` only selects the hands that take part and are scored. Different robots are different capabilities and do not share a comparison group.
+
+| Robot | Version | Arm | Hand | Per hand |
+| --- | --- | --- | --- | --- |
+| `vw_free_sharpa_wave` (default) | v0.1 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
+
+## Joint groups and control modes
+
+Every joint belongs to one group, and each group's `control` says how a method drives it. Groups and control modes are part of the robot's capability and cannot be overridden.
+
+| Group | Joints |
+| --- | --- |
+| `base` (optional) | The robot's connection to the world, e.g. `base_x`, `base_y`, `base_yaw` of a mobile base |
+| `body` (optional) | Joints after the base that belong to no single hand, e.g. a torso |
+| `hands.<side>.arm` | The chain that belongs to this hand alone, up to its `wrist_body` |
+| `hands.<side>.fingers` | All joints below `wrist_body` |
+
+| Control | Target | Used for |
+| --- | --- | --- |
+| `position` | Joint position, tracked by a position servo | Fingers, arm, body, base |
+| `velocity` | Joint velocity (m/s, rad/s), tracked by a velocity servo | `base` only |
+| `pose` | World wrist pose `[x, y, z, qw, qx, qy, qz]`, tracked by UniSim's floating-root pose servo | An `arm` that is one free joint |
+
+A mobile base (`base.kind: planar`) moves on the ground: its slide joints move horizontally and its hinge turns about the vertical. The method sets the base placement in the initial state and commands the base at every step; a position-controlled base may limit its motion with `max_velocity` and `max_acceleration`. A robot with `base` or `body` joints is packaged whole. The `base` and `body` groups, `velocity` control, the planar base and per-task hand selection (`hand_selection: by_task`) are defined in the schema, but no v0.1 robot uses them: each hand's `arm` starts at the world.
+
+The package's `semantics.json` mirrors this structure ([formats](formats.md)); the control laws are in the [evaluation protocol](evaluation/protocol.md).
+
+## Capability parameters
+
+The `physics` section of the robot configuration sets what the robot can do:
+
+- `pose_servo`: stiffness, damping ratio, and the carriage mass and inertia of the virtual wrist. The derived per-hand gains are in `pose_servos` of `semantics.json`. The wrist has no force or torque limit.
+- `finger_joints`: finger servo gains, passive dynamics and torque limit; `null` keeps the source hand's dynamics.
+- `contact_friction` of the robot's collision geometries.
+- `collision_mesh_simplification`: collision hulls are simplified; visual meshes are unchanged.
+
+The values are in the configuration file. Only these numeric values can be overridden when preparing a robot. Every robot body is gravity-compensated (`gravcomp="1"` in the model), so gravity acts on the objects but not on the robot.
+
+The robot gives a wrist measurement frame (the `wrist_body` frame) and joint membership, but no tracking points: a method chooses its own and does its own MANO calibration and IK. The URDFs expand each free wrist into three translations from the hand's zero position and three revolute joints (X-Y-Z); these are not protocol coordinates, so a method converts them to the wrist world pose before sending.
+
+## Prepare and view
+
+```bash
+h2r-bench prepare-robot suite_version=v0.1                              # default robot
+h2r-bench prepare-robot suite_version=v0.1 robot=vw_free_sharpa_wave \
+  robot.physics.pose_servo.translation.kp=400                           # with an override
+h2r-bench prepare-robot --cfg job --resolve suite_version=v0.1          # print the configuration only
+```
+
+The command prints the package directory, by default under `runs/preprocess/robots/`. The same content gives the same `robot_id` in every suite version. Suites prepare their robots themselves; `prepare-task` combines a robot with a demo ([formats](formats.md)).
+
+`view-robot` shows a robot in Viser (extras `mujoco` and `viser`), with a slider per scalar joint and a drag handle per wrist pose. With `Simulate` checked, the robot alone follows these targets in plain MuJoCo; this shows the servo response but is not evaluation.
+
+```bash
+h2r-bench view-robot --suite-version v0.1                     # prepares a temporary package
+h2r-bench view-robot --package /path/to/robot-or-task --port 11112
+```
+
+The finger partition and hand keypoints used by some [metrics](evaluation/metrics.md) are not part of the robot package; they are defined per hand in `conf/evaluation/hands/<hand>/`.

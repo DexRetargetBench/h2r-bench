@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "h2r-io"
+dynamic = ["version"]
+description = "Readers for h2r-bench demo, robot, task and suite packages, and the evaluation protocol client"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mingrui Yu" }]
+requires-python = ">=3.10"
+# h2r_io.mano additionally needs torch, smplx and the MANO model files; it is imported only on use.
+dependencies = ["numpy>=1.23"]
+
+[project.urls]
+Repository = "https://github.com/DexRetargetBench/h2r-bench"
+
+[tool.hatch.version]
+path = "src/h2r_io/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/h2r_io"]

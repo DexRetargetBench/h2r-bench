@@ -1,0 +1,10 @@
+# Hand keypoints for the keypoint jerk (`hand_keypoint_jerk_m_s3`); `{side}` is left or right.
+# Each finger lists the bodies whose origins are its keypoints, from the base to the tip: thumb CMC, MCP, IP, tip;
+# other fingers MCP, PIP, DIP, tip. Each hand's wrist measurement frame is always its first keypoint and is not
+# listed, so a hand has 1 + 5 × 4 = 21 keypoints. prepare-metrics checks the bodies on the task model.
+keypoints:
+  thumb: ["{side}_thumb_MC", "{side}_thumb_PP", "{side}_thumb_DP", "{side}_thumb_fingertip"]
+  index: ["{side}_index_PP", "{side}_index_MP", "{side}_index_DP", "{side}_index_fingertip"]
+  middle: ["{side}_middle_PP", "{side}_middle_MP", "{side}_middle_DP", "{side}_middle_fingertip"]
+  ring: ["{side}_ring_PP", "{side}_ring_MP", "{side}_ring_DP", "{side}_ring_fingertip"]
+  pinky: ["{side}_pinky_PP", "{side}_pinky_MP", "{side}_pinky_DP", "{side}_pinky_fingertip"]

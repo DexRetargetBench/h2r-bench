@@ -1,0 +1,8 @@
+name: presentation  # Select with video/appearance=presentation
+texture: original
+asset_root: null  # null uses the appearance sealed in the demo package; otherwise a shared appearance directory bound by mesh hash
+background_rgb: [0.94, 0.95, 0.97]
+headlight:
+  ambient: [0.45, 0.45, 0.45]
+  diffuse: [0.6, 0.6, 0.6]
+  specular: [0.15, 0.15, 0.15]

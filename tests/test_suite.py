@@ -1,0 +1,132 @@
+"""Suite generation on the synthetic ARCTIC sequence; ordering over many cases is checked on real data."""
+
+from datetime import datetime, timedelta
+
+from omegaconf import OmegaConf
+import pytest
+
+import h2r_io
+from h2r_io.files import read_json
+from h2r_bench.config import suite_version_sha256
+
+
+@pytest.fixture
+def suite_config(demo_config, tmp_path, monkeypatch):
+    pytest.importorskip("mujoco")
+    from h2r_bench.preprocess import config
+
+    def profile_config(version, dataset, profile, overrides):
+        assert (dataset, profile) == ("arctic", demo_config["profile"])
+        return OmegaConf.merge(OmegaConf.create({**demo_config, "suite_version": version}),
+                               OmegaConf.from_dotlist(list(overrides)))
+
+    monkeypatch.setattr(config, "profile_config", profile_config)
+    return {"suite_version": demo_config["suite_version"], "suite": {"name": "toy", "robots": ["vw_free_sharpa_wave"], "datasets": {"arctic": [demo_config["profile"]]}},
+            "output_root": str(tmp_path / "suites"), "work_root": str(tmp_path / "work"), "overrides": [], "workers": 1}
+
+
+def test_suite_shares_packages_is_reproducible_and_declares_each_case(suite_config, tmp_path, monkeypatch):
+    from h2r_bench import suite as suite_module
+    from h2r_bench.evaluation.declaration import declare_suite
+    from h2r_bench.evaluation.layout import create_batch
+    from h2r_bench.suite import prepare_suite
+
+    suite_config["workers"] = None  # The default: the CPU count, at most 8, here one sequence in this process.
+    path = prepare_suite(suite_config)
+    suite = h2r_io.load_suite(path)
+    # Named by the UTC minute it was first generated, which the provenance records in full.
+    created = datetime.fromisoformat(suite.provenance["created_at"])
+    assert created.utcoffset() == timedelta(0)
+    assert path.name == f"{created:%y%m%d-%H%M}-toy"
+    assert suite.provenance["suite"] == suite_config["suite"]
+    assert suite.provenance["suite_version"] == suite_config["suite_version"]
+    assert suite.provenance["suite_version_sha256"] == suite_version_sha256(suite_config["suite_version"])
+    case, = suite.cases
+    assert case.case_id == "arctic/s01-box_use_01/vw_free_sharpa_wave" and case.hand_sides == ("left", "right")
+    # The task references the suite's shared packages instead of holding copies.
+    task = case.load()
+    assert task.demo.path == path / "demos/arctic/s01-box_use_01"
+    assert task.robot.path == path / "robots/vw_free_sharpa_wave-left-right"
+    assert sorted(p.name for p in case.task.iterdir()) == ["compiled.json", "scene.xml", "task.json"]
+    # The same configuration and data give the same suite, found again in its first directory.
+    assert prepare_suite(suite_config) == path
+    assert [p.name for p in (tmp_path / "suites").iterdir()] == [path.name]
+    # Generated again from other sources (e.g. once committed), the suite records them; created_at names the directory.
+    generated = suite_module._provenance
+    monkeypatch.setattr(suite_module, "_provenance", lambda *arguments: {
+        **generated(*arguments), "bench_commit": "0" * 40, "bench_dirty": False})
+    assert prepare_suite(suite_config) == path
+    again = h2r_io.load_suite(path)
+    assert (again.provenance["bench_commit"], again.provenance["bench_dirty"]) == ("0" * 40, False)
+    assert again.provenance["created_at"] == suite.provenance["created_at"] and again.suite_id == suite.suite_id
+    assert sorted(p.name for p in path.iterdir()) == ["demos", "robots", "suite.json", "tasks"]
+    # Each method is declared on every case in the default modes; a second method reuses the task and metric spec.
+    batch = create_batch("suite", tmp_path / "evaluation")
+    entries = declare_suite(batch, path, method="method-a", backend="mujoco")
+    assert [(e["case_id"], e["evaluation_mode"]) for e in entries] == [
+        (case.case_id, "method-sim"), (case.case_id, "sim")]
+    more = declare_suite(batch, path, method="method-b", backend="mujoco")
+    assert {(e["task"], e["spec"]) for e in more} == {(e["task"], e["spec"]) for e in entries}
+
+
+@pytest.mark.parametrize("change", [
+    lambda c: c["suite"].update(robots=[]), lambda c: c["suite"].update(extra=1),
+    lambda c: c.update(workers=0), lambda c: c.update(workers=True), lambda c: c.update(workers=2.0),
+])
+def test_invalid_suite_configuration_is_rejected(suite_config, change):
+    from h2r_bench.suite import prepare_suite
+
+    change(suite_config)
+    with pytest.raises(ValueError):
+        prepare_suite(suite_config)
+
+
+def test_freezing_records_the_release_and_versions_with_the_same_content_share_tasks(
+        suite_config, tmp_path, monkeypatch):
+    import shutil
+
+    from h2r_bench import config, suite as suite_module
+
+    # Two versions with the same content, outside the repository; the meshes stay shared.
+    version = suite_config["suite_version"]
+    root = tmp_path / "versions"
+    root.mkdir()
+    (root / "_meshes").symlink_to(config.suites_directory() / "_meshes")
+    for name in (version, "v9.9"):  # A new version starts as a copy without the release record.
+        shutil.copytree(config.suite_version_directory(version), root / name)
+        (root / name / "release.json").unlink(missing_ok=True)
+    default = root / "v9.9/suite/default.yaml"
+    default.write_text(default.read_text().replace(f"name: h2r_suite_{version}", "name: h2r_suite_v9.9"))
+    monkeypatch.setattr(config, "suites_directory", lambda: root)
+    generated = suite_module._provenance
+    monkeypatch.setattr(suite_module, "_provenance", lambda *arguments: {
+        **generated(*arguments), "bench_commit": "0" * 40, "bench_dirty": False})
+
+    def generate(name):  # Separate work roots: each version builds its own packages instead of reusing the cache.
+        suite_config.update(suite_version=name, output_root=str(tmp_path / "suites" / name),
+                            work_root=str(tmp_path / "work" / name))
+        suite_config["suite"]["name"] = f"h2r_suite_{name}"
+        return suite_module.prepare_suite(suite_config)
+
+    first = generate(version)
+    with pytest.raises(ValueError, match="not the formal suite"):
+        suite_module.freeze_suite_version("v9.9", first)
+    path, report = suite_module.freeze_suite_version(version, first)
+    release = read_json(path)
+    suite = h2r_io.load_suite(first)
+    case, = suite.cases
+    assert path == root / version / "release.json" and report == {}
+    assert release["suite_id"] == suite.suite_id and release["cases"] == {case.case_id: case.task_id}
+    assert release["robots"] == {"vw_free_sharpa_wave-left-right": case.load().robot.robot_id}
+    assert release["suite_version_sha256"] == config.suite_version_sha256(version)
+    with pytest.raises(FileExistsError):
+        suite_module.freeze_suite_version(version, first)
+    # The same task in another version keeps its task_id; only the suite (its name) differs.
+    second = generate("v9.9")
+    _, report = suite_module.freeze_suite_version("v9.9", second)
+    assert report == {version: {"shared_tasks": 1, "new_tasks": 0, "shared_robots": 1, "new_robots": 0}}
+    # Content changed after generation is refused.
+    (root / version / "release.json").unlink()
+    (root / version / "suite/examples.yaml").write_text("changed\n")
+    with pytest.raises(ValueError, match="changed after"):
+        suite_module.freeze_suite_version(version, first)

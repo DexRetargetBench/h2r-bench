@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_139
+      mass_kg: 0.4
+      com_m:
+      - 0.0275754008124845
+      - -5.710545310609286e-05
+      - -0.001085330746230825
+      inertia_kg_m2:
+      - - 0.00026450245234733093
+        - -5.434686556035082e-05
+        - -2.374791283188188e-06
+      - - -5.434686556035082e-05
+        - 0.004946244819875944
+        - 3.46916443760328e-07
+      - - -2.374791283188188e-06
+        - 3.46916443760328e-07
+        - 0.005147433826059043
+      provenance: benchmark_nominal
+      basis: Metal head and handle assembly; nominal mass based on category and full
+        source mesh dimensions. Uniform thin-shell inertia integrated over all source
+        triangles; not measured dynamics.
+      source_mesh_sha256: 4d95882190ed8a3056d79b34b3c61c9f0b7f018421905e0e1f70fa89a3bb5bee

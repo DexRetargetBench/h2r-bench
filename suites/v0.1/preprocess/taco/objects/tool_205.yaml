@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_205
+      mass_kg: 0.14
+      com_m:
+      - 0.020658403782653028
+      - 0.004308435087800798
+      - -0.0033589168646870225
+      inertia_kg_m2:
+      - - 0.00010987893991971315
+        - 0.00010163742593691625
+        - 1.9974098826079636e-05
+      - - 0.00010163742593691625
+        - 0.0010552615320546413
+        - -2.270160822941491e-06
+      - - 1.9974098826079636e-05
+        - -2.270160822941491e-06
+        - 0.001154916115758608
+      provenance: benchmark_nominal
+      basis: Broad kitchen knife and handle; nominal mass based on category and full
+        source mesh dimensions. Uniform thin-shell inertia integrated over all source
+        triangles; not measured dynamics.
+      source_mesh_sha256: 72f85d7686b23e52648b8221dc6b19eefd8bb5df3baee442ec94352eed427dc8

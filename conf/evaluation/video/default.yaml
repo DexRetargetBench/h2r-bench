@@ -1,0 +1,27 @@
+defaults:
+  - appearance: presentation
+  - _self_
+
+# Settings shared by every appearance; reference layers are display only.
+enabled: true  # Only the automatic export after evaluate-server; render-evaluation-video always renders
+width: 1280
+height: 720
+terminal_hold_s: 0.75
+camera:
+  distance: null
+  lookat: null
+  elevation: -30.0
+  azimuth: 90.0
+references:
+  object:
+    enabled: true
+    rgba: [0.18, 0.82, 0.42, 0.28]
+  human_hand:
+    enabled: true
+    sides: null  # null uses the hands the task uses
+    rgba: [0.25, 0.55, 0.95, 0.22]
+  robot_hand:
+    enabled: false  # When enabled, the reference path, format and hands are checked before the run
+    sides: [left, right]
+    rgba: [0.95, 0.62, 0.18, 0.24]
+    path: null  # A method's h2r-robot-reference-v2 manifest or its directory

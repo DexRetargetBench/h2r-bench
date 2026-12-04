@@ -6,7 +6,7 @@ from omegaconf import OmegaConf
 import pytest
 
 import h2r_io
-from h2r_io.files import read_json
+from h2r_io.files import read_json, write_json
 from h2r_bench.config import suite_version_sha256
 
 
@@ -121,6 +121,14 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
     assert release["suite_version_sha256"] == config.suite_version_sha256(version)
     with pytest.raises(FileExistsError):
         suite_module.freeze_suite_version(version, first)
+    # A locally built suite is checked against the release record case by case.
+    check = suite_module.check_suite(first)
+    assert check["matching"] == [case.case_id] and check["identical"] and not check["different"] + check["unknown"]
+    changed = dict(release, cases={case.case_id: "0" * 64}, suite_id="0" * 64)
+    write_json(path, changed)
+    check = suite_module.check_suite(first)
+    assert check["different"] == [case.case_id] and not check["identical"]
+    write_json(path, release)
     # The same task in another version keeps its task_id; only the suite (its name) differs.
     second = generate("v9.9")
     _, report = suite_module.freeze_suite_version("v9.9", second)

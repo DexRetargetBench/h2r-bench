@@ -37,7 +37,7 @@ Usage, directory contents and release steps are in [suite versions](../../docs/s
 
 ## Editing the sequence lists
 
-- `suites/<version>/preprocess/<dataset>/sequences.yaml` of ARCTIC, OakInk2, HOT3D, TACO and DexterHand hold one list, `included`: checked sequences that are part of the benchmark. On `main` a version directory holds only these sequences and the object files they use. Candidate sequences still under investigation (with categories such as `poor_human_data_quality` or `excluded`) live on the `dev` branch, not on `main`.
+- `suites/<version>/preprocess/<dataset>/sequences.yaml` of ARCTIC, OakInk2, HOT3D, TACO and DexterHand hold one list, `included`: checked sequences that are part of the benchmark. On `main` a version directory holds only these sequences and the object files they use. Candidate sequences still under investigation (with categories such as `poor_human_data_quality` or `excluded`) live on the `dev` branch under `suites/_candidates/<version>/`, not on `main`; a released version never takes new sequences, so a candidate enters the benchmark in the next version.
 - Each item has the form `- <profile>  # <task action>`. The comment only says briefly what the task does. It does not give the selection reason, quality statistics, object shape, duration or run state. The action description is based on the source annotation or the checked demonstration, not guessed from the object name.
 - Do not add a candidate automatically just because another sequence was removed. The concrete basis of a check goes into the corresponding diagnostic record or task configuration, not into the list.
 

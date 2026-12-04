@@ -21,7 +21,7 @@ from .protocol import PROTOCOL, fields
 from .initialization import InitialCollisionError
 from .backends.unisim import PhysicsBatch
 from .base_profile import BaseProfile
-from .conditions import BACKENDS, PHYSICAL_MODES
+from .conditions import SERVER_MODES, SIM2SIM, SIM2SIM_BACKEND
 from .execution_config import (check_condition, resolve_initialization, resolve_termination,
                                validate_seeds, validate_training_seed)
 from .metrics import transform_pose
@@ -88,9 +88,10 @@ class Episodes:
                  training_seed=None, evaluation_config=None, method=None):
         validate_seeds(seeds)
         validate_training_seed(training_seed)
+        mode = SIM2SIM if simulator == SIM2SIM_BACKEND else "sim"
         if evaluation_config is None:
-            evaluation_config = {"mode": "sim", "backend": simulator, "workers": 0,
-                                 "dr": resolve_dr(default_dr(), "sim", simulator), "record_hz": RECORD_HZ,
+            evaluation_config = {"mode": mode, "backend": simulator, "workers": 0,
+                                 "dr": resolve_dr(default_dr(), mode, simulator), "record_hz": RECORD_HZ,
                                  "seeds": list(seeds), "num_trajectories": len(seeds), "training_seed": training_seed}
         # The initial-pose admission rule is an evaluation setting, the same for every task and method.
         initialization = resolve_initialization(evaluation_config.get("initialization"))
@@ -104,7 +105,7 @@ class Episodes:
         self.dr = evaluation_config["dr"]
         if (evaluation_config["backend"] != simulator
                 or self.dr["backend"] != simulator
-                or simulator not in BACKENDS or evaluation_config["mode"] not in PHYSICAL_MODES
+                or simulator not in SERVER_MODES.get(evaluation_config["mode"], ())
                 or (self.dr["enabled"] and evaluation_config["mode"] != "sim-dr")):
             raise ValueError("Evaluation configuration disagrees with the requested mode/backend")
         # The method the batch declares for this run; a start bound to another method is rejected.
@@ -173,7 +174,7 @@ class Episodes:
         self.manifest["termination"] = {**self.termination, "object_deviation_bodies":
                                         list(self.base_reference) if self.base_reference else []}
         self.manifest["body_state_timing"] = "post_integration"
-        if simulator == "mjwarp":
+        if simulator in {"mjwarp", SIM2SIM_BACKEND}:
             self.manifest["physics_time_clock"] = FLOAT32_CLOCK
         self.physics_times = physics_time_grid(task, self.manifest.get("physics_time_clock"))
         if metric_spec is not None:
@@ -199,7 +200,11 @@ class Episodes:
             if active(self.dr, "object_force") and self.dr["shared"]["object_force"]["only_when_lifted"]:
                 # Only gated pulses register the object-support contact query.
                 options["support_contacts"] = True
-            self.physics = PhysicsBatch(task_path, task, simulator, len(seeds), self.output, **options)
+            physics_class = PhysicsBatch
+            if simulator == SIM2SIM_BACKEND:
+                from .backends.cpu import CpuPhysicsBatch
+                physics_class = CpuPhysicsBatch
+            self.physics = physics_class(task_path, task, simulator, len(seeds), self.output, **options)
             if not set(self.record_bodies) <= set(self.physics.bodies):
                 raise ValueError("Recorded object parts and wrists must be observed bodies")
             if self.physics.contacts is not None:
@@ -217,6 +222,9 @@ class Episodes:
                 self.physics.configure_disturbance(self.samples, self.disturbance,
                                                    disturbance_ticks(self.disturbance, task["dt_s"]))
             self.manifest["versions"] = self.physics.versions
+            if simulator == SIM2SIM_BACKEND:
+                # The native engine's own settings; MuJoCo / MJWarp take theirs from the sealed MJCF.
+                self.manifest["backend_config_sha256"] = self.physics.compiled["native_physics"]["backend_config"]["sha256"]
             write_json(self.output / "compiled.json", self.physics.compiled)
             # Targets are rows of the q layout: a column per scalar joint, seven (a world pose) per pose joint.
             layout = h2r_io.joint_layout(task["semantics"])

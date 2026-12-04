@@ -13,7 +13,7 @@ src/h2r_bench/
   preprocess/         # common demonstrations, scenes, quality, demo viewer
   robots/             # robot packages, scene assembly, robot viewer
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
-      backends/       # physics stepping through UniSim (MuJoCo / MJWarp)
+      backends/       # physics stepping through UniSim (MuJoCo / MJWarp; experimental MotrixSim)
   suite.py            # prepare-suite / freeze-suite-version
 packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite, plus the protocol client
 suites/<version>/       # inputs that determine package content (docs/suites/README.md)
@@ -75,6 +75,7 @@ flowchart LR
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `base_profile.py` | Per-seed lifecycle, controller observations, DR and seed disturbance, contact sensing, mobile base reference |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
+| Experimental physics | `backends/` (`cpu.py`, `unisim_cpu.py`, `backend_config.py`) | sim2sim on MotrixSim: model conversion, explicit source servo, state mapping and the native settings of `conf/evaluation/backends/motrix.yaml` ([sim2sim.md](sim2sim.md)) |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
 | Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) |

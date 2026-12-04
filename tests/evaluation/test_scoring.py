@@ -466,6 +466,29 @@ def test_training_seeds_stay_separate_with_missing_trajectories(scoring_case, tm
         summarize_set(manifest, tmp_path / "misattributed")
 
 
+@pytest.mark.parametrize('second_hash', ['different-config', None])
+def test_summary_rejects_mixed_backend_settings(scoring_case, tmp_path, second_hash):
+    _, spec, run, _, _ = scoring_case
+    other = tmp_path / 'other-run'
+    shutil.copytree(run, other)
+    entries = []
+    for directory, method, config_hash in [(run, 'first', 'config'), (other, 'second', second_hash)]:
+        info = json.loads((directory / 'run.json').read_text())
+        info.update(simulator='motrixsim', binding={'method': method})
+        if config_hash is not None:
+            info['backend_config_sha256'] = config_hash
+        write_json(directory / 'run.json', info)
+        entries.append({'method': method, 'spec': str(spec), 'run': str(directory),
+                        'seeds': [11, 23], 'simulator': 'motrixsim', 'group': 'nominal', **CONDITION})
+    manifest = tmp_path / 'set.json'
+    write_json(manifest, {'format': 'h2r-evaluation-set-v1', 'entries': entries})
+    with pytest.raises(ValueError, match='backend configurations'):
+        summarize_set(manifest, tmp_path / 'mixed')
+    info['backend_config_sha256'] = 'config'
+    write_json(other / 'run.json', info)
+    summarize_set(manifest, tmp_path / 'matched')
+
+
 def test_mode_dr_physics_step_and_initialization_rule_are_separate_groups(scoring_case, tmp_path):
     task, spec, run, _, cfg = scoring_case
     base = json.loads((run / "run.json").read_text())

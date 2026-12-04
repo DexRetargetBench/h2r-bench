@@ -8,7 +8,7 @@ from omegaconf import OmegaConf
 
 from ..config import config_directory
 from ..hydra_cli import run_hydra
-from .conditions import BACKENDS, PHYSICAL_MODES
+from .conditions import BACKENDS, PHYSICAL_MODES, SERVER_MODES, SIM2SIM, SIM2SIM_BACKEND
 from .execution_config import (resolve_initialization, resolve_physics_hz, resolve_termination,
                                validate_seeds, validate_training_seed)
 from .layout import resolve_output
@@ -42,10 +42,12 @@ def resolve_config(cfg):
         raise ValueError("training_backend must be a nonempty string or null")
     value["video"] = resolve_video_config(value["video"])
     mode = value["mode"] or "sim"
-    backend = value["backend"] or "mujoco"
-    if mode not in PHYSICAL_MODES or backend not in BACKENDS:
+    backends = SERVER_MODES.get(mode, ())
+    backend = value["backend"] or (backends[0] if backends else None)
+    if backend not in backends:
         raise ValueError(f"Unsupported evaluation mode/backend: {mode}/{backend}; evaluate-server runs mode "
-                         f"{'|'.join(PHYSICAL_MODES)} on backend {'|'.join(BACKENDS)}")
+                         f"{'|'.join(PHYSICAL_MODES)} on backend {'|'.join(BACKENDS)}, or the experimental "
+                         f"{SIM2SIM} on {SIM2SIM_BACKEND}")
     value.update(mode=mode, backend=backend)
     if type(value["workers"]) is not int or value["workers"] < 0:
         raise ValueError("workers must be a nonnegative integer")

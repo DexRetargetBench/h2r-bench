@@ -12,6 +12,7 @@ named below live in [evaluate.yaml](../../conf/evaluation/evaluate.yaml).
 | `method-sim` | The method's own simulator; self-reported states imported and scored by the bench, not ranked |
 | `sim` | The task's nominal physics on MuJoCo or MJWarp, with the [seed disturbance](#seed-disturbance) |
 | `sim-dr` | `sim` plus [common DR](#common-dr); selected explicitly |
+| `sim2sim` | Experimental, outside the standard evaluation: the task on MotrixSim, without disturbance or DR ([sim2sim.md](../dev/sim2sim.md)) |
 
 - A task fixes one demo, one robot and the physics model assembled from them. Numerical settings come from the
   [suite version](../suites/README.md) and are sealed into the task; evaluation can change only the physics step.

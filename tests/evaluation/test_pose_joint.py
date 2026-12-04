@@ -217,6 +217,15 @@ def test_gain_and_armature_dr_set_each_worlds_servo_and_carriage(pose_task, tmp_
     assert compiled["verified"] and compiled["pose_servo_gains"]["verified"]
 
 
+def test_pose_joints_are_not_driven_on_motrix(pose_task, tmp_path):
+    from h2r_bench.evaluation.backends.cpu import CpuPhysicsBatch
+    from h2r_bench.evaluation.backends.unisim_cpu import UnsupportedBackend
+
+    path, task = pose_task
+    with pytest.raises(UnsupportedBackend, match="pose joints"):
+        CpuPhysicsBatch(path, task, "motrixsim", 1, tmp_path)
+
+
 def test_delayed_observations_interpolate_a_pose_joint_on_the_sphere(pose_task):
     from h2r_bench.evaluation.observations import Observations
     from h2r_bench.robots.model import joint_addresses

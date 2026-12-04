@@ -33,6 +33,7 @@ evaluation = [
     "mujoco-warp==4.0.1",  # Not imported here; fixes the version UniSim runs on.
     "torch==2.9.0",
 ]
+motrix = ["motrixsim-core==1.0.0"]
 # Building demos from the raw datasets; every dataset needs the same libraries.
 preprocess = [
     "h2r-bench[mujoco]",

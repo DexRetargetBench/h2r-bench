@@ -5,7 +5,7 @@
 The data comes from the official release repository [kelvin34501/OakInk-v2](https://huggingface.co/datasets/kelvin34501/OakInk-v2) (license `CC BY-SA 4.0` per the dataset card), pinned at revision `21705616140d726607027e70d58b7837f442ffd8`. The [one-command download](download.md) fetches and extracts the needed files, about 34.4 GiB:
 
 ```bash
-uv run --extra data h2r-bench download-data --kind raw --dataset oakink2
+uv run --extra data h2r-bench download-data --dataset oakink2
 export H2R_OAKINK2_ROOT=$PWD/h2r-data/raw/oakink2
 ```
 

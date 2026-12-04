@@ -1,6 +1,5 @@
-"""One-command dataset access: official raw sources and the bench's preprocessed packages."""
+"""One-command download of the official raw data of TACO, OakInk2 and DexterHand."""
 
-from .download import DATA_REPO, RAW_SOURCES, main, resolve_datasets
-from .manifest import build_manifest, verify_manifest
+from .download import RAW_SOURCES, main, resolve_datasets
 
-__all__ = ["DATA_REPO", "RAW_SOURCES", "build_manifest", "main", "resolve_datasets", "verify_manifest"]
+__all__ = ["RAW_SOURCES", "main", "resolve_datasets"]

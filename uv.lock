@@ -210,6 +210,9 @@ evaluation = [
     { name = "torch" },
     { name = "unisim-core", extra = ["mjwarp", "mujoco"] },
 ]
+motrix = [
+    { name = "motrixsim-core" },
+]
 mujoco = [
     { name = "mujoco" },
 ]
@@ -245,6 +248,7 @@ requires-dist = [
     { name = "h2r-io", editable = "packages/h2r-io" },
     { name = "huggingface-hub", marker = "extra == 'data'", specifier = ">=0.34,<3" },
     { name = "hydra-core", specifier = "==1.3.2" },
+    { name = "motrixsim-core", marker = "extra == 'motrix'", specifier = "==1.0.0" },
     { name = "mujoco", marker = "extra == 'mujoco'", specifier = "==4.0.1" },
     { name = "mujoco-warp", marker = "extra == 'evaluation'", specifier = "==4.0.1" },
     { name = "networkx", marker = "extra == 'preprocess'", specifier = ">=3.4,<4" },
@@ -261,7 +265,7 @@ requires-dist = [
     { name = "unisim-core", extras = ["mujoco", "mjwarp"], marker = "extra == 'evaluation'", git = "https://github.com/unilabsim/unisim.git?rev=4473cb37ae87a24193840f7a5c6cda2c8b400daa" },
     { name = "viser", marker = "extra == 'viser'", specifier = ">=1.1.1,<2" },
 ]
-provides-extras = ["mujoco", "evaluation", "preprocess", "viser", "video", "data"]
+provides-extras = ["mujoco", "evaluation", "motrix", "preprocess", "viser", "video", "data"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -459,6 +463,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/33/b3/341520f620d8cca66ee8b320d0fa40cae480ddd5e0d7e1f5feb51e37e2dd/mjbatch_uni-0.3.4-cp311-cp311-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5ae17d2197018fe81d7331652b032722d23c1212ecd7febe6b926ab92abc97da", size = 232298, upload-time = "2026-12-03T06:34:32.189Z" },
     { url = "https://files.pythonhosted.org/packages/8b/c1/ef1817c46f9e882ab29015000e4e058955a59393ec90590446e88a2078c9/mjbatch_uni-0.3.4-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5b00c0f59dfbc1afef168c704f4e3ad326c73cdab066236b6bb05c2d60c01181", size = 246642, upload-time = "2026-12-03T06:34:33.323Z" },
     { url = "https://files.pythonhosted.org/packages/0a/b9/7c57004dc4f8247fb910fb2a4a1929002e664c20fa09c2b3c074d21786ad/mjbatch_uni-0.3.4-cp311-cp311-win_amd64.whl", hash = "sha256:b6c8537d0d225458cfdfa26b8db2aef823eba49ad3ca72ae1d677eeb5ca5cc38", size = 283847, upload-time = "2026-12-03T06:34:34.389Z" },
+]
+
+[[package]]
+name = "motrixsim-core"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "absl-py" },
+    { name = "numpy" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/23/04/cf94dce8d91d306140870228d97eff68572b442cebb7cdd21436091cc442/motrixsim_core-1.0.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:acd7f4b5d56022869f53d67afbb16cb3b9c70c887d9e86c4ec6ea85ae7181d0a", size = 81867830, upload-time = "2026-11-19T04:55:01.82Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/9d/eb4941bbf562ed02d12bcbf74b3e792d50399da19339ad2177675fec756a/motrixsim_core-1.0.0-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:02f89e6bcc2758a42d019ffec2e5fd723c0e22be7d8cad498d80471f61053381", size = 95252117, upload-time = "2026-11-19T04:58:56.712Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/c0/8b165bd87f835e32e63bafe954803dde1408afeca258011c0876693f412b/motrixsim_core-1.0.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:3a5e0732bfc15fd63a6cbd25d2ca7d477eb17eb0a990069897e393ef52a6b0a3", size = 92112585, upload-time = "2026-11-19T04:58:05.942Z" },
+    { url = "https://files.pythonhosted.org/packages/19/2c/e91b0635125343b03ef1c9103d50dfbfa4e0c7e5abcb5341ca8a0d0f203c/motrixsim_core-1.0.0-cp311-cp311-win_amd64.whl", hash = "sha256:16069b2ffa5c7ef571379c697ed36d6bdcb5758e878dff841996b336ed0cb65c", size = 71749892, upload-time = "2026-11-19T04:59:25.41Z" },
 ]
 
 [[package]]

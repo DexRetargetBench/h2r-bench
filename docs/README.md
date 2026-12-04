@@ -21,3 +21,4 @@ Start with the [README](../README.md): what the bench is, install and the Quicks
 
 - [dev/design.md](dev/design.md): design, responsibility boundaries and trade-offs.
 - [dev/architecture.md](dev/architecture.md): module map, data artifacts and command call chains.
+- [dev/sim2sim.md](dev/sim2sim.md): the experimental sim2sim backend (MotrixSim), its interface and known gaps.

@@ -9,6 +9,7 @@ Evaluation modes:
 | `sim` (default) | Independent rollout on MuJoCo or MJWarp (`backend=mujoco` by default, or `mjwarp`), nominal physics plus a tiny seeded disturbance |
 | `sim-dr` | The same, plus the common observation, timing and physics perturbations |
 | `method-sim` | The method's own simulator rollout, imported and scored; self-reported |
+| `sim2sim` | Experimental, outside the standard workflow: the task on MotrixSim ([sim2sim.md](../dev/sim2sim.md)) |
 
 `declare-evaluation` and `create-release` declare `method-sim` and `sim` by default; add `sim-dr` explicitly.
 

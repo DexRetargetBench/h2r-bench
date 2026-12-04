@@ -15,7 +15,7 @@ from .reporting import (AGGREGATION_POLICY, FORMAT, METRIC_GROUPS, checkpoint_me
                         read_evaluation_set, seed_name, sequence_label, write_report)
 from .resources import build_resources, efficiency, group_resources, online_resources, read_build_record, sequence_resources
 from .scoring import Scorer, code_hashes
-from .conditions import BACKENDS, CONDITION_FIELDS, METHOD_SIM, condition_metadata
+from .conditions import BACKENDS, CONDITION_FIELDS, METHOD_SIM, SIM2SIM_BACKEND, condition_metadata
 
 
 # Both AUC summaries reuse the same per-trajectory score; only selection differs. The efficiency metric
@@ -267,13 +267,14 @@ def summarize_set(manifest_path, output):
         raise FileExistsError(output)
     prepared, unique, protocols, cases, cohorts = [], set(), {}, {}, defaultdict(lambda: defaultdict(set))
     conditions = {}
+    backend_configs = {}
     sample_ids = {}
     scorers = {}
     artifacts = defaultdict(dict)  # (method, case, training seed) -> group -> hashes of the deployed artifact
     for entry in manifest["entries"]:
         with located(entry):
             prepared.append(prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, cases,
-                                          unique, cohorts, artifacts, sample_ids))
+                                          unique, cohorts, artifacts, sample_ids, backend_configs))
     for group, methods in cohorts.items():
         (first, declared), *others = sorted(methods.items())
         for method, other in others:
@@ -325,6 +326,7 @@ def summarize_set(manifest_path, output):
                   "task_id": spec["task_id"], "spec_id": spec["spec_id"],
                   "protocol_id": spec["protocol_id"], "parameters": spec["parameters"],
                   "reference": {k: spec["reference"][k] for k in ("dataset", "profile")},
+                  "backend_config_sha256": run.get("backend_config_sha256"),
                   "recorded_metric_spec_id": run.get("metric_spec_id"),
                   "run_sha256": file_sha256(paths["run"] / "run.json") if (paths["run"] / "run.json").is_file() else None}
         build, shared_build = paths.get("build_record"), paths.get("shared_build_record")
@@ -401,13 +403,13 @@ def summarize_set(manifest_path, output):
 
 
 def prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, cases, unique, cohorts, artifacts,
-                  sample_ids):
+                  sample_ids, backend_configs):
     """Check one declared entry against its run and the rest of the set; record its group, case and seeds."""
     if not {"method", "spec", "run", "seeds", "simulator", "group"} <= entry.keys():
         raise ValueError("Entries require method, spec, run, seeds, simulator and group")
     # A method's own-simulator rollout: scored like the others, compared only with the same method.
     self_reported = entry.get("evaluation_mode") == METHOD_SIM
-    simulators = {"method"} if self_reported else set(BACKENDS)
+    simulators = {"method"} if self_reported else {*BACKENDS, SIM2SIM_BACKEND}
     if entry["simulator"] not in simulators or not isinstance(entry["method"], str) or not entry["method"]:
         raise ValueError("Invalid simulator/method")
     # Build records are optional: a case whose build stages were timed with time-stage, on its own
@@ -454,6 +456,11 @@ def prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, 
         recorded = run.get("binding", {}).get("method", entry["method"])
         if recorded != entry["method"]:
             raise ValueError(f"Run method differs from declared method ({recorded} recorded)")
+        # Native-engine settings (sim2sim only; null for MuJoCo / MJWarp) must agree between paired cases.
+        backend_config = run.get("backend_config_sha256")
+        if identity in backend_configs and backend_configs[identity] != backend_config:
+            raise ValueError(f"Paired cases {case} have different or unrecorded backend configurations")
+        backend_configs[identity] = backend_config
         hashes = artifact_hashes(run)
         if self_reported and not hashes:
             raise ValueError("A method-sim run must record the hash of the artifact it rolled out")

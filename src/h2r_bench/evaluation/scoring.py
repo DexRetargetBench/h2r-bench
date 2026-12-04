@@ -12,7 +12,7 @@ from h2r_io.files import sha256, write_json
 from ..config import config_directory
 from ..robots.model import joint_addresses
 from .execution_config import resolve_physics_hz, validate_seeds, validate_training_seed
-from .conditions import condition_metadata
+from .conditions import SIM2SIM_BACKEND, condition_metadata
 from .contacts import FINGER_FORCES, FINGER_FORCES_FILE
 from .metrics import contact_metrics, evaluate, pose_valid, prepare_reference, unavailable_contact
 from .recording import FLOAT32_CLOCK, FORMAT, physics_time_grid, read_physical
@@ -94,7 +94,7 @@ class Scorer:
             condition_metadata(run)
             clock = run.get("physics_time_clock")
             if clock not in {None, FLOAT32_CLOCK} or (
-                    clock is not None and run.get("simulator") != "mjwarp"):
+                    clock is not None and run.get("simulator") not in {"mjwarp", SIM2SIM_BACKEND}):
                 raise ValueError("Unsupported backend physics time clock")
             if "num_trajectories" in run and (type(run["num_trajectories"]) is not int
                                                or run["num_trajectories"] != len(seeds)):
@@ -119,7 +119,7 @@ class Scorer:
                    "target_bodies": binding["target_bodies"], "trace": FINGER_FORCES_FILE}
         path = Path(directory) / FINGER_FORCES_FILE
         if not path.is_file():
-            # Self-reported (method-sim) rollouts have no force trace.
+            # Self-reported (method-sim) and sim2sim rollouts have no force trace.
             return unavailable_contact("unavailable", "missing_trace"), {**details, "status": "missing_trace"}
         try:
             recorded = run.get("finger_contact_forces") or {}

@@ -25,7 +25,7 @@ def condition_issues(groups, inputs, episodes):
     issues = []
     for case in cases:
         selected = [s for s in inputs if s['case_id'] == case]
-        fields = ['task_id', 'robot_id', 'evaluation_simulator', *CONDITION_FIELDS]
+        fields = ['task_id', 'robot_id', 'evaluation_simulator', 'backend_config_sha256', *CONDITION_FIELDS]
         for field in ('reference', 'observation'):
             if any(s.get(field) is None for s in selected):
                 fields.append(field)
@@ -138,7 +138,8 @@ def build_comparison(selections, *, title='Cross-batch comparison'):
                 if not kept:
                     continue
                 case_key = (key, original['case_id'])
-                identity = canonical([original['checkpoint'], original['task_id'], original.get('observation'),
+                identity = canonical([original['checkpoint'], original['task_id'],
+                                      original.get('backend_config_sha256'), original.get('observation'),
                                       *[original.get(k) for k in CONDITION_FIELDS]])
                 if case_key in case_inputs:
                     if case_inputs[case_key] != identity:

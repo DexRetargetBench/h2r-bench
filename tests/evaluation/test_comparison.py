@@ -33,8 +33,8 @@ def report_factory(tmp_path):
                       'sha256': method, 'iteration': 100, 'progress': {'value': 100, 'unit': 'iterations'}},
                       'task_id': case, 'spec_id': case, 'protocol_id': 'protocol',
                       'reference': {'dataset': 'fixture', 'profile': case}, 'observation': {'contacts': contacts},
-                      'run_sha256': file_sha256(run / 'run.json'), 'training_backend': None,
-                      'resources': {'build': None, 'online': None, 'human_s': 1.},
+                      'backend_config_sha256': None, 'run_sha256': file_sha256(run / 'run.json'),
+                      'training_backend': None, 'resources': {'build': None, 'online': None, 'human_s': 1.},
                       'run': str(run), 'spec': str(tmp_path / 'spec' / case), 'task': str(tmp_path / 'task' / case)}
             inputs.append(source)
             entries.append({'method': method, 'group': 'final', 'simulator': 'mujoco', 'training_seed': training_seed,

@@ -1,0 +1,2 @@
+# Native solver choice; the iteration count and tolerance come from the sealed MJCF.
+solver: PGS

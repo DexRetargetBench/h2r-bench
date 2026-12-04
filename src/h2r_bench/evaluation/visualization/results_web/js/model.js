@@ -5,7 +5,7 @@ import { SERIES, short, physicsRate } from "./format.js";
 
 const SEP = "\u0001";
 // Column order: the method's own simulator first, then the bench's evaluation of the same artifact.
-const MODES = ["method-sim", "sim", "sim-dr"];
+const MODES = ["method-sim", "sim", "sim-dr", "sim2sim"];
 // method-sim: each method's own-simulator rollout, imported and scored by the bench.
 const SELF_REPORTED = "Self-reported: each method's rollout in its own simulator, imported and scored by the bench. "
   + "Not independently verified, and not comparable across methods.";

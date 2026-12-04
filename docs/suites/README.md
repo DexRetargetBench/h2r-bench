@@ -19,7 +19,7 @@ suites/
 
 ## Where a setting belongs
 
-Ask: if it changes, does a regenerated demo, robot or task package change? If yes, it belongs in the version directory. Tool settings (output paths, workers, ports) and the evaluation protocol (metrics, DR, disturbance, video, per-hand finger and keypoint assignments in `conf/evaluation/hands/`) live in `conf/` and do not depend on the version.
+Ask: if it changes, does a regenerated demo, robot or task package change? If yes, it belongs in the version directory. Tool settings (output paths, workers, ports) and the evaluation protocol (metrics, DR, disturbance, video, the MotrixSim run settings, per-hand finger and keypoint assignments in `conf/evaluation/hands/`) live in `conf/` and do not depend on the version.
 
 Meshes are stored once in `suites/_meshes/<hand>/`, and each robot model's `manifest.yaml` locks the files it uses by sha256. Never edit a mesh in place; add a changed mesh under a new file name.
 

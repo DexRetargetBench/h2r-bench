@@ -18,6 +18,12 @@ BATCH_MODES = (*DEFAULT_MODES, "sim-dr")
 # The bench's own physical modes, each on either backend.
 PHYSICAL_MODES = ("sim", "sim-dr")
 BACKENDS = ("mujoco", "mjwarp")
+# Experimental: sim2sim runs a task on MotrixSim through UniSim's CPU path, without DR or seed disturbance. It is
+# not part of the standard evaluation, so batches never declare it; evaluate-server runs it on explicit request.
+SIM2SIM = "sim2sim"
+SIM2SIM_BACKEND = "motrixsim"
+# Every mode evaluate-server runs, with its backends; the first is the default.
+SERVER_MODES = {**dict.fromkeys(PHYSICAL_MODES, BACKENDS), SIM2SIM: (SIM2SIM_BACKEND,)}
 
 
 def method_sim_condition(dt_s, initialization, termination):
@@ -34,8 +40,8 @@ def condition_metadata(run, entry=None):
             if (source.get("backend_implementation"), source.get("dr_config_sha256"),
                     source.get("disturbance")) != ("method", None, {"enabled": False}):
                 raise ValueError("A method-sim condition has no bench backend, DR or disturbance")
-        elif source.get("evaluation_mode") not in {"sim", "sim-dr"}:
-            raise ValueError("Evaluation condition requires evaluation_mode: sim, sim-dr or method-sim")
+        elif source.get("evaluation_mode") not in SERVER_MODES:
+            raise ValueError("Evaluation condition requires evaluation_mode: sim, sim-dr, sim2sim or method-sim")
         elif any(not isinstance(source.get(k), str) or not source[k].strip()
                  for k in ("backend_implementation", "dr_config_sha256")):
             raise ValueError("Evaluation condition requires backend_implementation and dr_config_sha256")

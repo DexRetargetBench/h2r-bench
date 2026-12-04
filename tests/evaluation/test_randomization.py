@@ -33,7 +33,8 @@ def config(tmp_path, *overrides):
 
 
 @pytest.mark.parametrize("arguments,mode,backend", [
-    ([], "sim", "mujoco"), (["mode=sim-dr"], "sim-dr", "mujoco"), (["backend=mjwarp"], "sim", "mjwarp")])
+    ([], "sim", "mujoco"), (["mode=sim-dr"], "sim-dr", "mujoco"),
+    (["backend=mjwarp"], "sim", "mjwarp"), (["mode=sim2sim"], "sim2sim", "motrixsim")])
 def test_mode_defaults_and_backend_normalization(tmp_path, arguments, mode, backend):
     c = config(tmp_path, *arguments)
     assert (c["mode"], c["backend"]) == (mode, backend)
@@ -41,6 +42,8 @@ def test_mode_defaults_and_backend_normalization(tmp_path, arguments, mode, back
 
 @pytest.mark.parametrize("arguments", [
     ["backend=other-engine"], ["mode=method-sim"], ["dr.enabled=true"],
+    ["mode=sim", "backend=motrixsim"], ["mode=sim2sim", "backend=mujoco"], ["mode=sim2sim", "dr.enabled=true"],
+    ["mode=sim2sim", "disturbance.enabled=true"],
     ["dr.shared.observation_noise.finger_joint_half_range_rad=-1"],
     ["dr.shared.object_mass.multiplier_range=[1.2,0.8]"], ["dr.shared.object_mass.multiplier_range=[0,1]"],
     ["dr.shared.action_lag.choices_s=[]"], ["dr.shared.action_lag.choices_s=[0,-1]"],
@@ -425,11 +428,11 @@ def test_force_impulse_matches_actual_object_momentum(tmp_path, backend):
 
 def test_disturbance_resolution_sampling_and_hold():
     request = {**DISTURBANCE, "enabled": None}
-    # On by default in both physical modes, with the same condition; off in any other mode.
+    # On by default in both standard modes, with the same condition; unsupported in sim2sim.
     assert resolve_disturbance(request, "sim") == resolve_disturbance(request, "sim-dr") == DISTURBANCE
-    assert resolve_disturbance(request, "method-sim") == {"enabled": False}
+    assert resolve_disturbance(request, "sim2sim") == {"enabled": False}
     with pytest.raises(ValueError, match="only in sim and sim-dr"):
-        resolve_disturbance(DISTURBANCE, "method-sim")
+        resolve_disturbance(DISTURBANCE, "sim2sim")
     # Disabled and zero-amplitude requests are one condition; resolution is idempotent.
     zero = {**DISTURBANCE, "linear_acceleration_std_m_s2": 0, "angular_acceleration_std_rad_s2": 0}
     assert resolve_disturbance(zero, "sim") == resolve_disturbance({**DISTURBANCE, "enabled": False}, "sim") \
@@ -462,6 +465,7 @@ def test_disturbance_resolution_sampling_and_hold():
 def test_disturbance_settings_follow_the_mode(tmp_path):
     nominal = config(tmp_path)["disturbance"]
     assert nominal["enabled"] and nominal == config(tmp_path, "mode=sim-dr")["disturbance"]
+    assert config(tmp_path, "mode=sim2sim")["disturbance"] == {"enabled": False}
 
 
 @pytest.mark.parametrize("pulses", [False, True])
@@ -541,6 +545,15 @@ def test_seed_order_does_not_change_runtime_parameters(physical_task, tmp_path):
         assert left == right
     solo, _ = run_physics(path, task, tmp_path / "solo", default_dr(), seeds=(11,))
     assert a.records[0] == solo.records[0]
+
+
+def test_unisim_motrix_mechanical_rollout(physical_task, tmp_path):
+    pytest.importorskip("motrixsim")
+    path, task = physical_task
+    e, _ = run_physics(path, task, tmp_path / "motrix", default_dr(), "motrixsim", mode="sim2sim")
+    assert e.manifest["backend_implementation"] == "unisim"
+    assert e.records[0][-1]["robot_q"][0] > e.records[0][0]["robot_q"][0]
+    assert e.records[0] == e.records[1]
 
 
 def test_partial_dr_setup_failure_retains_audit_and_seed_failures(physical_task, tmp_path, monkeypatch):

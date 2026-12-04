@@ -4,7 +4,7 @@ Applies to common demonstrations, tasks and assets, actuators, time, metrics and
 
 ## What is compared
 
-- A unified evaluation runs `method-sim` (self-reported within the method) and `sim` (independent evaluation in MuJoCo or MJWarp) by default. `sim-dr` is run only when explicitly requested. The experimental `sim2sim` (MotrixSim) backend is not on `main`; it is kept on the `dev` branch.
+- A unified evaluation runs `method-sim` (self-reported within the method) and `sim` (independent evaluation in MuJoCo or MJWarp) by default. `sim-dr` is run only when explicitly requested. `sim2sim` (MotrixSim) is kept as an experimental capability, to be included once its physical semantics and support are complete; an ordinary evaluation request does not automatically schedule or rerun cross-engine conditions.
 - By default the complete physical retargeting pipeline is compared, keeping each method's own IK and method-specific processing. Comparing modules on a fixed kinematic reference is a separate experiment.
 - The main result measures system performance in the common environment and accepts the effect of transferring from native planning / training to the common evaluation environment. It is not interpreted as the isolated gain of an algorithm module.
 - Native reproduction and common-task results are reported separately. Native results are for diagnosis and cannot be mixed into the common ranking; their difference is not automatically a pure simulator transfer loss either.

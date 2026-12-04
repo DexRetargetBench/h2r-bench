@@ -6,10 +6,10 @@ defaults:
   - override hydra/hydra_logging: disabled
 
 # This server runs sim, the default physical condition; method-sim is imported with import-method-rollout.
-# sim-dr has to be selected explicitly.
+# sim-dr has to be selected explicitly. The experimental sim2sim is outside the standard batches.
 task: ???
 mode: null  # null -> sim
-backend: null  # null -> mujoco; mjwarp is the other choice
+backend: null  # null -> mujoco (mjwarp is the other choice); motrixsim in the experimental sim2sim
 workers: 0  # CPU workers; 0 lets UniSim choose, independent of the number of trajectories
 training_seed: null  # Training seed; may stay empty for a method without training; not used for physics randomization
 training_backend: null  # Provenance of the method; not part of the evaluation random streams
@@ -46,7 +46,7 @@ termination:
 # segment samples a normal acceleration per axis, converted with the total mass and combined inertia of the object
 # (articulated parts included) at the start of the segment. Independent of DR; sim-dr applies it as well.
 disturbance:
-  enabled: null  # null -> on in sim and sim-dr; false disables it
+  enabled: null  # null -> on in sim and sim-dr, off in sim2sim (unsupported there); false disables it
   hold_s: 0.03333333333333333  # Segment duration in seconds; a positive integer multiple of the physics step
   # Standard deviation per axis: linear about 1% g, the angular / linear ratio of the DR force pulses; both 0 means off.
   linear_acceleration_std_m_s2: 0.1

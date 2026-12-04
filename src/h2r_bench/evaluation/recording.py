@@ -35,7 +35,7 @@ def grid_stride(task, hz, name="Recording grid"):
 def physics_time_grid(task, clock=None):
     """Expected backend readback; the benchmark clock remains tick * dt.
 
-    MJWarp accumulates time with one float32 addition per step.
+    MJWarp and MotrixSim accumulate time with one float32 addition per step.
     Reproduce those rounding operations instead of mistaking their accumulated
     error for a reset.
     """

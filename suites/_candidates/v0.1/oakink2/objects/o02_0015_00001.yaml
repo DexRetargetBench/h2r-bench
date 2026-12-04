@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00001:
+      source_id: O02@0015@00001
+      mass_kg: 0.03
+      com_m:
+      - 0.0008152916829017867
+      - -0.00013266858070706377
+      - 0.08727065717088148
+      inertia_kg_m2:
+      - - 3.259073922647356e-05
+        - -1.225883441538096e-07
+        - 3.0080202023387936e-07
+      - - -1.225883441538096e-07
+        - 3.2666612629820946e-05
+        - -1.7716056688379462e-07
+      - - 3.0080202023387936e-07
+        - -1.7716056688379462e-07
+        - 6.387657104513938e-05
+      provenance: benchmark_nominal
+      basis: large black and yellow striped bottle cap. Plastic screw cap, approximately
+        11 cm diameter; no thread constraint. Uniform thin-shell mass integrated over
+        source triangles; open scan, no volume or collision-hull density estimate.

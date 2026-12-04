@@ -1,0 +1,108 @@
+# @package _global_
+defaults:
+- /oakink2/oakink2_defaults@_global_
+- /oakink2/objects@_global_:
+  - o02_0011_00003
+  - o02_0033_00002
+- _self_
+profile: scene_03__A004++seq__e177c5412c3306d7d46b__2023-04-26-18-21-01__st00
+object_profile:
+- o02_0011_00003
+- o02_0033_00002
+seq_key: scene_03__A004/seq__e177c5412c3306d7d46b__2023-04-26-18-21-01
+start: 936
+end: 2613
+physical:
+  bodies:
+    o02_0033_00002:
+      # Only this sequence uses a smooth collision primitive; its axis passes through the original COM, mass and inertia are kept.
+      collision_primitive:
+        type: capsule
+        radius_m: 0.0033
+        half_length_m: 0.0926  # Half the distance between the two hemisphere centers; total length 0.1918 m.
+        pos_m: [6.270275078222295e-06, 8.407912248710107e-06, 0.0]
+        quat_wxyz: [1.0, 0.0, 0.0, 0.0]
+        basis: Nominal smooth glass-rod collider with its local z axis passing through
+          the authored COM. Preserve visual mesh, mass, COM, inertia and reference poses.
+  roots:
+  - o02_0011_00003
+  - o02_0033_00002
+  joints: {}
+  scoring_parts:
+  - o02_0011_00003
+  - o02_0033_00002
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  excluded_source_ids:
+  - O02@0200@00001
+  - O02@0201@00001
+  - O02@0205@00001
+  - O02@0206@00001
+  - O02@0206@00002
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands, both annotated interaction objects and necessary endpoint supports
+      retained. Nominal rigid geometry; no liquid, thread engagement, electrical state,
+      cable force, sponge deformation or combustion model.
+    annotation_sha256: e722b719fadb7c2192ab3bb1f5a0c363e1e33100b43139a0d1314e88305578c6
+    selection: The two program_info interaction objects remain dynamic; omitted source
+      objects may be retained as fixed endpoint supports by the common preprocessing
+      rule.
+scene:
+  contact:
+    condim: 6
+    friction: [2.0, 0.005, 0.001]
+  table:
+    center_xy_m:
+    - 0.014
+    - -0.058
+    size_xy_m:
+    - 1.0
+    - 1.0
+    height_m: 0.0
+support:
+  rest_checks:
+  - source_id: O02@0011@00003
+    source_frame: 936
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+  - source_id: O02@0033@00002
+    source_frame: 936
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+evidence:
+  task:
+    source: OakInk2 program_info
+    stage_index: 0
+    primitive: stir_experiment_substances
+    program_key: ((936, 2613), (1320, 2433))
+    program_sha256: b27777084ead827ee270d5c45eb5f794620badcd7a85a285e78dcdd655c30d72
+    note: Zero-based JSON entry order; unchanged half-open envelope of both hand intervals.
+      Initial states checked before any source window or pose modification.
+  table:
+    source: benchmark_nominal
+    initial_interaction_bottom_m:
+      O02@0011@00003: -0.004063925253817359
+      O02@0033@00002: -0.0004782851293901216
+    note: Nominal source-world y=0 tabletop, mapped to benchmark z=0. Both selected
+      source meshes are within 5 mm of the plane at the original stage start. Footprint
+      encloses sampled complete-recording mesh bounds with 0.15 m margin per side;
+      no measured table height is claimed.
+  contact:
+    source: benchmark_nominal
+    note: This sequence enables rolling resistance with condim 6 and a rolling
+      friction coefficient of 0.001 m, ten times the shared nominal value, to
+      reduce initial glass-rod rolling under COM randomization. Sliding and
+      torsional friction retain the shared values. These are benchmark nominal
+      settings, not measured OakInk2 materials.
+  selection:
+    source: OakInk2 program_info and initial source geometry
+    interaction_source_ids:
+    - O02@0011@00003
+    - O02@0033@00002
+    note: Exactly two manipulated source objects; initial tabletop support checked
+      with a 5 mm geometry tolerance.

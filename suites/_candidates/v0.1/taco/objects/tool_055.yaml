@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_055
+      mass_kg: 0.015
+      com_m:
+      - -0.007893949967371605
+      - 0.009144019186376242
+      - -0.0010207700916437558
+      inertia_kg_m2:
+      - - 3.2512054525189044e-06
+        - -1.916511242890693e-06
+        - 1.0114997934664304e-09
+      - - -1.916511242890693e-06
+        - 1.4071476059763573e-05
+        - 8.273464541502948e-10
+      - - 1.0114997934664304e-09
+        - 8.273464541502948e-10
+        - 1.7318380791219204e-05
+      provenance: benchmark_nominal
+      basis: Small thin ruler; nominal mass based on category and full source mesh
+        dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: 7adaa72b2bb66333affd83b0cff5e9b1f88793b050be69c626ad6b28af49c513

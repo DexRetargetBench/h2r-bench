@@ -1,0 +1,14 @@
+included:
+  - s01-box_use_01  # Use a box.
+  - s07-capsulemachine_use_02  # Use a capsule machine.
+  - s01-espressomachine_use_02  # Use an espresso machine.
+  - s01-ketchup_use_02  # Use a ketchup bottle.
+  - s06-laptop_use_01_retake  # Use a laptop.
+  - s04-microwave_use_02  # Use a microwave.
+  - s01-mixer_use_01  # Use a mixer.
+  - s07-notebook_use_01  # Use a notebook.
+  - s10-phone_use_01_retake  # Use a phone.
+  - s09-waffleiron_use_02  # Use a waffle iron.
+
+excluded:
+  - s07-notebook_use_02  # Use a notebook.

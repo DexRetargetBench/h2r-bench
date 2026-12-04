@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_198
+      mass_kg: 0.07
+      com_m:
+      - 0.054143262926189234
+      - 0.00035695244220204794
+      - -0.0042866904961558075
+      inertia_kg_m2:
+      - - 7.085366858055971e-05
+        - 2.431396055314671e-06
+        - -2.1315213339282633e-05
+      - - 2.431396055314671e-06
+        - 0.000597464518644082
+        - -2.1078734864511374e-08
+      - - -2.1315213339282633e-05
+        - -2.1078734864511374e-08
+        - 0.0006533431697601947
+      provenance: benchmark_nominal
+      basis: Long plastic serving spoon; nominal mass based on category and full source
+        mesh dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: 8240403408bff0e55636060851188dd6b032d1d11d07b6fb9891b6f930d7df4d

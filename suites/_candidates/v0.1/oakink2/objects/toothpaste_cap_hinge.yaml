@@ -1,0 +1,36 @@
+# @package _global_
+physical:
+  joints:
+    toothpaste_cap_hinge:
+      type: hinge
+      axis:
+      - 0.928388853329086
+      - -0.37135554133163423
+      - 0.01375496043591058
+      origin_m:
+      - 0.00443265155438944
+      - 0.01382693078800492
+      - 0.07411748501188042
+      rest_pos_m:
+      - -0.013982574976510351
+      - -0.03425772759665811
+      - 0.018863714793011722
+      rest_quat_wxyz:
+      - 0.9614576024276756
+      - -0.2552635139974904
+      - 0.10210540559899595
+      - -0.003781970801541308
+      parent: o02_0003_00005
+      child: o02_0003_00004
+      limits_rad:
+      - -1.3
+      - 0.7
+      damping: 5.0e-05
+      friction: 0.0001
+      armature: 0.0
+      solimpfriction: null
+      provenance: benchmark_nominal
+      basis: Passive flip-cap hinge fitted to the complete recording scene_04__A007/seq__3841334c17e591cb9968__2023-04-19-10-32-34.
+        Axis and pivot are in the child mesh frame. q=0 is the mean relative orientation.
+        Nominal stops enclose the observed range; small damping and friction are authored
+        assumptions. No inferred latch, spring or actuator.

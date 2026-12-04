@@ -33,6 +33,7 @@ COMMANDS = [
         ("prepare-task", "Assemble one demo and one robot package into a standalone task", None),
         ("prepare-suite", "Build every demo, robot and task of a suite version", "suite"),
         ("list-suite", "Print the cases of a suite in order: case_id, task directory", None),
+        ("check-suite", "Compare a built suite with the release record of its suite version", None),
         ("freeze-suite-version", "Release a suite version: write its release.json from its official suite", None),
     ]),
     ("Evaluation", [
@@ -191,6 +192,8 @@ def main():
                             help="Hands of a temporarily prepared robot (default: both)")
     robot_view.add_argument("--host", default="127.0.0.1")
     robot_view.add_argument("--port", type=int, default=11112)
+    check = parsers["check-suite"]
+    check.add_argument("suite", type=Path, help="A suite directory built with prepare-suite")
     freeze = parsers["freeze-suite-version"]
     freeze.add_argument("version", help="Suite version directory under suites/")
     freeze.add_argument("suite", type=Path, help="The formal suite generated from that version")
@@ -229,6 +232,16 @@ def main():
                 entries = declare(args.batch, case_id=args.case, task=args.task, spec=args.spec,
                                   run_prefix=args.run_prefix, **options)
             print("\n".join(entry["run"] for entry in entries))
+        elif args.command == "check-suite":
+            from .suite import check_suite
+            report = check_suite(args.suite)
+            for label in ("different", "unknown"):
+                for case in report[label]:
+                    print(f"{label}: {case}")
+            print(f"{len(report['matching'])} of {report['official_cases']} cases of suite {report['version']} match "
+                  f"the release record" + (" (identical to the official suite)" if report["identical"] else ""))
+            if report["different"] or report["unknown"]:
+                parser.exit(1, "The suite differs from the released version\n")
         elif args.command == "freeze-suite-version":
             from .suite import freeze_suite_version
             path, report = freeze_suite_version(args.version, args.suite)

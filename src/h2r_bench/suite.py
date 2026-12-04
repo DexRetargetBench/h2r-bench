@@ -209,6 +209,27 @@ def overlap(release: dict, others: dict[str, dict]) -> dict[str, dict]:
     return report
 
 
+def check_suite(suite_path: Path) -> dict:
+    """Compare a locally built suite with the release record of its suite version, case by case.
+
+    A suite built from part of a version (e.g. without some datasets) is checked on the cases it holds.
+    """
+    suite = h2r_io.load_suite(suite_path)
+    version = suite.provenance.get("suite_version")
+    record = suite_version_directory(version) / RELEASE
+    if not record.is_file():
+        raise ValueError(f"Suite version {version} is not released: {record} does not exist")
+    release = read_json(record)
+    official = release["cases"]
+    built = {case.case_id: case.task_id for case in suite.cases}
+    return {"version": version, "official_cases": len(official),
+            "matching": sorted(case for case, task in built.items() if official.get(case) == task),
+            "different": sorted(case for case, task in built.items() if case in official and official[case] != task),
+            "unknown": sorted(case for case in built if case not in official),
+            "missing": sorted(case for case in official if case not in built),
+            "identical": suite.suite_id == release["suite_id"]}
+
+
 def freeze_suite_version(version: str, suite_path: Path) -> tuple[Path, dict]:
     """Freeze a suite version on the formal suite generated from it: write its release.json.
 

@@ -2,7 +2,7 @@
 
 A suite version is a directory `suites/<version>/` that holds every input that determines the content of a task: the selected sequences and their settings, the scene physics, the robot configurations and the robot model files. Versions (`v<major>.<minor>`) coexist; a new version does not retire an old one.
 
-Versions: [v0.1](v0.1.md), under development (no `release.json`).
+Versions: [v0.1](v0.1.md), released (tag `suite/v0.1`).
 
 ## Layout
 
@@ -37,6 +37,8 @@ h2r-bench view-robot --suite-version v0.1
 
 The suite is written to `runs/suites/<YYMMDD-HHMM>-h2r_suite_<version>/` (UTC time of its first build); methods, evaluation and scoring read only this sealed artifact. Sequences are preprocessed in parallel, by default in up to 8 processes; `workers=<n>` sets the number. To build the tasks of one robot of a multi-robot version (a [result release](../evaluation/README.md) accepts only a single-robot suite), override `'suite.robots=[<name>]'` and set a different `suite.name`.
 
+`h2r-bench check-suite runs/suites/<...>` compares a suite you built with the release record of its version, case by case; a suite built from part of a version is checked on the cases it holds. Build from the version's tag to reproduce it exactly.
+
 Package identities come from content, not from the version number. A case with the same `task_id` in two versions is the same task, so its results carry over, and unchanged packages are reused from the cache.
 
 ## Versions and releases (maintainers)
@@ -55,7 +57,7 @@ Ask the maintainers before creating a version; they choose the number.
 1. Commit the version directory and the code, then build the official suite in a clean working tree: `h2r-bench prepare-suite suite_version=<version>`.
 2. `h2r-bench freeze-suite-version <version> runs/suites/<...>-h2r_suite_<version>` writes `release.json` and prints the packages shared with other released versions.
 3. Rebuild the example demo in `examples/demos/` from the formal suite and commit it.
-4. Commit `release.json`, tag `suite/<version>`, upload the suite, list the version at the top of this page and add its `suite_id` and tag to the version page.
+4. Commit `release.json`, tag `suite/<version>`, list the version at the top of this page and add its `suite_id` and tag to the version page. Suites are not hosted: users build them from the raw datasets and check them with `check-suite`.
 
 **Code.** There is one copy of the code. `main` can read and evaluate every released artifact, but a rebuild may not reproduce the same `suite_id`; rebuild exactly from the version's tag. Configuration schema changes must stay compatible with released directories; if they cannot, add the version to `REBUILD_ON_TAG_ONLY` in `tests/test_suite_versions.py` and note that it rebuilds only on its tag.
 

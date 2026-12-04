@@ -117,11 +117,11 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 
 ## 🏷️ Suite 版本
 
-决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.1`）。目前唯一的版本是 `v0.1`，仍在开发中。见 [docs/suites/](docs/suites/README.md)。
+决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.1`）。目前唯一的版本是 `v0.1`，已发布。见 [docs/suites/](docs/suites/README.md)。
 
 ## 💾 完整数据集
 
-Suite `v0.1` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand 各 10 个。所需数据和构建方法见 [docs/suites/v0.1.md](docs/suites/v0.1.md)。
+Suite `v0.1` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand 各 10 个。需要从原始数据集自行构建；所需数据、构建方法以及如何与发布记录核对见 [docs/suites/v0.1.md](docs/suites/v0.1.md)。
 
 ## 🎯 范围
 

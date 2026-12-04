@@ -1,0 +1,59 @@
+# @package _global_
+defaults:
+- /taco/taco_defaults@_global_
+- /taco/objects@_global_:
+  - tool_090
+  - target_028
+- _self_
+profile: seq_20230930_003
+object_profile:
+- tool_090
+- target_028
+subject: v1
+sequence: '20230930_003'
+triplet: (scrape off, spatula, pan)
+start: 0
+end: null
+physical:
+  roots:
+  - tool
+  - target
+  joints: {}
+  scoring_parts:
+  - tool
+  - target
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: bimanual_two_rigid_object_motion_reproduction
+    selection: Complete source sequence and both hands; both source objects remain
+      free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation.
+scene:
+  table:
+    height_m: 0.5481505137875848
+    center_xy_m:
+    - 0.06415319301481205
+    - -0.04595572812365899
+    size_xy_m:
+    - 0.7053126936579441
+    - 0.6834332949440949
+evidence:
+  task:
+    source: TACO V1 (scrape off, spatula, pan)/20230930_003
+    note: All source frames at official 30 Hz; no synthetic padding, crop, smoothing,
+      or speed change.
+  table:
+    source: benchmark_nominal
+    endpoint_bottom_heights_m:
+      tool_090:
+      - 0.5503750369651779
+      - 0.5505733202345527
+      target_028:
+      - 0.5500455212397779
+      - 0.5486505137875848
+    note: Minimum complete-mesh bottom height over both objects at first/last frames
+      minus 0.5 mm. Fixed horizontal support; whole-sequence XY envelope plus 15 cm
+      per side. Inferred from geometry, not a measured table.

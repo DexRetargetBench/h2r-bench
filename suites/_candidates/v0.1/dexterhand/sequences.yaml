@@ -1,0 +1,14 @@
+# Selected DexterHand 60 Hz clips (20 s each); task admission still follows the diagnostics of the built package.
+included:
+  - 'Cuboid_00_16200'  # Keep flipping a cuboid on the left palm.
+  - 'Cuboid_01_5880'  # Keep flipping a thin cuboid on the left palm.
+  - 'Cuboid_01_35430'  # Keep flipping a thin cuboid on the left palm.
+  - 'Cuboid_02_4890'  # Keep flipping a cube on the left palm.
+  - 'Cylinder_00_15030'  # Keep rotating a cylinder on the left palm.
+  - 'Plate_00_12810'  # Keep flipping a disc on the left palm.
+  - 'Plate_00_29910'  # Keep flipping a disc on the left palm.
+  - 'Prism_00_5640'  # Keep flipping a triangular prism on the left palm.
+  - 'Ring_00_7440'  # Keep rotating a ring in the left hand, partly palm down.
+  - 'Ring_00_11700'  # Keep rotating a ring on the left palm.
+poor_human_data_quality: []
+excluded: []

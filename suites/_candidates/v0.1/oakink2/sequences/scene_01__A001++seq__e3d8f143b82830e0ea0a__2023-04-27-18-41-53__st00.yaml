@@ -1,0 +1,85 @@
+# @package _global_
+defaults:
+- /oakink2/oakink2_defaults@_global_
+- /oakink2/objects@_global_:
+  - o02_0015_00001
+  - o02_0015_00002
+- _self_
+profile: scene_01__A001++seq__e3d8f143b82830e0ea0a__2023-04-27-18-41-53__st00
+object_profile:
+- o02_0015_00001
+- o02_0015_00002
+seq_key: scene_01__A001/seq__e3d8f143b82830e0ea0a__2023-04-27-18-41-53
+start: 1257
+end: 3287
+physical:
+  roots:
+  - o02_0015_00001
+  - o02_0015_00002
+  joints: {}
+  scoring_parts:
+  - o02_0015_00001
+  - o02_0015_00002
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  excluded_source_ids: []
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands, both annotated interaction objects and necessary endpoint supports
+      retained. Nominal rigid geometry; no liquid, thread engagement, electrical state,
+      cable force, sponge deformation or combustion model.
+    annotation_sha256: 9d8585be60f1a78a852c9a25134d2fcebcd1984ef46c56b2eedc7569b4738845
+    selection: The two program_info interaction objects remain dynamic; omitted source
+      objects may be retained as fixed endpoint supports by the common preprocessing
+      rule.
+scene:
+  table:
+    center_xy_m:
+    - 0.055
+    - -0.067
+    size_xy_m:
+    - 0.65
+    - 0.5
+    height_m: 0.0
+support:
+  rest_checks:
+  - source_id: O02@0015@00001
+    source_frame: 1257
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+  - source_id: O02@0015@00002
+    source_frame: 1257
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+evidence:
+  task:
+    source: OakInk2 program_info
+    stage_index: 0
+    primitive: screw
+    program_key: ((1257, 3287), (1257, 3287))
+    program_sha256: 3ea049788dce956ff392f1af2ba5449ff88fc4ad16a9f948a5f5c39ca7a0593c
+    note: Zero-based JSON entry order; unchanged half-open envelope of both hand intervals.
+      Initial states checked before any source window or pose modification.
+  table:
+    source: benchmark_nominal
+    initial_interaction_bottom_m:
+      O02@0015@00001: -0.003246715355240168
+      O02@0015@00002: 4.078959095689394e-05
+    note: Nominal source-world y=0 tabletop, mapped to benchmark z=0. Both selected
+      source meshes are within 5 mm of the plane at the original stage start. Footprint
+      encloses sampled complete-recording mesh bounds with 0.15 m margin per side;
+      no measured table height is claimed.
+  contact:
+    source: benchmark_nominal
+    note: Contact friction inherits scene_defaults.yaml; not measured OakInk2 materials.
+  selection:
+    source: OakInk2 program_info and initial source geometry
+    interaction_source_ids:
+    - O02@0015@00001
+    - O02@0015@00002
+    note: Exactly two manipulated source objects; initial tabletop support checked
+      with a 5 mm geometry tolerance.

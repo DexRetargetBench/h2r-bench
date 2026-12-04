@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_082
+      mass_kg: 0.15
+      com_m:
+      - 0.00011856909795718408
+      - 0.00015262101111196324
+      - -0.01965749030760593
+      inertia_kg_m2:
+      - - 0.00033269825148591237
+        - 2.3662546228026595e-06
+        - -1.2549300736282075e-06
+      - - 2.3662546228026595e-06
+        - 0.00030632695515499193
+        - -1.6680547513500449e-06
+      - - -1.2549300736282075e-06
+        - -1.6680547513500449e-06
+        - 0.0005887584397093246
+      provenance: benchmark_nominal
+      basis: Small hollow plastic toy; nominal mass based on category and full source
+        mesh dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: 27c33786d694670a231c353e811ca0c9ac99cc1d891d97782d5a48f58aee7f3f

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00002:
+      source_id: O02@0015@00002
+      mass_kg: 0.12
+      com_m:
+      - -0.0004171944764643303
+      - 0.0005794368845221761
+      - -0.012939296639163789
+      inertia_kg_m2:
+      - - 0.000605255148127884
+        - -5.710392445400238e-07
+        - -2.321837775920704e-07
+      - - -5.710392445400238e-07
+        - 0.0006023876110876319
+        - -1.5727794360085325e-06
+      - - -2.321837775920704e-07
+        - -1.5727794360085325e-06
+        - 0.0004237453797558152
+      provenance: benchmark_nominal
+      basis: large black and yellow striped bottle body. Empty large plastic storage
+        jar, approximately 18 cm tall. Uniform thin-shell mass integrated over source
+        triangles; open scan, no volume or collision-hull density estimate.

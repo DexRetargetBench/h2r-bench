@@ -1,0 +1,17 @@
+# @package _global_
+defaults:
+  - /oakink2/oakink2_defaults@_global_
+  - /oakink2/objects@_global_: laptop
+  - _self_
+profile: laptop
+object_profile: laptop
+seq_key: scene_02__A008/seq__afea3bee7d688ce1a062__2023-04-23-09-43-47
+scene:
+  table:
+    center_xy_m: [0.0, 0.0]
+    size_xy_m: [1.5, 1.5]
+    height_m: 0.0
+evidence:
+  table:
+    source: benchmark_nominal
+    note: Horizontal support at source Y=0, transformed to benchmark Z=0; inspected over the full trajectory.

@@ -1,0 +1,106 @@
+# @package _global_
+defaults:
+- /hot3d/hot3d_defaults@_global_
+- /hot3d/objects@_global_: '228358276546933'
+- _self_
+profile: P0003_414fb0e3_seg004
+object_profile: '228358276546933'
+subject: P0003
+sequence: P0003_414fb0e3_seg004__continuous
+start: 1273
+end: 1476
+selection:
+  variant: continuous_observed_v1
+  clip_id: P0003_414fb0e3_seg004
+  recording: P0003_414fb0e3
+  device: quest3
+  target_uid: '228358276546933'
+  target_name: coffee_pot
+  native_range:
+  - 1273
+  - 1476
+  timestamp_bounds_ns:
+  - 55757733333333
+  - 55764466666666
+  source_to_benchmark:
+  - - -0.9784591017057215
+    - 0.0
+    - -0.20644075733544587
+    - 0.0
+  - - -0.20644075733544587
+    - 0.0
+    - 0.9784591017057215
+    - 0.0
+  - - 0.0
+    - 0.9999999999999999
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  source_checksums:
+    metadata.json: 703828152d619502cb85c236b8f53b5750952ba625458dcdb6d11246f8d1aad3
+    mano_hand_pose_trajectory.jsonl: 4a6b8f28e12057843c61c99f02e6d42dc83225664bcb92658da7c6e3c43b5a58
+    dynamic_objects.csv: acf3cbf17024f51ad5b86996bbe18d752bdaa37cac5c0daf1098cd634ae5fc78
+    headset_trajectory.csv: f6bb9a2f75113abb2a126b1732707c41617bbae21b173c8c3c09b63103a30e08
+  retained_filtered_range:
+  - 1240
+  - 1443
+  crop_reason: Original observed motion window; synthetic endpoint padding omitted.
+  upstream:
+    repo: https://github.com/Holiday-Robot/FlashDexRetarget
+    commit: 6f95e133aa4b7ca6a784eac93725df3de4d41509
+    filtered_range:
+    - 1240
+    - 1443
+    frames_60hz: 445
+    timestamp_bounds_ns:
+    - 55757733333333
+    - 55764466666666
+    source_frame_count: 203
+physical:
+  roots:
+  - target
+  joints: {}
+  scoring_parts:
+  - target
+  excluded_source_ids:
+  - '194930206998778'
+  - '253405647833885'
+  - '225397651484143'
+  - '261746112525368'
+  - '96945373046044'
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.02
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    selection: Both MANO hands and the common target; endpoint supports retained separately.
+      Unrelated recorded objects are excluded.
+scene:
+  table:
+    height_m: 0.7718002966940879
+    center_xy_m:
+    - -0.21608516139725614
+    - 0.021876353437081386
+    size_xy_m:
+    - 0.8260268789955708
+    - 0.9607804692302693
+evidence:
+  task:
+    source: HOT3D v4 and fixed FlashDexRetarget selection
+    note: Continuous observed motion at native timestamps; no synthetic padding.
+  table:
+    source: benchmark_nominal
+    height_candidates_m:
+      '194930206998778': 0.7668527743706672
+      '253405647833885': 0.7713659567715354
+      '225397651484143': 0.7726146901647445
+      '261746112525368': 0.7722346366166404
+      '228358276546933': 0.7731927509358576
+      '96945373046044': 0.7712101695651213
+    note: Median of the largest 2 cm cluster of low-speed, low-angular-speed source
+      object bottom heights in the fixed window. Finite footprint encloses recorded
+      geometry plus 15 cm.

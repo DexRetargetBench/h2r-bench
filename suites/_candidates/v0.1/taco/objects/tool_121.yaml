@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_121
+      mass_kg: 0.12
+      com_m:
+      - -0.0010662445259767219
+      - 0.0014413394093228948
+      - -0.008495865655796839
+      inertia_kg_m2:
+      - - 0.0007370665438077809
+        - -2.0004375579892495e-06
+        - 2.8499557672314467e-06
+      - - -2.0004375579892495e-06
+        - 0.0010818380204720014
+        - -2.619963134943328e-06
+      - - 2.8499557672314467e-06
+        - -2.619963134943328e-06
+        - 0.0015714505226085234
+      provenance: benchmark_nominal
+      source_mesh_sha256: 402d05953fa8164ac33cdcccc6d65060959fa21ca67d52ede9b829b8fa13c665
+      basis: Empty rigid box, approximately 273 x 199 x 102 mm; agent-authored nominal
+        mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.

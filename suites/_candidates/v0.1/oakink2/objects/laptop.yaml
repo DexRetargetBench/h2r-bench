@@ -1,0 +1,88 @@
+# @package _global_
+physical:
+  bodies:
+    base:
+      source_id: O02@0053@00002
+      mass_kg: 1.2
+      com_m:
+      - 0.00033800000000000496
+      - -0.002606
+      - -0.11225650000000001
+      inertia_kg_m2:
+      - - 0.005588387722099999
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 0.0180671284289
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.012585592105999998
+      provenance: benchmark_nominal
+      basis: Uniform box about mesh AABB center; nominal mass, not measured OakInk2
+        dynamics.
+    lid:
+      source_id: O02@0053@00001
+      mass_kg: 0.6
+      com_m:
+      - -0.0007495000000000002
+      - 0.0003864999999999997
+      - 0.1131095
+      inertia_kg_m2:
+      - - 0.0027654487145
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 0.008964472535299998
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.0062749406016999985
+      provenance: benchmark_nominal
+      basis: Uniform box about mesh AABB center; nominal mass, not measured OakInk2
+        dynamics.
+  roots:
+  - base
+  scoring_parts:
+  - base
+  - lid
+  joints:
+    lid_hinge:
+      parent: base
+      child: lid
+      type: hinge
+      axis:
+      - 0.999987635939332
+      - -0.004509236252959126
+      - 0.002096367544304716
+      origin_m:
+      - -7.848826702815288e-06
+      - -0.0017434732101540725
+      - -6.202607877312579e-06
+      rest_pos_m:
+      - 0.00030864173420109425
+      - -0.0031661489185279054
+      - -0.0016033442181426377
+      rest_quat_wxyz:
+      - 0.05401701481483795
+      - -0.9985354390596812
+      - 0.0018939994595701531
+      - -0.0023562297066261582
+      limits_rad:
+      - -0.05
+      - 2.15
+      friction: 0.02
+      damping: 0.01
+      armature: 0.0
+      solimpfriction: null
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.02
+  basis:
+    joint: Single-axis least-squares fit over all 1433 source frames; raw part targets
+      retained.
+    sequence: scene_02__A008/seq__afea3bee7d688ce1a062__2023-04-23-09-43-47
+    annotation_sha256: a79bf088c10687d74f1029aee91b274edcb2a0862f357dc5fdda208bb84224ee
+    thresholds: 10 mm / 1 degree FK and 20 mm table penetration; diagnostic candidate,
+      not measured dynamics.

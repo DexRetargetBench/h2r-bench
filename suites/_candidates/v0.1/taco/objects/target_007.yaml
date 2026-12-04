@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_007
+      mass_kg: 0.08
+      com_m:
+      - -0.0007269747789635021
+      - 0.001944795859789964
+      - 0.0016817709382313081
+      inertia_kg_m2:
+      - - 0.0001852551442927558
+        - 1.330077400346406e-07
+        - 2.1281475366659475e-06
+      - - 1.330077400346406e-07
+        - 0.00018429657793631843
+        - -1.0455124581229977e-06
+      - - 2.1281475366659475e-06
+        - -1.0455124581229977e-06
+        - 7.500864091975269e-05
+      provenance: benchmark_nominal
+      basis: Empty narrow drinking cup; nominal mass based on category and full source
+        mesh dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: aa63bdfbcd7bc8d55f86da6fedb22412eff68bb9a6b39ec9fd7f2d00b2bd4c1a

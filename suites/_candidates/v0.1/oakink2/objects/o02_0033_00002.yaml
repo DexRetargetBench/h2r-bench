@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0033_00002:
+      source_id: O02@0033@00002
+      mass_kg: 0.014
+      com_m:
+      - 6.270275078222295e-06
+      - 8.407912248710107e-06
+      - -0.00010113730461320206
+      inertia_kg_m2:
+      - - 4.498753101178705e-05
+        - 1.4387059641889755e-13
+        - 1.657031631665168e-11
+      - - 1.4387059641889755e-13
+        - 4.498353768597264e-05
+        - -1.4516696096928105e-12
+      - - 1.657031631665168e-11
+        - -1.4516696096928105e-12
+        - 6.841938498659625e-08
+      provenance: benchmark_nominal
+      basis: glass rod. Solid glass stirring rod. Uniform material density over the
+        closed oriented source mesh, scaled to nominal mass.

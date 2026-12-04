@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "h2r-bench"
+version = "0.1.0"
+description = "DexRetargetBench: common tasks and physical evaluation for human-to-robot retargeting"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mingrui Yu" }]
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "h2r-io",
+    "numpy>=1.26,<2",
+    "scipy>=1.11,<2",
+    "hydra-core==1.3.2",
+    "omegaconf>=2.3,<2.4",
+    "pyyaml>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://dexretargetbench.github.io"
+Repository = "https://github.com/DexRetargetBench/h2r-bench"
+
+[project.optional-dependencies]
+# Simulation.
+mujoco = ["mujoco==4.0.1"]
+evaluation = [
+    "h2r-bench[mujoco]",
+    "unisim-core[mujoco,mjwarp]",
+    "mujoco-warp==4.0.1",  # Not imported here; fixes the version UniSim runs on.
+    "torch==2.9.0",
+]
+# Building demos from the raw datasets; every dataset needs the same libraries.
+preprocess = [
+    "h2r-bench[mujoco]",
+    "smplx==0.1.28",
+    "chumpy==0.70",  # Unpickles the MANO model files.
+    "torch>=2.6,<3",
+    "trimesh>=4.7,<5",
+    "networkx>=3.4,<4",  # trimesh.graph and trimesh.repair.
+    "pillow>=11,<13",  # trimesh textures.
+    "coacd==1.0.14",
+]
+# Tools.
+viser = ["viser>=1.1.1,<2"]
+video = ["pillow>=11,<13"]
+data = ["huggingface_hub>=0.34,<3"]
+
+[dependency-groups]
+dev = ["pytest>=8,<9", "ruff>=0.17,<1"]
+
+[project.scripts]
+h2r-bench = "h2r_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/h2r_bench"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+h2r-io = { workspace = true }
+# UniSim develops faster than it publishes releases; pin a commit instead.
+unisim-core = { git = "https://github.com/unilabsim/unisim.git", rev = "4473cb37ae87a24193840f7a5c6cda2c8b400daa" }
+
+[tool.uv.workspace]
+members = ["packages/h2r-io"]
+
+[tool.uv.extra-build-dependencies]
+chumpy = ["pip", "numpy<2"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+extend-exclude = ["local", "runs", "temps"]
+
+[tool.ruff.lint]
+select = ["E9", "F", "B023"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]

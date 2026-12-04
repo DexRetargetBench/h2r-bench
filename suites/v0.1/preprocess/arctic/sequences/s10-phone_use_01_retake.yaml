@@ -1,0 +1,33 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s10
+sequence: phone_use_01_retake
+profile: s10-phone_use_01_retake
+scene:
+  table:
+    center_xy_m: [0.05, -0.015]
+    size_xy_m: [0.17, 0.10]
+    height_m: 0.9767122630267914
+hinge:
+  limits_rad: [0.0, 3.141592653589793]
+  friction: 0.025
+  damping: 0.002
+  solimpfriction: [0.9999, 0.9999, 0.001, 0.5, 2.0]
+evidence:
+  shared:
+    source: agent_review
+    reference: runs/checks/arctic/20261027-053427-base-motion-reselection/s10/phone_use_01_retake/summary.md
+    scope: full_sequence
+    note: All 739 frames retained at 30 Hz. The base moves across 0.812 m, with a 0.779 m vertical range and turns near 180 degrees. Peak translation is 4.77 cm per frame within a sustained fast movement, not an isolated position spike. Physics values are tested benchmark priors, not measured dynamics.
+  table:
+    height_source: derived
+    source_frame: 0
+    note: Height comes from the lowest initial vertex of the open phone. The finite support accommodates both parts and the reversed final base orientation. The bottom part initially has a small source-geometry gap above the support.
+  joints:
+    source: agent_tested
+    source_limits_rad: [0.0, 2.5]
+    source_friction_Nm: 1.0
+    source_damping_Nm_s_rad: 0.5
+    note: The source reaches 165.9 degrees, so the nominal upper limit is 180 degrees without clipping the reference. Frames 579-631 hold 162.1-163.3 degrees while both hands are more than 30 mm from top vertices; this is a geometric proxy, not a contact label. The 0.025 Nm friction exceeds the 0.0186 Nm peak gravity torque. Stiffer friction impedance reduces frame-605 drift from 8.05 to 0.007 degrees in two seconds; 0.05 Nm still opens the hinge. Base motion and possible detents prevent unique dynamics identification.

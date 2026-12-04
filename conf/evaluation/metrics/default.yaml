@@ -1,0 +1,33 @@
+eval_hz: 30
+surface:
+  num_points_per_body: 128
+  candidate_count: 16384
+  seed: 0
+success:
+  position_metric: object_surface_mean  # Each object (a root with the parts articulated to it) within the threshold on its own.
+  position_threshold_m: 0.05
+  orientation_threshold_deg: 30.0
+  joint_threshold_deg: 30.0
+add_auc:
+  max_distance_m: 0.10  # Fixed by the current protocol; another value is rejected.
+filter:
+  type: none  # The current protocol fixes no filter.
+validation:
+  quaternion_norm_atol: 1.0e-4
+aggregation:
+  seed_std_ddof: 1  # The current protocol fixes the sample standard deviation.
+contact:
+  # Each selected finger is on when the summed compressive normal force on the task's target object parts reaches
+  # force_on_n and off when it falls to force_off_n; between them it keeps its state.
+  # Calibrated on 2026-11-22 (replayed commands of 24 successful rollouts, five datasets): without contact the
+  # force is exactly 0 (except for impacts), so force_off_n only excludes light brushes; force_on_n=0.2 N still
+  # detects lightly loaded steady contact (median 0.68 N).
+  force_on_n: 0.2
+  force_off_n: 0.05
+  # Touches and separations shorter than one scoring frame (33.3 ms at 30 Hz) are first absorbed into the
+  # neighbouring state: during a sustained grasp the MuJoCo contact model produces micrometre-scale separations of a
+  # few milliseconds, which vary with the physics step and are not behaviour of the method. Fixed at 1 frame.
+  min_duration_frames: 1
+  durations_ms: [200]  # Fixed by the current protocol: an internal touch or dropout shorter than 200 ms is one event.
+  sampling: physics_solve  # The current protocol fixes the solve of every physics step.
+  window: full_task  # The current protocol fixes the full task.

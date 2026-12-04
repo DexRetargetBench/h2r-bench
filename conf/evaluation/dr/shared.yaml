@@ -1,0 +1,97 @@
+# Observation, timing and physical perturbations of sim-dr, the same on every backend; each item gives actual values.
+# Physical multipliers scale the task's nominal parameters.
+# Quantities that can be measured or identified (mass, actuators, armature, delays) have narrow ranges; object
+# properties that cannot be identified one by one (contact friction, CoM, inertia) and passive joint friction, which
+# drifts with temperature and wear, have wide ones.
+observation_noise:
+  enabled: true
+  # Uniform per control tick; orientations rotate about a random axis.
+  finger_joint_half_range_rad: 0.01
+  object_position_half_range_m: 0.001
+  object_joint_half_range_rad: 0.01
+  object_orientation_half_range_rad: 0.01
+observation_bias:
+  enabled: true
+  # A constant offset per episode on top of the noise, on controller observations only.
+  # Object position: a world-frame offset; orientation: a small rotation about a fixed random axis (camera
+  # extrinsics, object model error).
+  object_position_half_range_m: 0.0025
+  object_orientation_half_range_rad: 0.025
+  object_joint_half_range_rad: 0.01
+  # Finger encoder zero offset: the observation is q + b and the executed target is the command - b.
+  finger_joint_half_range_rad: 0.005
+observation_lag:
+  enabled: true
+  # Uniform per episode and group, in seconds.
+  range_s: [0.0, 0.03333333333333333]
+  groups: [object, wrist, hand]
+action_lag:
+  enabled: true
+  # One of these delays per control tick, equally likely, in seconds.
+  choices_s: [0.0, 0.016666666666666666]
+
+# Physical parameters, sampled per episode; multipliers scale the task's nominal values.
+material:
+  enabled: true
+  # Effective friction per contact pair: the nominal value is the larger of the two geoms' (MuJoCo's rule), times a
+  # multiplier, written back as robot = P_ho, object = min(P_ho, P_ot), table = P_ot, so both pairs equal their
+  # sample. Each friction component separately; the geoms of a group must share their nominal friction. Sliding is
+  # uniform, torsional and rolling log-uniform.
+  hand_object:
+    sliding_range: [0.75, 1.25]
+    torsional_range: [0.7071067811865476, 1.4142135623730951]
+    rolling_range: [0.7071067811865476, 1.4142135623730951]
+  object_table:
+    sliding_range: [0.75, 1.25]
+    torsional_range: [0.7071067811865476, 1.4142135623730951]
+    rolling_range: [0.7071067811865476, 1.4142135623730951]
+object_mass:
+  enabled: true
+  # One uniform multiplier per independent object, scaling the mass and inertia of all its links.
+  multiplier_range: [0.9, 1.1]
+  # A further inertia multiplier per independent object (uneven mass distribution).
+  inertia_multiplier_range: [0.85, 1.15]
+object_com:
+  enabled: true
+  # Uniform per link and axis; with null, the AABB extent times relative_half_range, capped at max_half_range_m.
+  half_range_m: null
+  relative_half_range: 0.05
+  max_half_range_m: 0.01
+actuator_gains:
+  enabled: true
+  # Per actuator: stiffness log-uniform, damping ratio uniform.
+  stiffness_multiplier_range: [0.9486832980505138, 1.0488088481701516]
+  damping_ratio_multiplier_range: [0.95, 1.05]
+joint_damping:
+  enabled: true
+  groups: [wrist, hand]
+  # Per joint, log-uniform; a nominal 0 stays 0.
+  multiplier_range: [0.7071067811865476, 1.4142135623730951]
+joint_frictionloss:
+  enabled: true
+  groups: [wrist, hand]
+  # Per joint, log-uniform; a nominal 0 stays 0.
+  multiplier_range: [0.7071067811865476, 1.4142135623730951]
+joint_armature:
+  enabled: true
+  groups: [wrist, hand]
+  multiplier_range: [0.9, 1.1]
+object_force:
+  enabled: true
+  # Independent impulses on each free object's root body, with sampled interval, direction and magnitude.
+  # Uniform direction on the sphere; half-normal magnitude, clipped at max (not redrawn); converted to force and
+  # torque with the object's actual mass and inertia (articulated parts included).
+  linear_acceleration:
+    std_m_s2: 2.4525
+    max_m_s2: 4.905
+  angular_acceleration:
+    std_rad_s2: 7.5
+    max_rad_s2: 15.0
+  # Uniform gap between impulses; the impulse duration is given in seconds.
+  interval_s: [1.0, 5.0]
+  duration_s: 0.03333333333333333
+  frame: world
+  application_point: body_com
+  # true: an impulse is skipped (not postponed) when any body of the object touches the table or a static support
+  # at its start; false: always applied.
+  only_when_lifted: true

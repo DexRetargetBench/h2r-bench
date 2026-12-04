@@ -1,0 +1,16 @@
+{
+  "format": "h2r-processing-v1",
+  "ready": true,
+  "reasons": [],
+  "warnings": [],
+  "parameters": {
+    "require_reliable_pose": false,
+    "require_reliable_velocity": false,
+    "source_warnings_block": false
+  },
+  "checks_enabled": {
+    "collisions": true,
+    "rest_stability": true
+  },
+  "scope": "final reference and MuJoCo asset admission; not task success or insertion feasibility"
+}

@@ -1,0 +1,16 @@
+defaults:
+  - video: default
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+run: ???
+task: null
+seeds: null
+output: null  # null renders into the run, where the automatic export goes; existing output is never overwritten
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

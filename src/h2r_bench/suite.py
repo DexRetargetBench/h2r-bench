@@ -1,0 +1,271 @@
+"""Generate a suite: the ordered task list that every method receives (docs/formats.md)."""
+
+from concurrent.futures import FIRST_EXCEPTION, ProcessPoolExecutor, wait
+import multiprocessing
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from omegaconf import OmegaConf
+
+import h2r_io
+from h2r_io.files import read_json, sha256, write_json
+from h2r_io.suite import seal_suite
+
+from .config import (RELEASE, config_directory, hydra_overrides, suite_version_directory, suite_version_sha256,
+                     suite_versions, suites_directory)
+from .console import stdout_to_stderr
+from .evaluation.layout import utc_now
+
+DEFAULT_WORKERS = 8  # Preprocessing processes when not configured, at most the CPU count; each may use several cores.
+
+
+def _share(source: Path, destination: Path) -> Path:
+    """Place a sealed package inside the suite without a second copy on disk where the filesystem allows."""
+    if destination.exists():
+        return destination
+    for path in sorted(source.rglob("*")):
+        target = destination / path.relative_to(source)
+        if path.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(path, target)
+        except OSError:  # Another filesystem: fall back to a copy.
+            shutil.copy2(path, target)
+    return destination
+
+
+def _provenance(suite: dict, version: str) -> dict:
+    """How the suite was generated; recorded for readers, not part of the suite identity."""
+    directory = suite_version_directory(version)
+    package = Path(__file__).parent
+
+    def git(*arguments):
+        """Output of a git command, or None where git cannot read the checkout."""
+        result = subprocess.run(["git", "-C", str(package), *arguments], capture_output=True, text=True)
+        return result.stdout.strip() if result.returncode == 0 else None
+
+    # Only this checkout's own repository describes the sources, not one that merely contains them.
+    top = git("rev-parse", "--show-toplevel")
+    checkout = top is not None and Path(top).resolve() == package.parents[1].resolve()
+    # "Dirty" refers to what generates a suite: the package sources, the tool configuration and the version.
+    sources = (package, config_directory(), directory, suites_directory() / "_meshes")
+    status = git("status", "--porcelain", "--", *map(str, sources)) if checkout else None
+    return {"suite": suite, "suite_version": version, "suite_version_sha256": suite_version_sha256(version),
+            "sequences_sha256": {dataset: sha256(directory / "preprocess" / dataset / "sequences.yaml")
+                                 for dataset in suite["datasets"]},
+            "bench_commit": (git("rev-parse", "HEAD") or None) if checkout else None,
+            "bench_dirty": None if status is None else bool(status)}
+
+
+def _existing(output_root: Path, name: str, suite_id: str) -> Path | None:
+    """The suite directory under `output_root` that already holds `suite_id`, if any."""
+    for path in sorted(output_root.glob(f"*-{name}")):
+        manifest = path / "suite.json"
+        if manifest.is_file() and read_json(manifest).get("suite_id") == suite_id:
+            return path
+    return None
+
+
+def _refresh_provenance(path: Path, provenance: dict) -> None:
+    """Record how an existing suite was generated again (for example from a now clean checkout).
+
+    The provenance is not part of `suite_id`; `created_at` stays the first generation, which names the directory.
+    """
+    manifest = read_json(path / "suite.json")
+    provenance = {**provenance, "created_at": manifest["provenance"].get("created_at", provenance["created_at"])}
+    if manifest["provenance"] != provenance:
+        staged = path / ".suite.json.tmp"
+        write_json(staged, {**manifest, "provenance": provenance})
+        staged.replace(path / "suite.json")
+
+
+def _preprocess(settings: list[dict], workers: int) -> list[Path]:
+    """Preprocess every sequence, in up to `workers` processes; the result follows the input order.
+
+    Sequences are independent: each package lands atomically at a recipe-addressed path and
+    shared CoACD results are locked per mesh, so finishing order cannot change any package.
+    """
+    from .preprocess.pipeline import preprocess_human_demo
+
+    def report(item):
+        print(f"{item['dataset']}/{item['profile']}: demo ready", file=sys.stderr, flush=True)
+
+    if workers == 1 or len(settings) == 1:
+        demos = []
+        for item in settings:
+            demos.append(preprocess_human_demo(item))
+            report(item)
+        return demos
+    # Spawned workers start clean instead of inheriting the parent's thread pools.
+    with ProcessPoolExecutor(min(workers, len(settings)), mp_context=multiprocessing.get_context("spawn")) as pool:
+        futures = [pool.submit(preprocess_human_demo, item) for item in settings]
+        for item, future in zip(settings, futures):
+            future.add_done_callback(lambda done, item=item: done.cancelled() or done.exception() or report(item))
+        try:
+            done, _ = wait(futures, return_when=FIRST_EXCEPTION)
+            for future in done:
+                future.result()  # Raise the first failure without waiting for the remaining sequences.
+            return [future.result() for future in futures]
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+
+
+def prepare_suite(config: dict) -> Path:
+    """Preprocess every selected sequence, pair it with each robot and seal the ordered task list.
+
+    Order: datasets as configured, sequences as listed in each dataset's `included` (or the explicit
+    list), robots as configured. Any sequence that fails preprocessing or admission fails the suite.
+    Sequences are preprocessed in up to `workers` processes (null: the CPU count, at most 8); robots and
+    tasks follow in order.
+    """
+    from .evaluation.task import prepare_task
+    from .preprocess.config import profile_config, sequence_groups
+    from .robots.model import compose_config as robot_config, prepare_robot
+
+    if (set(config) != {"suite_version", "suite", "output_root", "work_root", "overrides", "workers"}
+            or set(config["suite"]) != {"name", "robots", "datasets"}):
+        raise ValueError("prepare-suite accepts suite_version, suite {name, robots, datasets}, output_root, "
+                         "work_root, overrides and workers")
+    version = config["suite_version"]
+    suite_version_directory(version)
+    workers = config["workers"]
+    if workers is None:
+        workers = min(DEFAULT_WORKERS, os.cpu_count() or 1)
+    if type(workers) is not int or workers < 1:
+        raise ValueError("workers must be a positive integer or null")
+    suite = config["suite"]
+    output_root, work = Path(config["output_root"]).resolve(), Path(config["work_root"]).resolve()
+    if not suite["robots"] or not suite["datasets"]:
+        raise ValueError("A suite needs at least one robot and one dataset")
+    output_root.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{suite['name']}-", dir=output_root))
+    try:
+        sequences = []
+        for dataset, selection in suite["datasets"].items():
+            profiles = selection
+            if selection == "included":
+                profiles = sequence_groups(version, dataset)["included"]
+            sequences.extend((dataset, profile) for profile in profiles)
+        settings = [OmegaConf.to_container(profile_config(version, dataset, profile,
+                                                          [f"output_root={work}", *config["overrides"]]),
+                                           resolve=True) for dataset, profile in sequences]
+        tasks = []
+        for (dataset, profile), demo in zip(sequences, _preprocess(settings, workers)):
+            hands = list(h2r_io.load_demo(demo).hand_sides)
+            shared_demo = _share(demo, staging / "demos" / dataset / profile)
+            for name in suite["robots"]:
+                robot = prepare_robot({"suite_version": version, "hands": hands, "output_root": str(work / "robots"),
+                                       "robot": OmegaConf.to_container(robot_config(version, [f"robot={name}"]).robot,
+                                                                       resolve=True)})
+                shared_robot = _share(robot, staging / "robots" / robot.parent.name)
+                task = staging / "tasks" / dataset / profile / name
+                prepare_task(shared_demo, shared_robot, task, embed=False)
+                tasks.append(task.relative_to(staging).as_posix())
+                print(f"{dataset}/{profile}/{name}", file=sys.stderr, flush=True)
+        created = utc_now()
+        manifest = seal_suite(staging, suite["name"], tasks,
+                              {**_provenance(suite, version), "created_at": created.isoformat(timespec="seconds")})
+        final = _existing(output_root, suite["name"], manifest["suite_id"])
+        if final:  # The same tasks in the same order were generated before: keep the first directory.
+            shutil.rmtree(staging)
+            _refresh_provenance(final, manifest["provenance"])
+            h2r_io.load_suite(final)
+        else:
+            # Named by when it was first generated (UTC) so a listing sorts by age.
+            final = output_root / f"{created:%y%m%d-%H%M}-{suite['name']}"
+            if final.exists():
+                raise FileExistsError(f"{final} holds a different suite generated in the same minute; run again")
+            staging.rename(final)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    return final
+
+
+RELEASE_FORMAT = "h2r-suite-release-v1"
+
+
+def released_versions() -> dict[str, dict]:
+    """The release record of every frozen suite version."""
+    return {version: read_json(suite_version_directory(version) / RELEASE) for version in suite_versions()
+            if (suite_version_directory(version) / RELEASE).is_file()}
+
+
+def overlap(release: dict, others: dict[str, dict]) -> dict[str, dict]:
+    """Which tasks and robot packages a release shares with each other release; a record, not a gate."""
+    tasks, robots = set(release["cases"].values()), set(release["robots"].values())
+    report = {}
+    for version, other in sorted(others.items()):
+        shared_tasks, shared_robots = tasks & set(other["cases"].values()), robots & set(other["robots"].values())
+        report[version] = {"shared_tasks": len(shared_tasks), "new_tasks": len(tasks - shared_tasks),
+                           "shared_robots": len(shared_robots), "new_robots": len(robots - shared_robots)}
+    return report
+
+
+def freeze_suite_version(version: str, suite_path: Path) -> tuple[Path, dict]:
+    """Freeze a suite version on the formal suite generated from it: write its release.json.
+
+    The suite must come from this version's current directory content (its provenance records the hash),
+    from committed sources, and carry the name of the version's suite/default.yaml. Returns the record's
+    path and its overlap with every other released version.
+    """
+    directory = suite_version_directory(version)
+    if (directory / RELEASE).exists():
+        raise FileExistsError(f"Suite version {version} is already released; a released directory does not change")
+    suite = h2r_io.load_suite(suite_path)
+    provenance = suite.provenance
+    name = OmegaConf.load(directory / "suite" / "default.yaml").name
+    if provenance.get("suite_version") != version or suite.name != name:
+        raise ValueError(f"{suite.path.name} is not the formal suite {name!r} of version {version}")
+    digest = suite_version_sha256(version)
+    if provenance.get("suite_version_sha256") != digest:
+        raise ValueError(f"suites/{version} changed after {suite.path.name} was generated; generate it again")
+    if provenance.get("bench_dirty") is not False or not provenance.get("bench_commit"):
+        raise ValueError(f"{suite.path.name} was generated from uncommitted sources; commit and generate it again")
+    robots = {}
+    for case in suite.cases:
+        robot = case.load().robot
+        robots[f"{robot.name}-{'-'.join(robot.hands)}"] = robot.robot_id
+    release = {"format": RELEASE_FORMAT, "suite_version": version, "name": suite.name, "suite_id": suite.suite_id,
+               "cases": {case.case_id: case.task_id for case in suite.cases},
+               "robots": dict(sorted(robots.items())), "suite_version_sha256": digest,
+               "bench_commit": provenance["bench_commit"], "released_on": utc_now().date().isoformat()}
+    others = released_versions()
+    write_json(directory / RELEASE, release)
+    return directory / RELEASE, overlap(release, others)
+
+
+USAGE = ("Usage: h2r-bench prepare-suite suite_version=<version> [suite=<name>] [overrides]; "
+         "add --cfg job [--resolve] to print the composed configuration instead of running")
+
+
+def main(arguments: list[str]) -> None:
+    from hydra import compose, initialize_config_dir
+
+    if {"-h", "--help"} & set(arguments):
+        print(USAGE)
+        return
+    # `--cfg job [--resolve]` prints the configuration without building anything.
+    inspect, resolve = "--cfg" in arguments, "--resolve" in arguments
+    arguments = [a for i, a in enumerate(arguments)
+                 if a not in ("--cfg", "--resolve") and not (i and arguments[i - 1] == "--cfg")]
+    try:
+        arguments = hydra_overrides(arguments)
+    except ValueError as error:
+        raise SystemExit(f"{error}\n{USAGE}") from None
+    # Compose first and leave Hydra's context: preprocessing and robots compose their own configurations.
+    with initialize_config_dir(config_dir=str(config_directory()), version_base="1.3"):
+        composed = compose(config_name="prepare_suite", overrides=arguments)
+    if inspect:
+        print(OmegaConf.to_yaml(composed, resolve=resolve), end="")
+        return
+    with stdout_to_stderr():  # Library output; stdout holds only the suite directory.
+        path = prepare_suite(OmegaConf.to_container(composed, resolve=True))
+    print(path)

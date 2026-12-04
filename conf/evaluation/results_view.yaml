@@ -1,0 +1,10 @@
+# Display metadata for `view-evaluation-results`; it does not affect scoring or comparison identity.
+# `key` is the method identity reported by the controller, joined with ` · <variant>` when a variant is recorded.
+# List order fixes column order and color slots; unlisted methods follow in name order with a neutral color.
+methods: []
+# Example:
+# methods:
+#   - key: my-method
+#     label: My Method
+#   - key: my-method · ablation
+#     label: My Method (ablation)

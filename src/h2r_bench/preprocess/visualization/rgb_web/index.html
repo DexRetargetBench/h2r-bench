@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCTIC original RGB</title>
+<style>
+  body { font: 16px system-ui, sans-serif; background: #12171e; color: #e8edf3; max-width: 1280px; margin: 24px auto; padding: 0 18px; }
+  h1 { font-size: 24px; } p { color: #b9c5d3; line-height: 1.5; }
+  button, select, input { font: inherit; background: #253449; color: white; border: 1px solid #526580; border-radius: 6px; padding: 7px 10px; margin: 3px; }
+  button, select { cursor: pointer; } input { width: 105px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0; }
+  video { width: 100%; height: 62vh; background: #080b10; object-fit: contain; }
+  a, #status { color: #9fd9ff; } #status { font-variant-numeric: tabular-nums; }
+  #timeline { width: 100%; margin: 10px 0; padding: 0; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  #grid img { width: 100%; height: 260px; object-fit: contain; background: #080b10; }
+  #error { color: #ffb7b7; } [hidden] { display: none !important; }
+</style>
+<h1 id="title">ARCTIC original RGB</h1>
+<p id="description">Loading sequence…</p>
+<div class="controls">
+  <label>Camera <select id="view"></select></label>
+  <label>Speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option><option value="0.1">0.1×</option></select></label>
+  <button id="prev">← 1 frame</button><button id="next">1 frame →</button>
+  <button id="initial">Initial frame</button><span id="bookmarks"></span>
+</div>
+<video id="video" controls playsinline preload="metadata"></video>
+<input id="timeline" aria-label="Source frame timeline" type="range" step="1">
+<p id="status" role="status"></p>
+<div class="controls">
+  <label>Source frame <input id="sourceFrame" type="number" step="1"></label>
+  <label>Source time (s) <input id="sourceTime" type="number" step="any"></label>
+  <label id="referenceLabel" hidden>Reference frame <input id="referenceFrame" type="number" step="any"></label>
+  <button id="seek">Go</button>
+</div>
+<div class="controls">
+  <label>Clip start (s) <input id="clipStart" type="number" step="any"></label>
+  <label>Clip end (s) <input id="clipEnd" type="number" step="any"></label>
+  <button id="clip">Play clip at 0.25×</button>
+</div>
+<p><a id="original" target="_blank" rel="noopener">Open current full-resolution JPG</a> · <a id="download" download>Download current camera MP4</a></p>
+<details id="allViews"><summary>All cameras at the selected source frame</summary><p id="gridStatus"></p><div id="grid"></div></details>
+<p id="error" role="alert"></p>
+<script src="/viewer.js" defer></script>
+</html>

@@ -1,0 +1,41 @@
+{
+  "validation": {
+    "frames_checked": 198,
+    "table_collision_check_enabled": true,
+    "max_table_penetration_m": 0.0006665646377737142,
+    "worst_frame_idx": 87,
+    "frame_clock": "output",
+    "worst_source_frame": 87,
+    "max_fk_position_m": 0.0,
+    "max_fk_rotation_deg": 0.0,
+    "free_step_check": {
+      "enabled": true,
+      "status": "completed",
+      "steps": 120,
+      "finite": true
+    },
+    "passed": true,
+    "note": "Input reference frames, FK and free dynamics diagnostics; not controlled task success."
+  },
+  "raw_validation": {
+    "frames_checked": 198,
+    "table_collision_check_enabled": true,
+    "max_table_penetration_m": 0.0006665646377737139,
+    "worst_frame_idx": 87,
+    "frame_clock": "native",
+    "worst_source_frame": 87,
+    "max_fk_position_m": 0.0,
+    "max_fk_rotation_deg": 0.0,
+    "free_step_check": {
+      "enabled": true,
+      "status": "completed",
+      "steps": 120,
+      "finite": true
+    },
+    "passed": true,
+    "note": "Input reference frames, FK and free dynamics diagnostics; not controlled task success."
+  },
+  "source_fk": {},
+  "processed_fk": {},
+  "output_fk": {}
+}

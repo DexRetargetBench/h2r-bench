@@ -1,0 +1,63 @@
+defaults:
+  - dr@dr.shared: shared
+  - video: default
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+# This server runs sim, the default physical condition; method-sim is imported with import-method-rollout.
+# sim-dr has to be selected explicitly.
+task: ???
+mode: null  # null -> sim
+backend: null  # null -> mujoco; mjwarp is the other choice
+workers: 0  # CPU workers; 0 lets UniSim choose, independent of the number of trajectories
+training_seed: null  # Training seed; may stay empty for a method without training; not used for physics randomization
+training_backend: null  # Provenance of the method; not part of the evaluation random streams
+num_trajectories: null  # null derives it from seeds; 10 when neither is given. An explicit count must match len(seeds)
+seeds: null  # Default 0..N-1; an explicit list must be unique and nonnegative
+socket: ???
+output: null  # A new output directory; excludes batch/name
+batch: null  # A batch created by create-evaluation-batch; the alternative to output
+name: null  # Rollout name in the batch; null uses a UTC time stamp
+spec: null  # Optional sealed metric spec directory; binds the scoring specification and wrist frames, does not score
+timeout_s: 120.0  # Timeout in seconds for the controller to connect and for each socket exchange, not for a whole trajectory
+record_hz: 30  # Physical recording grid shared by all methods (first and last tick included), independent of the control rate;
+# the scoring grid must be a subset of it, and videos are rendered at this rate
+
+# Read-only observation capture: does not change collisions or the rollout, a method may override it as needed, and it is
+# not an evaluation condition. Bounded by the observations the sealed task allows.
+contact_sensing:
+  enabled: true
+  include_robot_robot: false  # Excludes contacts within a hand and between the hands
+
+physics_hz: null  # Evaluation physics step; null uses the task's nominal step (300 Hz by default). The same for all methods
+
+# Admission rule for the initial robot state a method proposes, the same for all tasks and methods; zero initial
+# velocity and no warm-up are fixed rules.
+initialization:
+  max_penetration_m: 0.02  # One threshold for all enabled collision pairs (self-collision included); an episode above it is initial_collision
+
+# Early termination owned by the bench, the same for all methods; null disables it.
+termination:
+  object_deviation_m: 1.0  # Ends a seed when a scored object's free-root body origin is farther than this from the reference on the recording grid
+
+# Small object disturbance owned by the bench, so that evaluation seeds differ slightly; an evaluation condition, the
+# same for all methods. Each free object gets a piecewise constant world force / torque at its root body COM: each
+# segment samples a normal acceleration per axis, converted with the total mass and combined inertia of the object
+# (articulated parts included) at the start of the segment. Independent of DR; sim-dr applies it as well.
+disturbance:
+  enabled: null  # null -> on in sim and sim-dr; false disables it
+  hold_s: 0.03333333333333333  # Segment duration in seconds; a positive integer multiple of the physics step
+  # Standard deviation per axis: linear about 1% g, the angular / linear ratio of the DR force pulses; both 0 means off.
+  linear_acceleration_std_m_s2: 0.1
+  angular_acceleration_std_rad_s2: 0.3
+
+dr:
+  enabled: null  # null follows the mode: on only in sim-dr; false disables all perturbations
+
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

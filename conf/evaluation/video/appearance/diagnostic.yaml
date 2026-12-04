@@ -1,0 +1,8 @@
+name: diagnostic  # Select with video/appearance=diagnostic
+texture: "off"
+asset_root: null
+background_rgb: [0.0, 0.0, 0.0]
+headlight:
+  ambient: [0.25, 0.25, 0.25]
+  diffuse: [0.45, 0.45, 0.45]
+  specular: [0.1, 0.1, 0.1]

@@ -1,0 +1,17 @@
+defaults:
+  - metrics: default
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+task: ???
+output: null  # A new metric spec directory; excludes batch/name
+batch: null  # A batch created by create-evaluation-batch; the alternative to output
+name: null  # Spec name under the batch's inputs/metric-specs; null uses a UTC time stamp
+physics_hz: null  # Evaluation physics step; null uses the task's nominal step. Must equal evaluate-server's physics_hz
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .

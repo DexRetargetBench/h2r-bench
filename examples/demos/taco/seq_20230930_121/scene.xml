@@ -1,0 +1,127 @@
+<mujoco model="h2r_human_demo">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="false" fusestatic="false" meshdir="." />
+  <option timestep="0.0033333333333333335" gravity="0 0 -9.8100000000000005" integrator="implicitfast" solver="Newton" iterations="20" ls_iterations="50" tolerance="1e-08" cone="elliptic" impratio="10.0">
+    <flag nativeccd="enable" multiccd="enable" />
+  </option>
+  <default>
+    <geom friction="1 0.01 0.00020000000000000001" condim="4" solref="0.02 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" margin="0.0" gap="0.0" contype="1" conaffinity="1" density="0" />
+  </default>
+  <asset>
+    <mesh name="tool_visual" file="meshes/tool_visual.obj" />
+    <mesh name="tool_collision_0" file="meshes/tool_collision_000.obj" />
+    <mesh name="tool_collision_1" file="meshes/tool_collision_001.obj" />
+    <mesh name="tool_collision_2" file="meshes/tool_collision_002.obj" />
+    <mesh name="tool_collision_3" file="meshes/tool_collision_003.obj" />
+    <mesh name="tool_collision_4" file="meshes/tool_collision_004.obj" />
+    <mesh name="tool_collision_5" file="meshes/tool_collision_005.obj" />
+    <mesh name="tool_collision_6" file="meshes/tool_collision_006.obj" />
+    <mesh name="tool_collision_7" file="meshes/tool_collision_007.obj" />
+    <mesh name="tool_collision_8" file="meshes/tool_collision_008.obj" />
+    <mesh name="tool_collision_9" file="meshes/tool_collision_009.obj" />
+    <mesh name="tool_collision_10" file="meshes/tool_collision_010.obj" />
+    <mesh name="tool_collision_11" file="meshes/tool_collision_011.obj" />
+    <mesh name="tool_collision_12" file="meshes/tool_collision_012.obj" />
+    <mesh name="tool_collision_13" file="meshes/tool_collision_013.obj" />
+    <mesh name="tool_collision_14" file="meshes/tool_collision_014.obj" />
+    <mesh name="tool_collision_15" file="meshes/tool_collision_015.obj" />
+    <mesh name="tool_collision_16" file="meshes/tool_collision_016.obj" />
+    <mesh name="tool_collision_17" file="meshes/tool_collision_017.obj" />
+    <mesh name="tool_collision_18" file="meshes/tool_collision_018.obj" />
+    <mesh name="tool_collision_19" file="meshes/tool_collision_019.obj" />
+    <mesh name="tool_collision_20" file="meshes/tool_collision_020.obj" />
+    <mesh name="tool_collision_21" file="meshes/tool_collision_021.obj" />
+    <mesh name="tool_collision_22" file="meshes/tool_collision_022.obj" />
+    <mesh name="tool_collision_23" file="meshes/tool_collision_023.obj" />
+    <mesh name="target_visual" file="meshes/target_visual.obj" />
+    <mesh name="target_collision_0" file="meshes/target_collision_000.obj" />
+    <mesh name="target_collision_1" file="meshes/target_collision_001.obj" />
+    <mesh name="target_collision_2" file="meshes/target_collision_002.obj" />
+    <mesh name="target_collision_3" file="meshes/target_collision_003.obj" />
+    <mesh name="target_collision_4" file="meshes/target_collision_004.obj" />
+    <mesh name="target_collision_5" file="meshes/target_collision_005.obj" />
+    <mesh name="target_collision_6" file="meshes/target_collision_006.obj" />
+    <mesh name="target_collision_7" file="meshes/target_collision_007.obj" />
+    <mesh name="target_collision_8" file="meshes/target_collision_008.obj" />
+    <mesh name="target_collision_9" file="meshes/target_collision_009.obj" />
+    <mesh name="target_collision_10" file="meshes/target_collision_010.obj" />
+    <mesh name="target_collision_11" file="meshes/target_collision_011.obj" />
+    <mesh name="target_collision_12" file="meshes/target_collision_012.obj" />
+    <mesh name="target_collision_13" file="meshes/target_collision_013.obj" />
+    <mesh name="target_collision_14" file="meshes/target_collision_014.obj" />
+    <mesh name="target_collision_15" file="meshes/target_collision_015.obj" />
+    <mesh name="target_collision_16" file="meshes/target_collision_016.obj" />
+    <mesh name="target_collision_17" file="meshes/target_collision_017.obj" />
+    <mesh name="target_collision_18" file="meshes/target_collision_018.obj" />
+    <mesh name="target_collision_19" file="meshes/target_collision_019.obj" />
+    <mesh name="target_collision_20" file="meshes/target_collision_020.obj" />
+    <mesh name="target_collision_21" file="meshes/target_collision_021.obj" />
+    <mesh name="target_collision_22" file="meshes/target_collision_022.obj" />
+    <mesh name="target_collision_23" file="meshes/target_collision_023.obj" />
+  </asset>
+  <worldbody>
+    <geom name="table" type="box" group="3" pos="0.073649071062115282 -0.046425489755104743 0.73999999999999999" size="0.29530344453776447 0.25404456086644772 0.01" rgba="0.55 0.48 0.40 1" />
+    <geom name="floor" type="plane" group="3" size="0 0 1" pos="0 0 0" rgba="0.62 0.62 0.60 1" />
+    <body name="object_tool" pos="0.16715691983699799 -0.094235919415950775 0.78667503950173057" quat="0.31468976925244635 0.0032921646527879415 -0.016351976948224056 0.94904800912789744">
+      <freejoint name="object_tool_free" />
+      <inertial pos="-0.0042685875537071642 0.00011367936220698257 -0.0029637726515852397" mass="0.15" quat="0.995236998910216 -0.00067004827379688178 -0.047919626822687224 0.084891556710144797" diaginertia="0.00013613866704360246 0.0001423075615032809 0.00017433816722461668" />
+      <geom name="tool_visual" type="mesh" mesh="tool_visual" group="2" contype="0" conaffinity="0" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_0" type="mesh" mesh="tool_collision_0" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_1" type="mesh" mesh="tool_collision_1" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_2" type="mesh" mesh="tool_collision_2" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_3" type="mesh" mesh="tool_collision_3" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_4" type="mesh" mesh="tool_collision_4" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_5" type="mesh" mesh="tool_collision_5" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_6" type="mesh" mesh="tool_collision_6" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_7" type="mesh" mesh="tool_collision_7" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_8" type="mesh" mesh="tool_collision_8" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_9" type="mesh" mesh="tool_collision_9" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_10" type="mesh" mesh="tool_collision_10" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_11" type="mesh" mesh="tool_collision_11" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_12" type="mesh" mesh="tool_collision_12" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_13" type="mesh" mesh="tool_collision_13" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_14" type="mesh" mesh="tool_collision_14" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_15" type="mesh" mesh="tool_collision_15" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_16" type="mesh" mesh="tool_collision_16" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_17" type="mesh" mesh="tool_collision_17" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_18" type="mesh" mesh="tool_collision_18" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_19" type="mesh" mesh="tool_collision_19" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_20" type="mesh" mesh="tool_collision_20" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_21" type="mesh" mesh="tool_collision_21" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_22" type="mesh" mesh="tool_collision_22" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="tool_collision_23" type="mesh" mesh="tool_collision_23" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+    </body>
+    <body name="object_target" pos="-0.013023907318711281 -0.0040245698764920235 0.78632802125984824" quat="0.28208094291244273 0.010534058227003698 0.011404211258247612 0.95926498905593061">
+      <freejoint name="object_target_free" />
+      <inertial pos="-0.00014405881119706408 -0.00010162925273404318 0.0011643135359927679" mass="0.25" quat="0.98656089474053987 -0.004603009010375427 0.0040362611254175784 0.16327927569940828" diaginertia="0.0003811092445260875 0.00038427719285370125 0.00057932726925607114" />
+      <geom name="target_visual" type="mesh" mesh="target_visual" group="2" contype="0" conaffinity="0" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_0" type="mesh" mesh="target_collision_0" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_1" type="mesh" mesh="target_collision_1" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_2" type="mesh" mesh="target_collision_2" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_3" type="mesh" mesh="target_collision_3" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_4" type="mesh" mesh="target_collision_4" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_5" type="mesh" mesh="target_collision_5" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_6" type="mesh" mesh="target_collision_6" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_7" type="mesh" mesh="target_collision_7" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_8" type="mesh" mesh="target_collision_8" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_9" type="mesh" mesh="target_collision_9" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_10" type="mesh" mesh="target_collision_10" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_11" type="mesh" mesh="target_collision_11" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_12" type="mesh" mesh="target_collision_12" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_13" type="mesh" mesh="target_collision_13" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_14" type="mesh" mesh="target_collision_14" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_15" type="mesh" mesh="target_collision_15" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_16" type="mesh" mesh="target_collision_16" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_17" type="mesh" mesh="target_collision_17" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_18" type="mesh" mesh="target_collision_18" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_19" type="mesh" mesh="target_collision_19" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_20" type="mesh" mesh="target_collision_20" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_21" type="mesh" mesh="target_collision_21" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_22" type="mesh" mesh="target_collision_22" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+      <geom name="target_collision_23" type="mesh" mesh="target_collision_23" group="3" contype="1" conaffinity="1" rgba="0.8 0.45 0.18 1" />
+    </body>
+  </worldbody>
+  <contact />
+  <keyframe>
+    <key name="reference_initial" qpos="0.16715691983699799 -0.094235919415950775 0.78667503950173057 0.31468976925244635 0.0032921646527879415 -0.016351976948224056 0.94904800912789744 -0.013023907318711281 -0.0040245698764920235 0.78632802125984824 0.28208094291244273 0.010534058227003698 0.011404211258247612 0.95926498905593061" />
+  </keyframe>
+</mujoco>

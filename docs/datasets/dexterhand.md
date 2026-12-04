@@ -5,7 +5,7 @@
 DexterHand is the human hand-object data of the [DexterCap](https://pku-mocca.github.io/Dextercap-Page/) capture system, from the official repository [pku-mocca/DexterHand](https://huggingface.co/datasets/pku-mocca/DexterHand) (license `Apache-2.0` per the dataset card; MANO has its own license), pinned at revision `b396b1356f2c786054e41391291172cf5d1e960d`. The download takes 7 rigid-body sessions (`Cuboid_00`, `Cuboid_01`, `Cuboid_02`, `Cylinder_00`, `Plate_00`, `Prism_00`, `Ring_00`), each as `<session>-fps_20.npz` and `<session>-fps_60.npz`, about 180 MB in total. The [one-command download](download.md) fetches them:
 
 ```bash
-uv run --extra data h2r-bench download-data --kind raw --dataset dexterhand
+uv run --extra data h2r-bench download-data --dataset dexterhand
 export H2R_DEXTERHAND_ROOT=$PWD/h2r-data/raw/dexterhand
 ```
 

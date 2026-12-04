@@ -5,7 +5,7 @@
 The bench uses the complete TACO V1 from the official release repository [leolyliu/TACO](https://huggingface.co/datasets/leolyliu/TACO) (CC BY 4.0 as stated in the [TACO-Instructions README](https://github.com/leolyliu/TACO-Instructions#license); attribution: Liu et al., CVPR 2024), pinned at revision `fa8ed8b4cf5d46949b90ef852128811a2854066a`, not the pre-release on the TACO website. Only hand and object trajectories and object models are needed, about 14.6 GiB compressed and 25 GiB extracted. The [one-command download](download.md) fetches and extracts them:
 
 ```bash
-uv run --extra data h2r-bench download-data --kind raw --dataset taco
+uv run --extra data h2r-bench download-data --dataset taco
 export H2R_TACO_ROOT=$PWD/h2r-data/raw/taco
 ```
 

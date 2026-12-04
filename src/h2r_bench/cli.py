@@ -20,7 +20,7 @@ def evaluation_output(parser, directory):
 # modules in BY_NAME also receive the command name. Commands without a module are defined in main().
 COMMANDS = [
     ("Data and demos", [
-        ("download-data", "Download official raw dataset sources (and hosted demo packages)", "data.download"),
+        ("download-data", "Download the official raw data of TACO, OakInk2 and DexterHand", "data.download"),
         ("preprocess-human-demo", "Build a sealed demo package from a raw recording", "preprocess.cli"),
         ("view-human-demo", "View a demo package and its physical parameters in the browser", "preprocess.cli"),
         ("download-arctic-rgb", "Download one official ARCTIC RGB sequence", "preprocess.visualization.arctic_rgb"),

@@ -1,10 +1,8 @@
-"""Download raw dataset sources and hosted demo packages.
+"""Download the raw data of the datasets that have an official Hugging Face source.
 
-Raw recordings come from their official Hugging Face repos at pinned revisions — the bench does not
-re-mirror them. Demo packages live in the bench's own data repo (`DATA_REPO`).
+Recordings come from their official repos at pinned revisions; the bench does not mirror them.
 
-    uv run --extra data h2r-bench download-data --dataset taco               # raw data
-    uv run --extra data h2r-bench download-data --kind demos --dataset taco  # hosted demo packages
+    uv run --extra data h2r-bench download-data --dataset taco
 """
 
 import argparse
@@ -16,11 +14,7 @@ import sys
 import tarfile
 import zipfile
 
-from .manifest import verify_manifest
 
-DATA_REPO = "tatp/h2r-bench-data"
-MANIFEST_NAME = "manifest.json"
-KINDS = ("raw", "demos")
 # Written into a raw dataset directory once its archives are downloaded and extracted.
 COMPLETE_NAME = ".h2r-download.json"
 
@@ -129,37 +123,9 @@ def download_raw(dest: Path, datasets: list[str]) -> None:
         print(f"  done -> {target}")
 
 
-def available_demos(files, datasets: list[str], requested_all: bool) -> list[str]:
-    """Datasets with demo packages in the manifest; an explicitly requested dataset without any is an error."""
-    present = [name for name in datasets if any(path.startswith(f"demos/{name}/") for path in files)]
-    missing = [name for name in datasets if name not in present]
-    if not present or missing and not requested_all:
-        raise SystemExit(f"the data repo has no demo packages for: {', '.join(missing)}")
-    return present
-
-
-def download_demos(dest: Path, datasets: list[str], requested_all: bool, repo: str, revision: str | None) -> None:
-    print(f"Downloading demo packages: {repo}" + (f"@{revision}" if revision else ""))
-    manifest = Path(_hub().hf_hub_download(repo, MANIFEST_NAME, repo_type="dataset", revision=revision,
-                                           local_dir=dest))
-    _remove_cache(dest)
-    datasets = available_demos(json.loads(manifest.read_text()).get("files", {}), datasets, requested_all)
-    _snapshot(repo, revision, (*(f"demos/{name}/**" for name in datasets), "README.md"), dest)
-    errors, skipped = verify_manifest(manifest, dest)
-    for error in errors:
-        print(f"verification failed: {error}", file=sys.stderr)
-    if errors:
-        raise SystemExit(f"{len(errors)} files do not match the manifest; delete them and retry")
-    print(f"manifest verified ({len(skipped)} not-downloaded files skipped)")
-
-
-def environment_hints(dest: Path, datasets: list[str], kinds: list[str]) -> str:
-    lines = ["\nBefore use:"]
-    if "raw" in kinds:
-        lines += [f"  export H2R_{name.upper()}_ROOT={dest}/raw/{name}" for name in datasets]
-        lines.append("  export H2R_MANO_ROOT=<mano model directory>   # register at https://mano.is.tue.mpg.de/")
-    if "demos" in kinds:
-        lines.append(f"  # demo packages: {dest}/demos/<dataset>/<profile>/ (read with h2r_io.load_demo)")
+def environment_hints(dest: Path, datasets: list[str]) -> str:
+    lines = ["\nBefore use:", *(f"  export H2R_{name.upper()}_ROOT={dest}/raw/{name}" for name in datasets),
+             "  export H2R_MANO_ROOT=<mano model directory>   # register at https://mano.is.tue.mpg.de/"]
     return "\n".join(lines)
 
 
@@ -168,22 +134,15 @@ def main(arguments: list[str]) -> None:
     choices = ["all", *sorted(RAW_SOURCES)]
     parser.add_argument("--dataset", nargs="+", default=["all"], choices=choices, metavar="NAME",
                         help="datasets (default: all)")
-    parser.add_argument("--kind", nargs="+", default=["raw"], choices=KINDS, metavar="KIND",
-                        help="raw=official raw data; demos=hosted demo packages (default: raw)")
     parser.add_argument("--dest", type=Path, default=Path("h2r-data"), help="download root (default: ./h2r-data)")
-    parser.add_argument("--repo", default=DATA_REPO, help=f"data repo of the demo packages (default {DATA_REPO})")
-    parser.add_argument("--revision", help="commit or tag of the data repo (default: latest)")
     args = parser.parse_args(arguments)
 
     datasets = resolve_datasets(args.dataset)
     _hub()  # Fail on the missing dependency before printing or creating anything.
     args.dest = args.dest.expanduser().resolve()
     args.dest.mkdir(parents=True, exist_ok=True)
-    if "raw" in args.kind:
-        download_raw(args.dest, datasets)
-    if "demos" in args.kind:
-        download_demos(args.dest, datasets, "all" in args.dataset, args.repo, args.revision)
-    print(environment_hints(args.dest, datasets, args.kind))
+    download_raw(args.dest, datasets)
+    print(environment_hints(args.dest, datasets))
 
 
 if __name__ == "__main__":

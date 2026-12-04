@@ -9,7 +9,7 @@ src/h2r_bench/
   cli.py, config.py   # command routing; locating conf/ and suites/<version>/
   hydra_cli.py        # runs a Hydra configuration as an h2r-bench subcommand
   console.py          # keeps stdout for a command's result line
-  data/               # download-data: manifest-checked download of raw data and demo packages
+  data/               # download-data: official raw data at pinned revisions
   preprocess/         # common demonstrations, scenes, quality, demo viewer
   robots/             # robot packages, scene assembly, robot viewer
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
@@ -19,7 +19,6 @@ packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite
 suites/<version>/       # inputs that determine package content (docs/suites/README.md)
 suites/_meshes/         # robot meshes shared by all versions
 conf/                   # settings that do not change packages (evaluation, metrics, video, DR, viewers)
-release/                # data repository assembly
 examples/               # minimal protocol client (clients/) and one example demo package (demos/)
 tests/                  # grouped by the modules above
 ```
@@ -29,7 +28,7 @@ Settings that change a demo, robot or task package live in `suites/<version>/` (
 ## Data flow
 
 ```text
-download-data            raw datasets and products
+download-data            official raw data (TACO, OakInk2, DexterHand)
 preprocess-human-demo    raw data -> demo package
 prepare-robot            suites/<version>/robot -> robot package
 prepare-task             demo + robot -> task package   (prepare-suite: all cases of a version)
@@ -82,7 +81,7 @@ flowchart LR
 | Releases | `release.py` | Fixed result tables filled from checked reports, then frozen |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 
-**`data/`, `release/`.** Download of raw data and demo packages against a sha256 manifest ([download](../datasets/download.md)); assembly of the Hugging Face data repository from a sealed suite's demos.
+**`data/`.** Download of the official raw data at pinned revisions ([download](../datasets/download.md)).
 
 ## Dependency direction
 

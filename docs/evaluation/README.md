@@ -180,6 +180,8 @@ h2r-bench freeze-release runs/results/my-release   # --allow-incomplete to freez
 - `add-to-release` reports what it skipped or rejected. A filled cell changes only with `--replace --reason "..."`.
 - A frozen release cannot change; `create-release --from <release>` starts a new draft from it.
 - A release accepts only a single-robot suite.
+- `h2r-bench export-leaderboard <release> --output <file>.json` turns a complete, frozen release of a released suite
+  version into data for the project page [leaderboard](leaderboard.md).
 
 ## Trajectory replay
 

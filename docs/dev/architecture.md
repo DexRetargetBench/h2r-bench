@@ -19,7 +19,8 @@ packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite
 suites/<version>/       # inputs that determine package content (docs/suites/README.md)
 suites/_meshes/         # robot meshes shared by all versions
 conf/                   # settings that do not change packages (evaluation, metrics, video, DR, viewers)
-examples/               # minimal protocol client (clients/) and one example demo package (demos/)
+examples/               # minimal protocol client (clients/), one example demo package (demos/), and the
+                        # leaderboard controller-image example and re-run script (submission/)
 tests/                  # grouped by the modules above
 ```
 
@@ -39,6 +40,7 @@ import-method-rollout    method's own-simulator rollout -> method-sim rollout
 score-evaluation         spec + records -> per-trajectory scores
 summarize-evaluations    evaluation set -> summary.json, results.md
 create-release, add-to-release, freeze-release    reports -> release
+export-leaderboard       frozen release -> project page leaderboard data (JSON)
 view-evaluation-results  reports and releases -> dashboard
 ```
 
@@ -78,7 +80,7 @@ flowchart LR
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
 | Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) |
-| Releases | `release.py` | Fixed result tables filled from checked reports, then frozen |
+| Releases | `release.py`, `leaderboard.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 
 **`data/`.** Download of the official raw data at pinned revisions ([download](../datasets/download.md)).

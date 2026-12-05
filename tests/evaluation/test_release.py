@@ -288,3 +288,32 @@ def test_dashboard_shows_all_reports_while_the_newest_release_is_empty(report_fa
     index = store.index({})
     assert index["release"] is None and len(index["results"]) == 1
     assert store.index({"release": "empty"})["release"]["name"] == "empty"
+
+
+def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(report_factory, tmp_path, monkeypatch):
+    from h2r_bench.evaluation.leaderboard import export_leaderboard
+
+    cases = {"box": [(0, True, 90.), (1, False, 20.)], "cup": [(0, True, 60.), (1, True, 80.)]}
+    incomplete = make_release(tmp_path / "results", name="incomplete")
+    add_to_release(incomplete, report_factory("a", cases=cases))
+    with pytest.raises(ValueError, match="not frozen"):
+        export_leaderboard(incomplete)
+    freeze_release(incomplete, allow_incomplete=True)
+    with pytest.raises(ValueError, match="2 empty cells"):
+        export_leaderboard(incomplete)
+
+    release = make_release(tmp_path / "results", methods=("method-a",))
+    add_to_release(release, report_factory("b", cases=cases, run_prefix="b"))
+    freeze_release(release)
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {})
+    with pytest.raises(ValueError, match="not a released suite version"):
+        export_leaderboard(release)
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {"v9": {"suite_id": "suite"}})
+    data = export_leaderboard(release)
+    group, = data["groups"]
+    entry, = group["entries"]
+    assert data["suite"]["version"] == "v9" and group["condition"] == "sim" and entry["n_cases"] == 2
+    # Pooled seed first: seed 0 succeeds on both cases, seed 1 on one of two.
+    assert entry["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(75)
+    assert entry["results"]["all"] == entry["results"]["fixture"]
+    assert entry["results"]["all"]["synthesis_time_ratio"] == {"mean": None, "sd": None, "note": "No build record"}

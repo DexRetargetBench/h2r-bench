@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '248247003992116'
+      mass_kg: 0.12
+      com_m:
+      - -0.012657730463041526
+      - 0.02297312714071609
+      - -0.018467798959875912
+      inertia_kg_m2:
+      - - 0.0007169533958188087
+        - -9.578755685994961e-06
+        - 1.8218081026253924e-06
+      - - -9.578755685994961e-06
+        - 0.0013998174539729738
+        - 6.721857205806299e-07
+      - - 1.8218081026253924e-06
+        - 6.721857205806299e-07
+        - 0.0007122142383803307
+      provenance: benchmark_nominal
+      basis: 'plate_bamboo: nominal mass based on object category and scale; uniform
+        thin-shell integration over the complete transformed source triangles. Not
+        measured HOT3D dynamics.'
+      source_mesh_sha256: e1792253d475b86bb4920ff40d449051fb90d45f60e6b26b05956eed4b6871b5

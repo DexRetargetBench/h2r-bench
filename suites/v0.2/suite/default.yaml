@@ -1,0 +1,9 @@
+# The formal task set: for each dataset the included sequences of sequences.yaml in file order; robots in list order.
+name: h2r_suite_v0.2
+robots: [vw_free_sharpa_wave]
+datasets:  # dataset -> included, or an explicit list of profiles
+  arctic: included
+  oakink2: included
+  hot3d: included
+  taco: included
+  dexterhand: included

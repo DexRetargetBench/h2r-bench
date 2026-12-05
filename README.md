@@ -136,7 +136,7 @@ Releases and the dashboard are described in [docs/evaluation/README.md](docs/eva
 
 Everything that decides task content (sequences, their settings, scene physics, robots) belongs to one suite
 version, the directory `suites/<version>/`. Every command that builds demos, robots or suites names its version
-(`suite_version=v0.1`). The only version is `v0.1`, released. See [docs/suites/](docs/suites/README.md).
+(`suite_version=v0.1`). `v0.1` is released; `v0.2`, which clips finger targets to the joint ranges, is in testing. See [docs/suites/](docs/suites/README.md).
 
 ## 💾 Full datasets
 

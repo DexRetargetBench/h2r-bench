@@ -1,0 +1,25 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s01
+sequence: mixer_use_01
+profile: s01-mixer_use_01
+scene:
+  table:
+    center_xy_m: [-0.02, -0.09]
+    size_xy_m: [0.20, 0.20]
+    height_m: 0.9511915883727865
+hinge:
+  friction: 0.03
+  damping: 0.005
+evidence:
+  table:
+    source: benchmark_sequence_setup
+    scope: full_sequence
+    height_source: derived
+    source_frame: 0
+    note: Retain the existing table XY settings for the full sequence. Set its top to the lowest vertex of both parts in source frame 0.
+  joints:
+    source: benchmark_sequence_setup
+    note: Use passive hinge priors as shared physics for the full sequence; damping and friction are assumptions, not measurements.

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0090_00001:
+      source_id: O02@0090@00001
+      mass_kg: 0.06
+      com_m:
+      - 0.0008355768973324799
+      - 0.020299879588096002
+      - -0.001334119813770616
+      inertia_kg_m2:
+      - - 3.166189200590121e-05
+        - -1.2391175407665292e-07
+        - 6.888058608356055e-07
+      - - -1.2391175407665292e-07
+        - 5.1420785510709076e-05
+        - -8.743426648098416e-07
+      - - 6.888058608356055e-07
+        - -8.743426648098416e-07
+        - 3.119448379869289e-05
+      provenance: benchmark_nominal
+      basis: apple. One rigid apple half; no deformation or cutting. Uniform thin-shell
+        mass integrated over source triangles; open scan, no volume or collision-hull
+        density estimate.

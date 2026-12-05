@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_157
+      mass_kg: 0.13
+      com_m:
+      - -0.0002397703236540862
+      - -0.00013954649693133435
+      - -0.0025565647151757635
+      inertia_kg_m2:
+      - - 9.994541418657426e-05
+        - 5.552210751821751e-07
+        - -1.5194129546456875e-06
+      - - 5.552210751821751e-07
+        - 0.0001321686270380082
+        - -3.4507514213223775e-07
+      - - -1.5194129546456875e-06
+        - -3.4507514213223775e-07
+        - 0.00017266942358899634
+      provenance: benchmark_nominal
+      basis: Small empty teapot; nominal mass based on category and full source mesh
+        dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: 3677570d2a84831ef9d6bbe63adae8ab2fe18da1f59c79a259d36fd225368515

@@ -1,0 +1,19 @@
+# Common MJCF numeric defaults; preprocessing merges them into the scene, all tasks share them, and sequence
+# configurations do not override them. Preprocessing checks and evaluation use this step by default; a method's
+# own training or planning may choose its own rate.
+timestep_s: 0.0033333333333333335  # 300 Hz
+nativeccd: true
+multiccd: true
+integrator: implicitfast
+solver: Newton
+iterations: 20
+ls_iterations: 50
+tolerance: 1.0e-8
+cone: elliptic
+impratio: 10.0
+contact:
+  condim: 4
+  solref: [0.02, 1.0]
+  solimp: [0.9, 0.95, 0.001, 0.5, 2.0]
+  margin_m: 0.0
+  gap_m: 0.0

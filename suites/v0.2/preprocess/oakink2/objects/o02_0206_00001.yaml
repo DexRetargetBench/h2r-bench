@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0206_00001:
+      source_id: O02@0206@00001
+      mass_kg: 0.025
+      com_m:
+      - -0.00030687138286993
+      - 0.04006088731900641
+      - -0.0011935335799892225
+      inertia_kg_m2:
+      - - 6.305499901525892e-06
+        - 1.57617036776312e-08
+        - 6.8459698528254985e-09
+      - - 1.57617036776312e-08
+        - 4.123154051153451e-06
+        - -3.6609780848378655e-08
+      - - 6.8459698528254985e-09
+        - -3.6609780848378655e-08
+        - 6.261938026515081e-06
+      provenance: benchmark_nominal
+      basis: alcohol burner cap. Removable metal alcohol-burner cap. Uniform thin-shell
+        mass integrated over source triangles; open scan, no volume or collision-hull
+        density estimate.

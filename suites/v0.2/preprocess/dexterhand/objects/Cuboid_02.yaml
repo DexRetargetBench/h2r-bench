@@ -1,0 +1,31 @@
+# @package _global_
+physical:
+  bodies:
+    cuboid:
+      source_id: Cuboid_02
+      mass_kg: 0.1
+      com_m:
+      - 0.0
+      - 0.0
+      - 0.0
+      inertia_kg_m2:
+      - - 6.0e-05
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 6.0e-05
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 6.0e-05
+      provenance: benchmark_nominal
+      basis: Cube with 6 cm edges; nominal mass chosen by object category and size for a hand-held manipulation
+        primitive (mean density 463 kg/m^3). Inertia of the uniform solid generated mesh about its COM, scaled to
+        the nominal mass. Neither value is measured; DexterHand does not report object material or mass.
+      source_mesh_sha256: 92954c3a353fe7005bd7f2f3166575d5967dd3110d29ee344cadaeb159859abe
+primitive:
+  object_class: Cuboid
+  size_m:
+  - 0.06
+  - 0.06
+  - 0.06

@@ -1,0 +1,73 @@
+# @package _global_
+defaults:
+- /taco/taco_defaults@_global_
+- /taco/objects@_global_:
+  - tool_090
+  - target_027
+- _self_
+profile: seq_20231005_018
+object_profile:
+- tool_090
+- target_027
+subject: v1
+sequence: '20231005_018'
+triplet: (scrape off, spatula, pan)
+start: 0
+end: null
+physical:
+  roots:
+  - tool
+  - target
+  joints: {}
+  scoring_parts:
+  - tool
+  - target
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: bimanual_two_rigid_object_motion_reproduction
+    selection: Complete source sequence and both hands; both source objects remain
+      free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation.
+scene:
+  table:
+    height_m: 0.5496146206851701
+    center_xy_m:
+    - 0.0074036423840936755
+    - -0.08660009545393288
+    size_xy_m:
+    - 0.7233506209813862
+    - 0.7901853173064268
+evidence:
+  task:
+    source: TACO V1 (scrape off, spatula, pan)/20231005_018
+    note: All source frames at official 30 Hz; no synthetic padding, crop, smoothing,
+      or speed change.
+  table:
+    source: benchmark_nominal
+    endpoint_bottom_heights_m:
+      tool_090:
+      - 0.5502002087769686
+      - 0.5503503879431708
+      target_027:
+      - 0.5494570146451454
+      - 0.5494115446051249
+    note: Table height aligned to the target collision-mesh bottom at source frame 0,
+      raised 0.703076 mm from the endpoint-based nominal height to remove the initial
+      support gap. Fixed horizontal support; whole-sequence XY envelope plus 15 cm
+      per side. Inferred from geometry, not a measured table.
+support:
+  rest_checks_enabled: true
+  rest_checks:
+  - source_id: tool_090
+    source_frame: 0
+    duration_s: 10.0
+    max_translation_m: 0.005
+    max_rotation_deg: 5.0
+  - source_id: target_027
+    source_frame: 0
+    duration_s: 10.0
+    max_translation_m: 0.005
+    max_rotation_deg: 5.0

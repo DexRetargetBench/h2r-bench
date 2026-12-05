@@ -2,7 +2,7 @@
 
 A suite version is a directory `suites/<version>/` that holds every input that determines the content of a task: the selected sequences and their settings, the scene physics, the robot configurations and the robot model files. Versions (`v<major>.<minor>`) coexist; a new version does not retire an old one.
 
-Versions: [v0.1](v0.1.md), released (tag `suite/v0.1`).
+Versions: [v0.1](v0.1.md), released (tag `suite/v0.1`); [v0.2](v0.2.md), in testing.
 
 ## Layout
 

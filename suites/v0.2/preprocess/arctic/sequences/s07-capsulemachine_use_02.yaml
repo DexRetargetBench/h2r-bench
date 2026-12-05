@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s07
+sequence: capsulemachine_use_02
+profile: s07-capsulemachine_use_02
+scene:
+  table:
+    center_xy_m: [0.045, -0.125]
+    size_xy_m: [0.16, 0.20]
+    height_m: 0.9596106828301539
+hinge:
+  friction: 0.001
+  damping: 0.0005
+evidence:
+  shared:
+    source: agent_review
+    reference: runs/checks/arctic/20261027-053427-base-motion-reselection/s07/capsulemachine_use_02/summary.md
+    scope: full_sequence
+    note: All 767 frames retained at 30 Hz. The base moves across 0.428 m and rotates up to 118 degrees from its initial orientation. Physics values are tested benchmark priors, not measured dynamics.
+  table:
+    height_source: derived
+    source_frame: 0
+    note: Height comes from the lowest initial mesh vertex. The finite support covers initial and final base COM projections and leaves the lift and grasp clear in the full-source vertex check.
+  joints:
+    source: agent_tested
+    source_friction_Nm: 0.0
+    source_damping_Nm_s_rad: 0.0
+    note: The lid is nearly closed throughout hand-separated intervals; there is no evidence of an unsupported open-angle hold. Small friction and damping allow gravity-driven closing. Tested releases at frames 0, 460 and 520, velocity decay and opening under 0.015 Nm. Fixed-base tests do not reproduce the moving-base interaction.

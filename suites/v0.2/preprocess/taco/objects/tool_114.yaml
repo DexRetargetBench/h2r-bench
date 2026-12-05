@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_114
+      mass_kg: 0.08
+      com_m:
+      - 0.039543867335938766
+      - -0.0007289002897090969
+      - -0.003011984662763263
+      inertia_kg_m2:
+      - - 0.00010938040748660937
+        - -4.6941514343868603e-07
+        - -1.9286716021033858e-05
+      - - -4.6941514343868603e-07
+        - 0.00016532161884282194
+        - -6.874433831431702e-08
+      - - -1.9286716021033858e-05
+        - -6.874433831431702e-08
+        - 0.0002466663829378306
+      provenance: benchmark_nominal
+      basis: Light roller and handle assembly; nominal mass based on category and
+        full source mesh dimensions. Uniform thin-shell inertia integrated over all
+        source triangles; not measured dynamics.
+      source_mesh_sha256: c76c902be6bf2036ab7c153f1c40a705d5f14aa81c9b1e6c15e728331bf5eca8

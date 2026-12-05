@@ -1,0 +1,102 @@
+# One robot (<arm>_<hand>), described with both hands; its packages always hold both hands.
+# The model files are in the sibling folder of the same name. Model metadata is generated from the MJCF, so only
+# the joint groups, physics and hand frames are configured.
+# A free-floating virtual wrist: each hand's arm is one free joint from the world, commanded by the hand's world
+# pose and driven by UniSim's floating-root servo (an SE(3) spring-damper).
+name: vw_free_sharpa_wave
+hand_selection: all  # Packages always hold both hands; a task's hand_sides only selects the participating, scored hands
+physics:
+  # Contact friction [sliding, torsional, rolling] of the robot's colliding geoms.
+  contact_friction: [2.0, 0.01, 0.0002]
+  position_actuator_overrides: {}  # No arm servos: the wrists are driven by the pose servo
+  # The SE(3) spring-damper of every `control: pose` joint. mass and inertia are written to the body that carries
+  # the free joint (they exclude the hand's own mass and inertia);
+  # each kd follows from kp, dampratio and the mean reflected inertia of the joint's three axes. Only the
+  # values can be overridden.
+  pose_servo:
+    translation:
+      kp: 300.0  # N/m
+      dampratio: 1.0
+      mass: 2.0  # kg
+    rotation:
+      kp: 20.0  # N·m/rad
+      dampratio: 1.0
+      inertia: 0.20  # kg·m², about each axis
+  # Finger targets are clipped to the model's control ranges (inheritrange: the joint ranges); v0.1 left them unclipped.
+  actuator_ctrl_limited: true
+  # Every colliding mesh gets a hull of at most maxhullvert vertices; visual meshes are unchanged.
+  collision_mesh_simplification:
+    enabled: true
+    maxhullvert: 64
+  finger_joints:  # null keeps the model's Wave finger dynamics
+    kp: null
+    kv: null
+    dampratio: null
+    friction: null
+    damping: null
+    armature: null
+    max_torque_nm: null
+    actgravcomp: null
+hands:
+  left:
+    wrist_body: left_hand_C_MC
+    wrist_frame_in_body: [0, 0, 0, 1, 0, 0, 0]
+    arm:  # one free joint from the world; its target is the wrist's world pose
+      joints: [left_wrist_joint]
+      control: pose
+    fingers:
+      joints:
+      - left_thumb_CMC_FE
+      - left_thumb_CMC_AA
+      - left_thumb_MCP_FE
+      - left_thumb_MCP_AA
+      - left_thumb_IP
+      - left_index_MCP_FE
+      - left_index_MCP_AA
+      - left_index_PIP
+      - left_index_DIP
+      - left_middle_MCP_FE
+      - left_middle_MCP_AA
+      - left_middle_PIP
+      - left_middle_DIP
+      - left_ring_MCP_FE
+      - left_ring_MCP_AA
+      - left_ring_PIP
+      - left_ring_DIP
+      - left_pinky_CMC
+      - left_pinky_MCP_FE
+      - left_pinky_MCP_AA
+      - left_pinky_PIP
+      - left_pinky_DIP
+      control: position
+  right:
+    wrist_body: right_hand_C_MC
+    wrist_frame_in_body: [0, 0, 0, 1, 0, 0, 0]
+    arm:
+      joints: [right_wrist_joint]
+      control: pose
+    fingers:
+      joints:
+      - right_thumb_CMC_FE
+      - right_thumb_CMC_AA
+      - right_thumb_MCP_FE
+      - right_thumb_MCP_AA
+      - right_thumb_IP
+      - right_index_MCP_FE
+      - right_index_MCP_AA
+      - right_index_PIP
+      - right_index_DIP
+      - right_middle_MCP_FE
+      - right_middle_MCP_AA
+      - right_middle_PIP
+      - right_middle_DIP
+      - right_ring_MCP_FE
+      - right_ring_MCP_AA
+      - right_ring_PIP
+      - right_ring_DIP
+      - right_pinky_CMC
+      - right_pinky_MCP_FE
+      - right_pinky_MCP_AA
+      - right_pinky_PIP
+      - right_pinky_DIP
+      control: position

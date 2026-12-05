@@ -54,6 +54,7 @@ COMMANDS = [
         ("add-to-release", "Fill release cells from one report", None),
         ("show-release", "Print a release's filled and target cells", None),
         ("freeze-release", "Freeze a release", None),
+        ("export-leaderboard", "Export a frozen release as project page leaderboard data (JSON)", None),
         ("view-evaluation-results", "Browse reports and releases in a local dashboard", None),
         ("view-evaluation", "Replay a rollout in the browser", None),
         ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
@@ -173,6 +174,9 @@ def main():
     freeze = parsers["freeze-release"]
     freeze.add_argument("release", type=Path)
     freeze.add_argument("--allow-incomplete", action="store_true", help="Freeze with empty target cells")
+    board = parsers["export-leaderboard"]
+    board.add_argument("release", type=Path)
+    board.add_argument("--output", type=Path, required=True, help="JSON file to write; an existing file is refused")
     results = parsers["view-evaluation-results"]
     results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
     results.add_argument("--releases", type=Path, default=Path("runs/results"),
@@ -302,6 +306,15 @@ def main():
         elif args.command == "freeze-release":
             from .evaluation.release import freeze_release
             print(freeze_release(args.release, allow_incomplete=args.allow_incomplete))
+        elif args.command == "export-leaderboard":
+            import json
+
+            from .evaluation.leaderboard import export_leaderboard
+            if args.output.exists():
+                parser.error(f"{args.output} exists")
+            data = export_leaderboard(args.release)
+            args.output.write_text(json.dumps(data, indent=1, allow_nan=False) + "\n")
+            print(args.output)
         elif args.command == "view-evaluation-results":
             from .config import config_directory
             from .evaluation.visualization.results_server import serve

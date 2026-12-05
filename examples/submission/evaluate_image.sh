@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Evaluate a controller image the way the maintainers re-run leaderboard submissions
+# (docs/evaluation/leaderboard.md): MuJoCo, sim, evaluation seeds 0-9, one controller container per case.
+#
+#   examples/submission/evaluate_image.sh --image IMAGE --method NAME --batch BATCH \
+#       (--suite SUITE | --task TASK --case NAME) [--artifacts DIR] [--gpus SPEC] \
+#       [--training-seed N] [--build-record PATH] [--socket-dir DIR]
+#
+# The batch comes from `h2r-bench create-evaluation-batch`. The image must provide
+# `controller --socket <path> --case <case_id> --method <name>`; --artifacts is mounted read-only at
+# /artifacts and --gpus is passed to `docker run --gpus`. --build-record links the method's
+# time-stage records (with --suite, a path containing {case_id}); the summary then also checks the
+# checkpoint hash. H2R_BENCH replaces the bench command (default h2r-bench), for example when the
+# bench runs in its own container; the batch, suite, task and socket directory must then have the
+# same paths inside and outside it.
+set -euo pipefail
+
+read -r -a h2r <<< "${H2R_BENCH:-h2r-bench}"
+image="" method="" batch="" suite="" task="" case="" artifacts="" gpus="" training_seed="" build_record="" socket_dir=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    --image|--method|--batch|--suite|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir)
+      [ $# -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }
+      printf -v "$(echo "${1#--}" | tr - _)" '%s' "$2"
+      shift 2 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+[ -n "$image" ] && [ -n "$method" ] && [ -n "$batch" ] || { echo "--image, --method and --batch are required" >&2; exit 2; }
+if { [ -n "$suite" ] && [ -n "$task" ]; } || { [ -z "$suite" ] && { [ -z "$task" ] || [ -z "$case" ]; }; }; then
+  echo "Give either --suite, or --task with --case" >&2; exit 2
+fi
+
+batch=$(realpath "$batch")
+created_socket_dir=""
+if [ -z "$socket_dir" ]; then
+  socket_dir=$(mktemp -d "${TMPDIR:-/tmp}/h2r-sock.XXXXXX")
+  created_socket_dir=$socket_dir
+fi
+mkdir -p "$socket_dir"
+socket_dir=$(realpath "$socket_dir")
+trap '[ -z "$created_socket_dir" ] || rm -rf "$created_socket_dir"' EXIT
+
+declare_args=() server_seed=()
+if [ -n "$training_seed" ]; then
+  declare_args=(--training-seed "$training_seed")
+  server_seed=("training_seed=$training_seed")
+fi
+[ -z "$build_record" ] || declare_args+=(--build-record "$build_record")
+docker_extra=()
+[ -z "$gpus" ] || docker_extra+=(--gpus "$gpus")
+[ -z "$artifacts" ] || docker_extra+=(-v "$(realpath "$artifacts"):/artifacts:ro")
+
+# Declare first: the summary counts the declared set, so a case that fails to run still counts.
+cases=()
+if [ -n "$suite" ]; then
+  suite=$(realpath "$suite")
+  "${h2r[@]}" declare-evaluation --batch "$batch" --suite "$suite" --method "$method" \
+    --backend mujoco --modes sim "${declare_args[@]}"
+  while IFS=$'\t' read -r case_id task_dir; do
+    name=$(echo "$case_id" | tr '/+' '-_')
+    cases+=("$case_id"$'\t'"$task_dir"$'\t'"$name")
+  done < <("${h2r[@]}" list-suite "$suite")
+else
+  task=$(realpath "$task")
+  "${h2r[@]}" prepare-metrics task="$task" batch="$batch" name="$case"
+  "${h2r[@]}" declare-evaluation --batch "$batch" --method "$method" --case "$case" --task "$task" \
+    --spec "inputs/metric-specs/$case" --run-prefix "$method-$case" --backend mujoco --modes sim "${declare_args[@]}"
+  cases+=("$case"$'\t'"$task"$'\t'"$case")
+fi
+
+index=0
+for row in "${cases[@]}"; do
+  IFS=$'\t' read -r case_id task_dir name <<< "$row"
+  index=$((index + 1))
+  echo "[$index/${#cases[@]}] $case_id"
+  sock="$socket_dir/$index.sock"
+  rm -f "$sock"
+  "${h2r[@]}" evaluate-server task="$task_dir" spec="$batch/inputs/metric-specs/$name" mode=sim backend=mujoco \
+    "${server_seed[@]}" socket="$sock" batch="$batch" name="$method-$name-sim" video.enabled=false &
+  server=$!
+  until [ -S "$sock" ] || ! kill -0 "$server" 2>/dev/null; do sleep 1; done
+  if [ -S "$sock" ]; then
+    # No network, no privileges, read-only image; the controller runs as the server's user so that
+    # it may open the socket, and can write only to /tmp.
+    docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+      --read-only --tmpfs /tmp:exec,mode=1777 --cap-drop ALL --security-opt no-new-privileges \
+      -v "$socket_dir:/sockets" "${docker_extra[@]}" \
+      "$image" controller --socket "/sockets/$index.sock" --case "$case_id" --method "$method" < /dev/null \
+      || echo "controller exited with an error on $case_id" >&2
+  fi
+  wait "$server" || echo "evaluate-server exited with an error on $case_id" >&2
+done
+
+"${h2r[@]}" summarize-evaluations --batch "$batch"

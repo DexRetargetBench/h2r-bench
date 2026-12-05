@@ -9,6 +9,7 @@ Start with the [README](../README.md): what the bench is, install and the Quicks
   - [protocol.md](evaluation/protocol.md): the rules of the physical evaluation.
   - [metrics.md](evaluation/metrics.md): the metric table.
   - [video.md](evaluation/video.md): render evaluation videos.
+  - [leaderboard.md](evaluation/leaderboard.md): submit results to the project page leaderboard.
 - [formats.md](formats.md): demo, robot, task and suite package formats and the `h2r_io` loader.
 - [robots.md](robots.md): robots, joint groups and control modes.
 - [suites/](suites/README.md): suite versions; [v0.1](suites/v0.1.md): its tasks and the data to download.

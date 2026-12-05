@@ -70,6 +70,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--socket", required=True, help="Socket path given to evaluate-server")
     parser.add_argument("--method", default="hold-pose", help="Method identity recorded in the rollout")
+    parser.add_argument("--case", help="Suite case being evaluated; a real method loads this case's checkpoint")
     parser.add_argument("--height-m", type=float, default=0.35, help="Wrist height above the table")
     args = parser.parse_args()
 

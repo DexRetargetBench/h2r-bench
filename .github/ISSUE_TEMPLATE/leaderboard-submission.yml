@@ -1,0 +1,54 @@
+name: Leaderboard submission
+description: Submit results for the project page leaderboard (docs/evaluation/leaderboard.md)
+title: "[Leaderboard] <method name>"
+labels: ["leaderboard"]
+body:
+  - type: input
+    id: method
+    attributes:
+      label: Method name and identity
+      description: Display name, and the `--method` identity used in the evaluation.
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Paper and code
+      description: Links; leave code empty if it is not public.
+  - type: input
+    id: kind
+    attributes:
+      label: Method type
+      description: A few words, e.g. per-task RL, sampling-based planning, generalist policy.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: Link to the frozen result release and the batches its reports come from; the h2r-bench tag or commit used.
+    validations:
+      required: true
+  - type: textarea
+    id: controller
+    attributes:
+      label: Controller image and artifacts
+      description: Image reference (or "shared privately"), artifacts link and their sha256, GPU needs, training seed.
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: Build records and hardware
+      description: Link to the time-stage records; the hardware they ran on.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The image passes examples/submission/evaluate_image.sh on the Quickstart task.
+          required: true
+        - label: The image and artifacts are the ones that produced the submitted results.
+          required: true

@@ -14,7 +14,7 @@ For a manual download, put the 14 NPZ files of that revision directly in `$H2R_D
 ## Preprocess one clip
 
 ```bash
-h2r-bench preprocess-human-demo suite_version=v0.1 dataset=dexterhand profile=Cuboid_00_16200
+h2r-bench preprocess-human-demo suite_version=v0.2 dataset=dexterhand profile=Cuboid_00_16200
 ```
 
 A profile is `<session>_<60 Hz start frame>`.

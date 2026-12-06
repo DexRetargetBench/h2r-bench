@@ -8,7 +8,7 @@ import pytest
 from h2r_bench.preprocess.bundle import load_bundle
 from h2r_bench.preprocess.pipeline import preprocess_human_demo
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 
 @pytest.mark.parametrize('sides', [[], ['right', 'right'], ['both'], 'right'])

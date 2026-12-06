@@ -12,7 +12,7 @@ from h2r_bench.robots.model import (
 )
 
 mujoco = pytest.importorskip("mujoco")
-VERSION = "v0.1"
+VERSION = "v0.2"
 SOURCE = suite_version_directory(VERSION) / "robot" / "vw_free_sharpa_wave" / "bimanual.xml"
 IDENTITY = {"arm": "vw_free", "hand": "sharpa_wave"}
 SIDES = ("left", "right")

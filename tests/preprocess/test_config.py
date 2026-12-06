@@ -13,7 +13,7 @@ from h2r_bench.preprocess.config import check_keys, configuration_history, flatt
 from h2r_bench.preprocess.scene import validate_settings
 from h2r_io.files import sha256
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 DATASETS = ("arctic", "oakink2", "hot3d", "taco", "dexterhand")
 ARCTIC = "+arctic/sequences@_global_=s01-box_use_01"

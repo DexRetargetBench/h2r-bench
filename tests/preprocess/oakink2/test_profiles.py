@@ -8,7 +8,7 @@ from h2r_bench.preprocess.config import check_keys, compose_config, configuratio
 from h2r_bench.preprocess.physics import validate_inertia
 from h2r_bench.preprocess.scene import validate_settings, validate_structure
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 
 @pytest.mark.parametrize('profile', OmegaConf.load(

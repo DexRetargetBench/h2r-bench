@@ -11,7 +11,7 @@ pytest.importorskip("trimesh")  # The viewer meshes geoms with trimesh.
 
 @pytest.fixture(scope="module")
 def pose(tmp_path_factory):
-    return RobotPose(robot_package(suite_version="v0.1", hands=["left", "right"], output_root=tmp_path_factory.mktemp("robots")))
+    return RobotPose(robot_package(suite_version="v0.2", hands=["left", "right"], output_root=tmp_path_factory.mktemp("robots")))
 
 
 def test_controls_follow_each_hands_fingers_with_model_limits(pose):

@@ -10,7 +10,7 @@ from h2r_bench.preprocess.config import compose_config
 from h2r_bench.preprocess.pipeline import preprocess_human_demo
 from h2r_bench.preprocess.quaternion import FIELDS, validate_reference
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 
 def sealed(bundle, name):

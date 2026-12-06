@@ -2,7 +2,10 @@
 
 A suite version is a directory `suites/<version>/` that holds every input that determines the content of a task: the selected sequences and their settings, the scene physics, the robot configurations and the robot model files. Versions (`v<major>.<minor>`) coexist; a new version does not retire an old one.
 
-Versions: [v0.1](v0.1.md), released (tag `suite/v0.1`); [v0.2](v0.2.md), in testing.
+| Version | Status | `suite_id` | Differences and features |
+| --- | --- | --- | --- |
+| [v0.2](v0.2.md) | Released 2026-12-06, tag `suite/v0.2`; current | `197443ec…` | v0.1 with finger targets clipped to the joint ranges of the robot model |
+| [v0.1](v0.1.md) | Released 2026-12-04, tag `suite/v0.1` | `fcb932dd…` | First release: 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand; robot `vw_free_sharpa_wave`; finger targets beyond the joint ranges executed as given |
 
 ## Layout
 
@@ -28,11 +31,11 @@ Meshes are stored once in `suites/_meshes/<hand>/`, and each robot model's `mani
 Every command that builds demos, robots or suites names the version; there is no default.
 
 ```bash
-h2r-bench prepare-suite suite_version=v0.1                  # official suite
-h2r-bench prepare-suite suite_version=v0.1 suite=examples   # example subset
-h2r-bench preprocess-human-demo suite_version=v0.1 dataset=taco profile=seq_20230930_121
-h2r-bench prepare-robot suite_version=v0.1 robot=vw_free_sharpa_wave
-h2r-bench view-robot --suite-version v0.1
+h2r-bench prepare-suite suite_version=v0.2                  # official suite
+h2r-bench prepare-suite suite_version=v0.2 suite=examples   # example subset
+h2r-bench preprocess-human-demo suite_version=v0.2 dataset=taco profile=seq_20230930_121
+h2r-bench prepare-robot suite_version=v0.2 robot=vw_free_sharpa_wave
+h2r-bench view-robot --suite-version v0.2
 ```
 
 The suite is written to `runs/suites/<YYMMDD-HHMM>-h2r_suite_<version>/` (UTC time of its first build); methods, evaluation and scoring read only this sealed artifact. Sequences are preprocessed in parallel, by default in up to 8 processes; `workers=<n>` sets the number. To build the tasks of one robot of a multi-robot version (a [result release](../evaluation/README.md) accepts only a single-robot suite), override `'suite.robots=[<name>]'` and set a different `suite.name`.
@@ -57,7 +60,7 @@ Ask the maintainers before creating a version; they choose the number.
 1. Commit the version directory and the code, then build the official suite in a clean working tree: `h2r-bench prepare-suite suite_version=<version>`.
 2. `h2r-bench freeze-suite-version <version> runs/suites/<...>-h2r_suite_<version>` writes `release.json` and prints the packages shared with other released versions.
 3. Rebuild the example demo in `examples/demos/` from the formal suite and commit it.
-4. Commit `release.json`, tag `suite/<version>`, list the version at the top of this page and add its `suite_id` and tag to the version page. Suites are not hosted: users build them from the raw datasets and check them with `check-suite`.
+4. Commit `release.json`, tag `suite/<version>`, add a row with its differences to the version table at the top of this page, and add its `suite_id` and tag to the version page. Suites are not hosted: users build them from the raw datasets and check them with `check-suite`.
 
 **Code.** There is one copy of the code. `main` can read and evaluate every released artifact, but a rebuild may not reproduce the same `suite_id`; rebuild exactly from the version's tag. Configuration schema changes must stay compatible with released directories; if they cannot, add the version to `REBUILD_ON_TAG_ONLY` in `tests/test_suite_versions.py` and note that it rebuilds only on its tag.
 

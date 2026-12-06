@@ -10,7 +10,7 @@ from h2r_bench.preprocess.bundle import load_bundle
 from h2r_bench.preprocess.pipeline import preprocess_human_demo
 from h2r_bench.robots.model import compose_config, prepare_robot, verify_parameters
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 
 def robot_package(output):

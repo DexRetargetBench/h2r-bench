@@ -31,7 +31,7 @@ The annotations contain PyTorch pickles; load only trusted official data. MANO i
 ## Preprocess one sequence
 
 ```bash
-h2r-bench preprocess-human-demo suite_version=v0.1 dataset=oakink2 \
+h2r-bench preprocess-human-demo suite_version=v0.2 dataset=oakink2 \
   profile=scene_01__A003++seq__72bb97aefd7eff0c878f__2023-04-16-10-40-36__st00
 ```
 

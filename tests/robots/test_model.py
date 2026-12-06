@@ -12,7 +12,7 @@ from h2r_bench.robots.model import (
 )
 import h2r_bench.robots.model as model_module
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 mujoco = pytest.importorskip("mujoco")
 SOURCE = suite_version_directory(VERSION) / "robot" / "vw_free_sharpa_wave"

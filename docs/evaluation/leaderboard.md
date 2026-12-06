@@ -1,7 +1,7 @@
 # Leaderboard submissions
 
 The [project page](https://dexretargetbench.github.io/#leaderboard) lists results on the physics of the bench:
-suite v0.1, `sim`, MuJoCo, evaluation seeds 0-9. An entry is listed as **self-evaluated** when its authors ran it
+suite v0.2, `sim`, MuJoCo, evaluation seeds 0-9. An entry is listed as **self-evaluated** when its authors ran it
 with the released code, and becomes **bench-evaluated** once the maintainers have re-run the submitted controller
 and the authors have accepted that result.
 

@@ -137,7 +137,7 @@ You need a demo package (the example in `examples/demos/`, or one built with `h2
 
 ```bash
 DEMO=examples/demos/taco/seq_20230930_121
-ROBOT=$(h2r-bench prepare-robot suite_version=v0.1 robot=vw_free_sharpa_wave)
+ROBOT=$(h2r-bench prepare-robot suite_version=v0.2 robot=vw_free_sharpa_wave)
 
 BATCH=$(h2r-bench create-evaluation-batch --label my-method)
 h2r-bench prepare-task --demo "$DEMO" --robot "$ROBOT" --output "$BATCH/inputs/tasks/box"

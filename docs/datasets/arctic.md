@@ -41,10 +41,10 @@ A sequence can instead set `input.physics_source: benchmark_nominal` and give th
 ## Preprocess one sequence
 
 ```bash
-h2r-bench preprocess-human-demo suite_version=v0.1 dataset=arctic profile=s01-box_use_01
+h2r-bench preprocess-human-demo suite_version=v0.2 dataset=arctic profile=s01-box_use_01
 ```
 
-A profile is `<subject>-<sequence>`; the selection is in `suites/v0.1/preprocess/arctic/sequences.yaml`.
+A profile is `<subject>-<sequence>`; the selection is in `suites/v0.2/preprocess/arctic/sequences.yaml`.
 
 ## Conventions
 

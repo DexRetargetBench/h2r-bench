@@ -46,6 +46,6 @@ Given the same human hand-object demonstration, the same robot and the same phys
 | Determinism | MJWarp does not reproduce closed-loop contact bitwise for a fixed seed |
 | Scoring grid | Success is checked only on the recording grid; a finer grid needs a new physics run |
 | Metric coverage | The metrics do not assess whether the demonstrated grasp is preserved |
-| Robot scope | Suite v0.1 has one robot, the free-floating virtual wrist with two Sharpa Wave hands, although the schema supports real arms ([robots](../robots.md)) |
+| Robot scope | Suite versions v0.1 and v0.2 have one robot, the free-floating virtual wrist with two Sharpa Wave hands, although the schema supports real arms ([robots](../robots.md)) |
 | Install size | The evaluation extra installs MJWarp and CUDA PyTorch even on CPU-only machines |
 | Other backends | The experimental sim2sim backend is not on `main`; it is kept on the `dev` branch |

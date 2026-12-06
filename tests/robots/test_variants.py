@@ -1,6 +1,6 @@
 """Verify every hand selection against the bimanual source model and the package files.
 
-No robot of a supported suite version is packaged by task, so these tests use a copy of v0.1 in which
+No robot of a supported suite version is packaged by task, so these tests use a copy of v0.2 in which
 the virtual wrist is (hand_selection: by_task).
 """
 
@@ -14,7 +14,7 @@ import h2r_io
 from h2r_bench.config import suite_version_directory
 from h2r_bench.robots.model import compiled_parameters, compose_config, model_semantics, prepare_robot
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 mujoco = pytest.importorskip("mujoco")
 
@@ -87,8 +87,8 @@ def test_model_shape_source_dynamics_and_resource_closure(variant, output_root):
     assert compiled["bodies"] == reference["bodies"]
     for joint_name, joint in compiled["joints"].items():
         expected = dict(reference["joints"][joint_name])
-        if "ctrl_limited" in expected:  # Pose joints have no servo, so no gain and no target clipping.
-            expected["ctrl_limited"] = False
+        if "ctrl_limited" in expected:  # The configuration decides target clipping, not the source model.
+            expected["ctrl_limited"] = config["robot"]["physics"]["actuator_ctrl_limited"]
         if len(hands) == 1 and "kv" in expected:
             # A dampratio gain is resolved in the smaller model; only its last bits may differ.
             expected["kv"] = pytest.approx(expected["kv"], rel=1e-12, abs=0)

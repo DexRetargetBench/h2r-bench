@@ -10,7 +10,7 @@ from h2r_bench.preprocess.pipeline import preprocess_human_demo
 
 
 def test_placement_moves_the_whole_scene_by_one_z_offset_and_adds_the_floor(demo_config, tmp_path):
-    # The v0.1 scene settings: a common table top and a floor.
+    # The v0.2 scene settings: a common table top and a floor.
     assert demo_config["scene"]["floor"] and demo_config["scene"]["table"]["top_height_m"] == 0.75
     placed = load_bundle(preprocess_human_demo(demo_config))
     # The dataset frame: no common table top and no floor.

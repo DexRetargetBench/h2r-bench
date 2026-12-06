@@ -23,7 +23,7 @@ The annotations are pickles; read only trusted official downloads. MANO is set u
 ## Preprocess one sequence
 
 ```bash
-h2r-bench preprocess-human-demo suite_version=v0.1 dataset=taco profile=seq_20230930_121
+h2r-bench preprocess-human-demo suite_version=v0.2 dataset=taco profile=seq_20230930_121
 ```
 
 A profile is the sequence name with a `seq_` prefix, so that Hydra does not read it as an integer.

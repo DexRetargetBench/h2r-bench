@@ -23,7 +23,7 @@ from h2r_bench.preprocess.hot3d.assets import load_mesh, export_visual
 from h2r_bench.preprocess.pipeline import preprocess_human_demo
 from h2r_bench.preprocess.resample import resample, validate_sampling
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 
 @pytest.fixture

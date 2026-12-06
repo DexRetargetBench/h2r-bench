@@ -11,7 +11,7 @@ from h2r_bench.preprocess.config import check_keys, compose_config
 from h2r_bench.preprocess.physics import resolve_joint
 from h2r_bench.preprocess.scene import verify_compilation, write_named_scene
 
-VERSION = "v0.1"  # Tests name one suite version explicitly.
+VERSION = "v0.2"  # Tests name one suite version explicitly.
 
 PROFILE = "scene_01__A005++seq__529d7c756240d5a9d5b3__2023-04-24-18-30-05__st06"
 

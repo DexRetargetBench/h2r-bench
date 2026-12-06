@@ -16,7 +16,8 @@ and the authors have accepted that result.
    `/artifacts`. Kept outside the image, their hashes are checked against the build records. Small artifacts may
    instead be copied into the image.
 4. **Build records** from [`time-stage`](README.md#build-time-time-stage) and the hardware they ran on: the
-   processing time comes from them, as reported by the authors.
+   processing time comes from them. The bench does not re-run training, so the page marks it as reported by the
+   authors, also for bench-evaluated entries, with the recorded GPUs and how many cases match the checkpoint.
 5. **Method information**: name, paper and code links, a short description of the method type, training seed.
 
 [examples/submission/](../../examples/submission/) holds an example image for the

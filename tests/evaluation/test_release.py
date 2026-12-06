@@ -317,3 +317,16 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     assert entry["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(75)
     assert entry["results"]["all"] == entry["results"]["fixture"]
     assert entry["results"]["all"]["synthesis_time_ratio"] == {"mean": None, "sd": None, "note": "No build record"}
+    assert entry["build"] == {"reported_by": "authors", "gpus": [], "n_cases": 2, "n_recorded": 0,
+                              "n_checkpoint_verified": 0}
+
+
+def test_leaderboard_build_provenance_counts_records_and_checkpoint_matches():
+    from h2r_bench.evaluation.leaderboard import build_provenance
+
+    def build(verification, *gpus):
+        return {"build": {"verification": verification, "visible_gpus": list(gpus)}}
+    resources = [build("checkpoint_sha256", "NVIDIA L40S"), build("unverified", "NVIDIA A800", "NVIDIA L40S"),
+                 {"build": None}]
+    assert build_provenance(resources) == {"reported_by": "authors", "gpus": ["NVIDIA A800", "NVIDIA L40S"],
+                                           "n_cases": 3, "n_recorded": 2, "n_checkpoint_verified": 1}

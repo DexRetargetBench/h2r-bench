@@ -5,9 +5,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .files import file_hashes, read_json, read_manifest, seal, verify_files
+from .files import content_identity, file_hashes, read_json, read_manifest, recipe_identity, seal, verify_files
 
-FORMAT = "h2r-demo-v1"
+FORMAT = "h2r-demo-v2"
+IDENTITIES = {FORMAT: recipe_identity, "h2r-demo-v1": content_identity("demo_id")}
 MANIFEST = "demo.json"
 SIDES = ("left", "right")
 MANO_CONVENTION = "h2r-mano-v1"  # docs/formats.md: world-frame absolute rotations, wrist translation
@@ -89,10 +90,6 @@ class Demo:
         return self.arrays["part_pos_m"][:, index], self.arrays["part_quat_wxyz"][:, index]
 
 
-def _identity(manifest):
-    return {key: value for key, value in manifest.items() if key != "demo_id"}
-
-
 def _check(condition, message):
     if not condition:
         raise ValueError(f"Invalid demo: {message}")
@@ -143,7 +140,7 @@ def validate(reference, scene, arrays):
 def load_demo(path):
     """Verify every file, then the format contract."""
     path = Path(path).resolve()
-    manifest = read_manifest(path, MANIFEST, FORMAT, _identity)
+    manifest = read_manifest(path, MANIFEST, IDENTITIES)
     verify_files(path, manifest["files"])
     with np.load(path / "reference.npz", allow_pickle=False) as data:
         arrays = {name: data[name] for name in data.files}
@@ -156,7 +153,7 @@ def load_demo(path):
 
 
 def seal_demo(path, input_key):
-    """Write demo.json over the finished directory; `input_key` identifies the preprocessing recipe."""
+    """Write demo.json over the finished directory; `input_key` is the hash of the preprocessing recipe."""
     path = Path(path)
     return seal(path, MANIFEST, {"format": FORMAT, "input_key": input_key,
-                                 "files": file_hashes(path, exclude=(MANIFEST,))}, _identity)
+                                 "files": file_hashes(path, exclude=(MANIFEST,))}, recipe_identity)

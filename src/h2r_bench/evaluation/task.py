@@ -10,7 +10,7 @@ import numpy as np
 import h2r_io
 from h2r_io.task import SCENE, seal_task
 
-from ..robots.assembly import assemble_scene
+from ..robots.assembly import REVISION, assemble_scene
 from .contacts import FULL_COVERAGE, SCHEMA
 from .execution_config import resolve_physics_hz
 
@@ -42,7 +42,7 @@ def prepare_task(demo, robot, output, *, embed=True) -> Path:
         else:
             references = tuple(Path(os.path.relpath(package.path, output)).as_posix() for package in (demo, robot))
         assemble_scene(demo, robot, output, *references)
-        seal_task(output, *references)
+        seal_task(output, *references, REVISION)
     except Exception:
         shutil.rmtree(output)
         raise

@@ -41,9 +41,9 @@ h2r-bench view-robot --suite-version v0.4
 
 The suite is written to `runs/suites/<YYMMDD-HHMM>-h2r_suite_<version>/` (UTC time of its first build); methods, evaluation and scoring read only this sealed artifact. Sequences are preprocessed in parallel, by default in up to 8 processes; `workers=<n>` sets the number. To build the tasks of one robot of a multi-robot version (a [result release](../evaluation/README.md) accepts only a single-robot suite), override `'suite.robots=[<name>]'` and set a different `suite.name`.
 
-`h2r-bench check-suite runs/suites/<...>` compares a suite you built with the release record of its version, case by case; a suite built from part of a version is checked on the cases it holds. Build from the version's tag to reproduce it exactly.
+`h2r-bench check-suite runs/suites/<...>` compares a suite you built with the release record of its version, case by case; a suite built from part of a version is checked on the cases it holds. Ids are the same on every machine, so a matching suite is the released one, provided it was built with the code and the library versions of the release, which the command checks as well: build from the version's tag in the locked environment.
 
-Package identities come from content, not from the version number. A case with the same `task_id` in two versions is the same task, so its results carry over, and unchanged packages are reused from the cache.
+A package id names what the package was built from ([formats](../formats.md#conventions)), not the version number. A case with the same `task_id` in two versions is the same task, so its results carry over, and unchanged packages are reused from the cache.
 
 ## Versions and releases (maintainers)
 
@@ -63,7 +63,7 @@ Ask the maintainers before creating a version; they choose the number.
 3. Rebuild the example demo in `examples/demos/` from the formal suite and commit it.
 4. Commit `release.json`, tag `suite/<version>`, add a row with its differences to the version table at the top of this page, and add its `suite_id` and tag to the version page. Suites are not hosted: users build them from the raw datasets and check them with `check-suite`.
 
-**Code.** There is one copy of the code. `main` can read and evaluate every released artifact, but a rebuild may not reproduce the same `suite_id`; rebuild exactly from the version's tag. Configuration schema changes must stay compatible with released directories; if they cannot, add the version to `REBUILD_ON_TAG_ONLY` in `tests/test_suite_versions.py` and note that it rebuilds only on its tag.
+**Code.** There is one copy of the code. `main` can read and evaluate every released artifact, but a rebuild may not reproduce the same `suite_id`; rebuild from the version's tag. A code change that makes the same settings and inputs produce a different package raises the revision of its builder (`RECIPE_REVISION` for demos, `REVISION` for robots and for the task assembly), which gives the result a new id; a rebuild that changes a package under its old id is refused. Configuration schema changes must stay compatible with released directories; if they cannot, add the version to `REBUILD_ON_TAG_ONLY` in `tests/test_suite_versions.py` and note that it rebuilds only on its tag.
 
 ## Not in a version
 

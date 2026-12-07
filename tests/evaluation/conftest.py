@@ -168,11 +168,11 @@ def write_task(root, *, scene, objects, part_order, arrays, semantics, timestep_
         (robot / name).write_text("<robot/>")
     write_json(robot / "semantics.json", semantics)
     write_json(robot / "compiled.json", {})
-    h2r_io.robot.seal_robot(robot, "test_hand", sides, mjcf="robot.xml", urdf="assets/robot.urdf",
-                            hand_urdfs={side: f"assets/{side}.urdf" for side in sides})
+    h2r_io.robot.seal_robot(robot, "test_hand", sides, input_key="synthetic", mjcf="robot.xml",
+                            urdf="assets/robot.urdf", hand_urdfs={side: f"assets/{side}.urdf" for side in sides})
     (root / "scene.xml").write_text(scene)
     write_json(root / "compiled.json", compiled or {})
-    h2r_io.task.seal_task(root, "demo", "robot")
+    h2r_io.task.seal_task(root, "demo", "robot", revision=1)
     return root
 
 

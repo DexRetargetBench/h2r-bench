@@ -39,6 +39,20 @@ def source():
     return mujoco.MjModel.from_xml_path(str(SOURCE / OmegaConf.load(SOURCE / "manifest.yaml").mjcf))
 
 
+def test_a_rebuilt_robot_keeps_its_identity_unless_its_content_changes(tmp_path, monkeypatch):
+    first = h2r_io.load_robot(prepare_robot(config(tmp_path)))
+    monkeypatch.setattr(model_module, "version", lambda name: "another MuJoCo")  # Part of the build, not the recipe.
+    second = h2r_io.load_robot(prepare_robot(config(tmp_path)))
+    assert second.path != first.path and second.robot_id == first.robot_id
+    monkeypatch.setattr(model_module, "version", lambda name: "a third MuJoCo")
+    monkeypatch.setattr(model_module, "compiled_parameters", lambda *arguments: {
+        **compiled_parameters(*arguments), "changed": 1.})
+    with pytest.raises(ValueError, match="built before"):
+        prepare_robot(config(tmp_path))
+    monkeypatch.setattr(model_module, "REVISION", model_module.REVISION + 1)
+    assert h2r_io.load_robot(prepare_robot(config(tmp_path))).robot_id != first.robot_id
+
+
 @pytest.mark.parametrize("damping", [None, "kv=0", "dampratio=0"])
 def test_finger_overrides_preserve_kv_and_apply_zero_false_and_dual_limits(tmp_path, source, damping):
     overrides = ["robot.physics.finger_joints." + item for item in

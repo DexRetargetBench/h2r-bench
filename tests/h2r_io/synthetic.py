@@ -38,7 +38,7 @@ def write_demo(path, sides=("left", "right"), profile="clip"):
                                "mjcf_name": "object_lid", "reference_key": "joint_lid_rad"}}}},
         "scoring_parts": ["bottom", "top"], "environment": {"table": {"shape": "box"}},
         "settings": {"timestep_s": 1 / 300, "gravity_m_s2": [0., 0., -9.81]}}))
-    h2r_io.demo.seal_demo(path, input_key="recipe")
+    h2r_io.demo.seal_demo(path, input_key=f"recipe of {profile}")
     return path
 
 
@@ -48,8 +48,8 @@ def write_robot(path, sides=("left", "right")):
         (path / name).write_text("<robot/>")
     (path / "semantics.json").write_text(json.dumps({"hands": {side: {} for side in sides}, "joint_names": [], "joint_units": []}))
     (path / "compiled.json").write_text("{}")
-    h2r_io.robot.seal_robot(path, "toy_hand", sides, mjcf="robot.xml", urdf="assets/robot.urdf",
-                            hand_urdfs={side: f"assets/{side}.urdf" for side in sides})
+    h2r_io.robot.seal_robot(path, "toy_hand", sides, input_key=f"recipe of {sides}", mjcf="robot.xml",
+                            urdf="assets/robot.urdf", hand_urdfs={side: f"assets/{side}.urdf" for side in sides})
     return path
 
 
@@ -59,5 +59,5 @@ def write_task(path, demo, robot):
     (path / "scene.xml").write_text(
         f'<mujoco><asset><mesh file="{demo}/meshes/bottom_visual.obj"/><mesh file="{robot}/robot.xml"/></asset></mujoco>')
     (path / "compiled.json").write_text('{"robot": {}}')
-    h2r_io.task.seal_task(path, demo, robot)
+    h2r_io.task.seal_task(path, demo, robot, revision=1)
     return path

@@ -14,7 +14,8 @@ src/h2r_bench/
   robots/             # robot packages, scene assembly, robot viewer
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
       backends/       # physics stepping through UniSim (MuJoCo / MJWarp)
-  suite.py            # prepare-suite / freeze-suite-version
+  suite.py            # prepare-suite / freeze-suite-version / check-suite
+  equivalence.py      # whether two builds of one recipe hold the same content
 packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite, plus the protocol client
 suites/<version>/       # inputs that determine package content (docs/suites/README.md)
 suites/_meshes/         # robot meshes shared by all versions
@@ -66,7 +67,9 @@ flowchart LR
 
 **`robots/`.** `model.py` extracts the selected hands from a version's robot model and seals a robot package; `assembly.py` combines a demo scene and a robot into a task scene; `viewer.py` is a kinematic robot viewer. See [robots.md](../robots.md).
 
-**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite; `freeze-suite-version` writes `release.json` for a finished version.
+**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite; `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
+
+**`equivalence.py`.** Package ids name recipes, so the demo and robot builders compare each result with earlier builds of the same recipe and refuse one whose content changed beyond floating-point noise.
 
 **`evaluation/`**, by group:
 

@@ -24,7 +24,7 @@ task.scene_xml, task.initial_object_state    # the model the evaluation runs; ob
 pinned to a tag:
 
 ```bash
-uv add "h2r-io @ git+https://github.com/DexRetargetBench/h2r-bench.git@h2r-io-v0.1.0#subdirectory=packages/h2r-io"
+uv add "h2r-io @ git+https://github.com/DexRetargetBench/h2r-bench.git@h2r-io-v0.2.0#subdirectory=packages/h2r-io"
 ```
 
 Files, keys and arrays are specified in [formats.md](formats.md); the robot, its joint groups and control modes in

@@ -244,15 +244,24 @@ def main():
                     print(f"{label}: {case}")
             print(f"{len(report['matching'])} of {report['official_cases']} cases of suite {report['version']} match "
                   f"the release record" + (" (identical to the official suite)" if report["identical"] else ""))
+            if report["bit_identical"] is not None:
+                print(f"{len(report['bit_identical'])} cases are identical to the maintainers' build bit for bit "
+                      f"(information only: processors differ in the last digits)")
             if report["different"] or report["unknown"]:
                 parser.exit(1, "The suite differs from the released version\n")
+            for key, what in (("same_code", "code"), ("same_libraries", "library versions")):
+                if report[key] is False:
+                    parser.exit(1, f"The suite was built with other {what} than the release; build it from the "
+                                   f"tag suite/{report['version']} in the locked environment\n")
         elif args.command == "freeze-suite-version":
             from .suite import freeze_suite_version
             path, report = freeze_suite_version(args.version, args.suite)
             print(path)
             for version, counts in report.items():
                 print(f"{version}: tasks {counts['shared_tasks']} shared, {counts['new_tasks']} new; "
-                      f"robot packages {counts['shared_robots']} shared, {counts['new_robots']} new")
+                      f"robot packages {counts['shared_robots']} shared, {counts['new_robots']} new"
+                      + (f"; {counts['changed_tasks']} shared tasks have different files"
+                         if counts.get("changed_tasks") else ""))
         elif args.command == "list-suite":
             import h2r_io
             for case in h2r_io.load_suite(args.suite).cases:

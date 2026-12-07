@@ -49,7 +49,7 @@ h2r-bench prepare-robot suite_version=v0.4 robot=vw_free_sharpa_wave \
 h2r-bench prepare-robot --cfg job --resolve suite_version=v0.4          # print the configuration only
 ```
 
-The command prints the package directory, by default under `runs/preprocess/robots/`. The same content gives the same `robot_id` in every suite version. Suites prepare their robots themselves; `prepare-task` combines a robot with a demo ([formats](formats.md)).
+The command prints the package directory, by default under `runs/preprocess/robots/`. The same configuration and model files give the same `robot_id` in every suite version and on every machine. Suites prepare their robots themselves; `prepare-task` combines a robot with a demo ([formats](formats.md)).
 
 `view-robot` shows a robot in Viser (extras `mujoco` and `viser`), with a slider per scalar joint and a drag handle per wrist pose. With `Simulate` checked, the robot alone follows these targets in plain MuJoCo; this shows the servo response but is not evaluation.
 

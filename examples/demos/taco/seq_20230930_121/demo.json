@@ -1,6 +1,6 @@
 {
-  "format": "h2r-demo-v1",
-  "input_key": "ce509e91d253755a6d2252821a4e6df5d5007256185b52f4334f5588bab7a795",
+  "format": "h2r-demo-v2",
+  "input_key": "6bc6aa648efd8377f1029606b0c86139e6fcc532d601db678a4042015038b766",
   "files": {
     "collisions.json": "8c1829402a493c1c0b15b557cc5f71c4cd4759e70b17a651be1be3d48047f1dd",
     "collisions.npz": "b57ddd0754482efd6a9d8ef9b81adfab8f4b02a258022306132ce8f15784f832",
@@ -64,11 +64,11 @@
     "reference.npz": "c318257f867af269a9a14d0a145d83514cf11daf1d61530820c75cf8351b45a5",
     "resolved_config.yaml": "5fa6ba51a0176b77ffe2f72e64ca5dce009df7f24992faa33b923b65d6f68874",
     "sampling.npz": "346a6908c6b5846b438ce7388ad0670b843bd35cdd5ebcf8078e2fc91749058b",
-    "scene.json": "cf42cb6c5f488dbc264307d2b9ef36000326d255f637cd9614441e464fe847a8",
+    "scene.json": "b4f635d44eccc6db0aeb3e2c0d746b3e443b76de176ac96772d4520bdc8b9619",
     "scene.xml": "655add20d9201c19d16622f9487423bcc59c726854fcb81bcf24ba79801a8dea",
     "source_reference.json": "b9e9bb94ef9b41a9d3c29967505356626e2316774e979c2008943fe3f3ea7240",
     "source_reference.npz": "4966b882ae17075819967d5ebe907022334a5f58d0a7c867d9bff2fd438f100a",
     "support.json": "07c386c8c9dc3e81e21dcc39f8fef2f3688c7dbccb9964876af820389d690447"
   },
-  "demo_id": "dc3eae8bb8dfca3892913441069a243cdbf851ff2c6c1528730b4c0c134675e7"
+  "demo_id": "d43711b8816b66807f1537f647920a4fba8719712f518bb95791bd6062ad2ce4"
 }

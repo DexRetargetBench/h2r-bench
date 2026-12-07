@@ -3,9 +3,10 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from .files import file_hashes, read_json, read_manifest, seal, verify_files
+from .files import content_identity, file_hashes, read_json, read_manifest, recipe_identity, seal, verify_files
 
-FORMAT = "h2r-robot-v2"
+FORMAT = "h2r-robot-v3"
+IDENTITIES = {FORMAT: recipe_identity, "h2r-robot-v2": content_identity("robot_id")}
 MANIFEST = "robot.json"
 
 
@@ -22,13 +23,9 @@ class Robot:
     hand_urdfs: dict          # side -> single-hand URDF
 
 
-def _identity(manifest):
-    return {key: value for key, value in manifest.items() if key != "robot_id"}
-
-
 def load_robot(path):
     path = Path(path).resolve()
-    manifest = read_manifest(path, MANIFEST, FORMAT, _identity)
+    manifest = read_manifest(path, MANIFEST, IDENTITIES)
     verify_files(path, manifest["files"])
     semantics = read_json(path / "semantics.json")
     if set(semantics["hands"]) != set(manifest["hands"]):
@@ -80,8 +77,9 @@ def joint_layout(semantics):
     return layout
 
 
-def seal_robot(path, name, hands, *, mjcf, urdf, hand_urdfs):
+def seal_robot(path, name, hands, *, input_key, mjcf, urdf, hand_urdfs):
+    """Write robot.json over the finished directory; `input_key` is the hash of the robot's recipe."""
     path = Path(path)
-    return seal(path, MANIFEST, {"format": FORMAT, "name": name, "hands": list(hands), "mjcf": mjcf,
-                                 "urdf": urdf, "hand_urdfs": hand_urdfs,
-                                 "files": file_hashes(path, exclude=(MANIFEST,))}, _identity)
+    return seal(path, MANIFEST, {"format": FORMAT, "input_key": input_key, "name": name, "hands": list(hands),
+                                 "mjcf": mjcf, "urdf": urdf, "hand_urdfs": hand_urdfs,
+                                 "files": file_hashes(path, exclude=(MANIFEST,))}, recipe_identity)

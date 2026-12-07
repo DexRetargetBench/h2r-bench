@@ -6,6 +6,7 @@ import pytest
 
 import h2r_io
 from h2r_io.demo import seal_demo
+from h2r_io.files import content_hash
 from h2r_io.task import seal_task
 
 from synthetic import write_demo, write_robot, write_task
@@ -48,7 +49,7 @@ def test_changed_files_and_scene_are_rejected(suite):
     (demo / "meshes/bottom_visual.obj").write_text("v 1 1 1\n")
     with pytest.raises(ValueError, match="Missing or changed file"):
         first.load()
-    seal_demo(demo, input_key="recipe")  # A re-sealed demo is a different demo.
+    seal_demo(demo, input_key="another recipe")  # Another recipe is a different demo.
     with pytest.raises(ValueError, match="different demo"):
         first.load()
     scene = second.task / "scene.xml"
@@ -57,12 +58,59 @@ def test_changed_files_and_scene_are_rejected(suite):
         second.load()
 
 
+def test_identity_names_the_recipe_and_the_files_stay_sealed(suite, tmp_path):
+    """Two builds of one recipe differ in their files, as builds on two machines do, and are the same package."""
+    first = h2r_io.load_suite(suite).cases[0]
+    task_id, demo_id, robot_id = first.task_id, first.load().demo.demo_id, first.load().robot.robot_id
+    demo, robot = suite / "demos/synthetic/clip_b", suite / "robots/toy_hand-left-right"
+    (demo / "meshes/bottom_visual.obj").write_text("v 0 0 1e-9\n")
+    seal_demo(demo, input_key="recipe of clip_b")
+    (robot / "compiled.json").write_text('{"mass": 1.0000001}')
+    h2r_io.robot.seal_robot(robot, "toy_hand", ("left", "right"), input_key="recipe of ('left', 'right')",
+                            mjcf="robot.xml", urdf="assets/robot.urdf",
+                            hand_urdfs={side: f"assets/{side}.urdf" for side in ("left", "right")})
+    (first.task / "compiled.json").write_text('{"robot": {"mass": 1.0000001}}')
+    seal_task(first.task, "../../../../demos/synthetic/clip_b", "../../../../robots/toy_hand-left-right", revision=1)
+    task = first.load()
+    assert (task.task_id, task.demo.demo_id, task.robot.robot_id) == (task_id, demo_id, robot_id)
+    seal_task(first.task, "../../../../demos/synthetic/clip_b", "../../../../robots/toy_hand-left-right", revision=2)
+    assert h2r_io.load_task(first.task).task_id != task_id  # Another assembly is a different task.
+    (demo / "meshes/bottom_visual.obj").write_text("v 0 0 2e-9\n")  # A build is still sealed file by file.
+    with pytest.raises(ValueError, match="Missing or changed file"):
+        h2r_io.load_demo(demo)
+
+
+def test_packages_of_the_earlier_formats_keep_their_content_identity(suite):
+    """h2r-demo-v1, h2r-robot-v2 and h2r-task-v1 hashed their files into the id and are still read."""
+    first = h2r_io.load_suite(suite).cases[0]
+    demo, robot = suite / "demos/synthetic/clip_b", suite / "robots/toy_hand-left-right"
+    for path, name, format in ((demo, "demo", "h2r-demo-v1"), (robot, "robot", "h2r-robot-v2")):
+        manifest = {key: value for key, value in json.loads((path / f"{name}.json").read_text()).items()
+                    if key not in (f"{name}_id", "input_key")} | {"format": format}
+        manifest[f"{name}_id"] = content_hash(manifest)
+        (path / f"{name}.json").write_text(json.dumps(manifest))
+    manifest = json.loads((first.task / "task.json").read_text())
+    manifest = {"format": "h2r-task-v1", "demo": {**manifest["demo"], "demo_id": h2r_io.load_demo(demo).demo_id},
+                "robot": {**manifest["robot"], "robot_id": h2r_io.load_robot(robot).robot_id},
+                "scene_sha256": manifest["scene_sha256"], "compiled_sha256": manifest["compiled_sha256"]}
+    manifest["task_id"] = content_hash({"format": manifest["format"], "demo_id": manifest["demo"]["demo_id"],
+                                        "robot_id": manifest["robot"]["robot_id"],
+                                        "scene_sha256": manifest["scene_sha256"],
+                                        "compiled_sha256": manifest["compiled_sha256"]})
+    (first.task / "task.json").write_text(json.dumps(manifest))
+    assert h2r_io.load_task(first.task).task_id == manifest["task_id"]
+    assert h2r_io.load_task(h2r_io.export_task(first.task, suite / "standalone")).task_id == manifest["task_id"]
+    (demo / "demo.json").write_text((demo / "demo.json").read_text().replace("h2r-demo-v1", "h2r-demo-v0"))
+    with pytest.raises(ValueError, match="Expected h2r-demo-v2 or h2r-demo-v1"):
+        h2r_io.load_demo(demo)
+
+
 def test_scene_resources_must_be_sealed(tmp_path):
     write_demo(tmp_path / "task/demo")
     write_robot(tmp_path / "task/robot")
     (tmp_path / "task/scene.xml").write_text('<mujoco><asset><mesh file="demo/other.obj"/></asset></mujoco>')
     (tmp_path / "task/compiled.json").write_text("{}")
-    seal_task(tmp_path / "task", "demo", "robot")
+    seal_task(tmp_path / "task", "demo", "robot", revision=1)
     with pytest.raises(ValueError, match="Unsealed scene resource"):
         h2r_io.load_task(tmp_path / "task")
 
@@ -80,7 +128,7 @@ def test_a_task_needs_a_robot_with_its_hands_and_may_carry_another(tmp_path):
     (tmp_path / "compiled.json").write_text("{}")
     write_demo(tmp_path / "demo")
     write_robot(tmp_path / "robot", sides=("right",))
-    seal_task(tmp_path, "demo", "robot")
+    seal_task(tmp_path, "demo", "robot", revision=1)
     with pytest.raises(ValueError, match="do not include task hands"):
         h2r_io.load_task(tmp_path)
     # A robot packaged whole carries both hands for a one-hand task; the task's hands are the demo's.
@@ -88,7 +136,7 @@ def test_a_task_needs_a_robot_with_its_hands_and_may_carry_another(tmp_path):
         shutil.rmtree(tmp_path / path)
     write_demo(tmp_path / "demo", sides=("right",))
     write_robot(tmp_path / "robot")
-    seal_task(tmp_path, "demo", "robot")
+    seal_task(tmp_path, "demo", "robot", revision=1)
     task = h2r_io.load_task(tmp_path)
     assert task.hand_sides == ("right",) and set(task.demo.hands) == {"right"} and task.robot.hands == ("left", "right")
 
@@ -109,7 +157,7 @@ def test_demo_contract(tmp_path, change, message):
         arrays = {name: data[name] for name in data.files}
     change(arrays)
     np.savez_compressed(demo / "reference.npz", **arrays)
-    seal_demo(demo, input_key="recipe")
+    seal_demo(demo, input_key="recipe of clip")
     with pytest.raises(ValueError, match=message):
         h2r_io.load_demo(demo)
 

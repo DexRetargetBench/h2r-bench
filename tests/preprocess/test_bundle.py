@@ -37,6 +37,16 @@ def test_code_change_rebuilds_same_identity_and_settings_change_it(prepared, dem
     rebuilt = load_bundle(preprocess_human_demo(demo_config))
     # Changed code is rebuilt into a new directory; the same files keep the same identity.
     assert calls and rebuilt.path != prepared.path and rebuilt.manifest == prepared.manifest
+    # Code that builds something else for the same recipe is refused until the revision gives it a new identity.
+    monkeypatch.setattr(pipeline, "sha256", lambda p: "1" * 64 if p.name == "quaternion.py" else digest(p))
+    monkeypatch.setattr(pipeline, "decode_reference", lambda reference, arrays, *rest: (
+        decode(reference, arrays, *rest), arrays.update(part_pos_m=arrays["part_pos_m"] + 1e-3)))
+    with pytest.raises(ValueError, match="built before"):
+        preprocess_human_demo(demo_config)
+    monkeypatch.setattr(pipeline, "RECIPE_REVISION", pipeline.RECIPE_REVISION + 1)
+    assert load_bundle(preprocess_human_demo(demo_config)).manifest["demo_id"] != prepared.manifest["demo_id"]
+    monkeypatch.setattr(pipeline, "RECIPE_REVISION", pipeline.RECIPE_REVISION - 1)
+    monkeypatch.setattr(pipeline, "decode_reference", decode)
     friction = demo_config["scene"]["contact"]["friction"][0] + .2
     demo_config["scene"]["contact"]["friction"][0] = friction
     changed = load_bundle(preprocess_human_demo(demo_config))

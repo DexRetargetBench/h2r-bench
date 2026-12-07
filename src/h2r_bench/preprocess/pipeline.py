@@ -3,6 +3,10 @@
 A dataset adapter (datasets.py) reads the source sequence and its assets; everything after that
 is shared. The source is always read, because it determines the recipe identity; a cached run then
 only validates and loads the sealed files.
+
+The recipe is the identity of the demo (h2r_io.demo), so it holds inputs only: effective settings and
+the hash of every input file, never a value computed from them. Computed values differ in their last
+digits between machines.
 """
 
 from copy import deepcopy
@@ -10,9 +14,11 @@ from importlib.metadata import version
 from pathlib import Path
 import tempfile
 
+from h2r_io.demo import FORMAT
 from h2r_io.files import content_hash, read_json, sha256, write_json
 import numpy as np
 
+from .. import equivalence
 from . import collision_geometry, datasets, export
 from .appearance import validate_appearance_config
 from .binding import bind_physics
@@ -32,6 +38,9 @@ from .support import check_static_window, inspect_rest, retain_endpoint_supports
 
 
 BUILD_FORMAT = "h2r-preprocess-build-v1"
+# Part of every recipe. Raise it when a code change makes a recipe produce a different demo, so that the
+# result gets a new demo_id; a rebuild that changes a demo under its old id is refused (equivalence.py).
+RECIPE_REVISION = 1
 
 
 def _implementation():
@@ -78,6 +87,17 @@ def _parts(staging, adapter, config, reference, profile, meshes, source_paths, s
 
 def preprocess_human_demo(config: dict) -> Path:
     """Create or reuse the sealed bundle of one configured sequence window."""
+    import torch
+
+    threads = torch.get_num_threads()
+    torch.set_num_threads(1)  # The MANO forward pass gives other last digits with other thread counts.
+    try:
+        return _preprocess(config)
+    finally:
+        torch.set_num_threads(threads)
+
+
+def _preprocess(config: dict) -> Path:
     check_keys(config)
     frequency = config["sampling"]["frequency_hz"]
     if not np.isfinite(frequency) or frequency <= 0:
@@ -117,16 +137,19 @@ def preprocess_human_demo(config: dict) -> Path:
     if offset is not None:
         config, raw, profile = place(config, raw, profile, offset)
     # How the package is built (code, libraries, configuration files) decides when the cache is stale,
-    # but not what the package is: rebuilding to the same files yields the same demo_id.
+    # but not what the package is: the recipe below alone gives the demo_id.
     build = {"implementation": _implementation(),
              "versions": {name: version(name) for name in ("smplx", "torch", "numpy", "scipy", "trimesh", "pillow")
                           + (("mujoco", "coacd") if physical else ())},
              "config_files": history.pop("config_files")}
     # The recipe holds input contents and effective settings, never local paths or output directories.
-    recipe = {"format": export.FORMAT if physical else export.SOURCE_FORMAT, "dataset": dataset,
-              "profile": config["profile"], "task": config["task"],
+    recipe = {"format": FORMAT if physical else export.SOURCE_FORMAT, "revision": RECIPE_REVISION,
+              "dataset": dataset, "profile": config["profile"], "task": config["task"],
               "sources": {name: entry["sha256"] for name, entry in sources.items()},
-              "physical": profile, "scene": config["scene"] if physical else None,
+              # What the physical profile is made from; a profile read from source files holds computed values.
+              "physical": {"physics_source": config["input"].get("physics_source"), "physical": config.get("physical"),
+                           "hinge": config.get("hinge")} if physical else None,
+              "scene": config["scene"] if physical else None,
               "object_scales": scales, "sampling": config["sampling"],
               "source_frame_range": source_ref["source_frame_range"], "history": history,
               "processing": {key: config[key] for key in ("quality", "smoothing", "support", "collision_overrides",
@@ -189,7 +212,11 @@ def preprocess_human_demo(config: dict) -> Path:
             support.update(rest_checks_enabled=check_rest, rest_checks_status="completed" if check_rest else "disabled",
                            rest_checks=inspect_rest(model, native, profile, config["support"]["rest_checks"]) if check_rest else [])
             collisions = inspect_collisions(model, arrays, profile, config["collision_check"])
-            collisions[0]["inputs"] = {"mesh_files": {p.name: sha256(p) for p in (staging / "meshes").glob("*.obj")},
+            # In the order the meshes were written; a directory listing has a different order on every filesystem.
+            written = [name for entry in resources.values() for name in (entry["visual"], *entry["collision"])]
+            if {staging / name for name in written} != set((staging / "meshes").glob("*.obj")):
+                raise ValueError("The scene resources do not name every mesh of the package")
+            collisions[0]["inputs"] = {"mesh_files": {Path(name).name: sha256(staging / name) for name in written},
                                         "compiled": compiled, "source_window": source_ref["source_frame_range"]}
         decode_reference(reference, arrays, mano)
         normalize_reference(reference, arrays)
@@ -203,6 +230,10 @@ def preprocess_human_demo(config: dict) -> Path:
                       report, support, collisions, audit_scene, config)
         export.seal(staging, scene, config, key, {dataset: root, "mano": mano, "artigrasp": config["input"].get("artigrasp_root")})
         load_bundle(staging)
+        if physical:
+            earlier = [path for path in sorted(destination.parent.iterdir()) if (path / "demo.json").is_file()
+                       and read_json(path / "demo.json").get("input_key") == key]
+            equivalence.check_unchanged(staging, earlier, equivalence.demo_changes, "RECIPE_REVISION (pipeline.py)")
         # The record goes first: a record without its package is rebuilt, a package without one is rejected.
         write_json(record, {"format": BUILD_FORMAT, "cache_key": cache_key, "input_key": key, **build})
         staging.rename(destination)

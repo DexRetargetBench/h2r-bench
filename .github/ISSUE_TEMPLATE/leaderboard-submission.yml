@@ -10,11 +10,21 @@ body:
       description: Display name, and the `--method` identity used in the evaluation.
     validations:
       required: true
+  - type: dropdown
+    id: submitter
+    attributes:
+      label: Submitted by
+      description: A reproduction is listed as "reproduced by" you and needs public code.
+      options:
+        - Authors of the method (official entry)
+        - Someone else (reproduction)
+    validations:
+      required: true
   - type: textarea
     id: links
     attributes:
       label: Paper and code
-      description: Links; leave code empty if it is not public.
+      description: Links. Code is the adaptation to the bench, ideally at the commit that produced the results; leave it empty if it is not public.
   - type: input
     id: kind
     attributes:

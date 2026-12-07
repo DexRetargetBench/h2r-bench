@@ -6,7 +6,7 @@ import pytest
 
 from h2r_bench.preprocess.config import compose_config
 
-VERSION = "v0.2"  # Tests name one suite version explicitly.
+VERSION = "v0.4"  # Tests name one suite version explicitly.
 
 
 @pytest.fixture

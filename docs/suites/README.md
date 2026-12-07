@@ -4,8 +4,8 @@ A suite version is a directory `suites/<version>/` that holds every input that d
 
 | Version | Status | `suite_id` | Differences and features |
 | --- | --- | --- | --- |
-| [v0.4](v0.4.md) | In development (testing) | — | v0.2 with MuJoCo default contact friction `[1.0, 0.005, 0.0001]` for objects and robot, ARCTIC waffle iron `s04-waffleiron_use_02` and a stiffer phone hinge (friction loss 0.1) |
-| [v0.2](v0.2.md) | Released 2026-12-06, tag `suite/v0.2`; current | `197443ec…` | v0.1 with finger targets clipped to the joint ranges of the robot model |
+| [v0.4](v0.4.md) | In development (testing); current | — | v0.2 with MuJoCo default contact friction `[1.0, 0.005, 0.0001]` for objects and robot, ARCTIC waffle iron `s04-waffleiron_use_02` and a stiffer phone hinge (friction loss 0.1) |
+| [v0.2](v0.2.md) | Released 2026-12-06, tag `suite/v0.2` | `197443ec…` | v0.1 with finger targets clipped to the joint ranges of the robot model |
 | [v0.1](v0.1.md) | Released 2026-12-04, tag `suite/v0.1` | `fcb932dd…` | First release: 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand; robot `vw_free_sharpa_wave`; finger targets beyond the joint ranges executed as given |
 
 ## Layout
@@ -32,11 +32,11 @@ Meshes are stored once in `suites/_meshes/<hand>/`, and each robot model's `mani
 Every command that builds demos, robots or suites names the version; there is no default.
 
 ```bash
-h2r-bench prepare-suite suite_version=v0.2                  # official suite
-h2r-bench prepare-suite suite_version=v0.2 suite=examples   # example subset
-h2r-bench preprocess-human-demo suite_version=v0.2 dataset=taco profile=seq_20230930_121
-h2r-bench prepare-robot suite_version=v0.2 robot=vw_free_sharpa_wave
-h2r-bench view-robot --suite-version v0.2
+h2r-bench prepare-suite suite_version=v0.4                  # official suite
+h2r-bench prepare-suite suite_version=v0.4 suite=examples   # example subset
+h2r-bench preprocess-human-demo suite_version=v0.4 dataset=taco profile=seq_20230930_121
+h2r-bench prepare-robot suite_version=v0.4 robot=vw_free_sharpa_wave
+h2r-bench view-robot --suite-version v0.4
 ```
 
 The suite is written to `runs/suites/<YYMMDD-HHMM>-h2r_suite_<version>/` (UTC time of its first build); methods, evaluation and scoring read only this sealed artifact. Sequences are preprocessed in parallel, by default in up to 8 processes; `workers=<n>` sets the number. To build the tasks of one robot of a multi-robot version (a [result release](../evaluation/README.md) accepts only a single-robot suite), override `'suite.robots=[<name>]'` and set a different `suite.name`.

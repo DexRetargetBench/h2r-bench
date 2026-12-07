@@ -26,14 +26,14 @@ export H2R_MANO_ROOT=/path/to/body_models/mano_v1_2/models
 
 ```bash
 # The whole suite: preprocess every included sequence, then assemble robots and tasks
-h2r-bench prepare-suite suite_version=v0.2
+h2r-bench prepare-suite suite_version=v0.4
 
-# One sequence (profile = a file name under suites/v0.2/preprocess/<dataset>/sequences/)
-h2r-bench preprocess-human-demo suite_version=v0.2 dataset=taco profile=seq_20230930_121
-h2r-bench preprocess-human-demo suite_version=v0.2 dataset=arctic profile=s01-box_use_01 start=45 end=240
+# One sequence (profile = a file name under suites/v0.4/preprocess/<dataset>/sequences/)
+h2r-bench preprocess-human-demo suite_version=v0.4 dataset=taco profile=seq_20230930_121
+h2r-bench preprocess-human-demo suite_version=v0.4 dataset=arctic profile=s01-box_use_01 start=45 end=240
 
 # Every included sequence of one dataset
-h2r-bench preprocess-human-demo suite_version=v0.2 dataset=taco batch=true
+h2r-bench preprocess-human-demo suite_version=v0.4 dataset=taco batch=true
 ```
 
 `dataset` is `arctic`, `oakink2`, `hot3d`, `taco` or `dexterhand`. Give either `profile` or `batch=true`. Further arguments are Hydra overrides; `start`/`end` crop the window (zero-based source indices, end exclusive), and appending `--cfg job --resolve` prints the composed configuration without reading data. The command prints the package directory, `runs/preprocess/demos/<dataset>/<profile>/<key>/` by default. Suites are described in [suites](suites/README.md).

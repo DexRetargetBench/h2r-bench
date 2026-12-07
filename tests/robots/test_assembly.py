@@ -13,7 +13,7 @@ from h2r_bench.preprocess.pipeline import preprocess_human_demo
 from h2r_bench.robots.assembly import assemble_scene
 from h2r_bench.robots.model import actuated_joints, compose_config, prepare_robot, robot_names, verify_parameters
 
-VERSION = "v0.2"  # Tests name one suite version explicitly.
+VERSION = "v0.4"  # Tests name one suite version explicitly.
 
 
 def robot_config(output, *overrides):
@@ -32,12 +32,13 @@ def test_scene_preserves_robot_and_base_with_explicit_common_contact(demo_config
     demo = preprocess_human_demo(demo_config)
     config = robot_config(
         tmp_path / "robots", f"robot={robot_name}", f"hands=[{','.join(hands)}]", "robot.physics.finger_joints.kp=3",
-        "robot.physics.finger_joints.max_torque_nm=0.5", "robot.physics.finger_joints.actgravcomp=true")
+        "robot.physics.finger_joints.max_torque_nm=0.5", "robot.physics.finger_joints.actgravcomp=true",
+        "robot.physics.contact_friction=[2.0,0.01,0.0002]")  # Unlike the scene's, to tell the two apart below.
     robot_path = prepare_robot(config)
     package = h2r_io.load_robot(robot_path)
     semantics, expected = package.semantics, package.compiled
     task = h2r_io.load_task(prepare_task(demo, robot_path, tmp_path / "task"))
-    # Every v0.2 robot is packaged whole; the task's hands are the participating ones.
+    # Every v0.4 robot is packaged whole; the task's hands are the participating ones.
     assert (task.robot.name, list(task.robot.hands), list(task.hand_sides)) == (robot_name, ["left", "right"], hands)
     summary = task.compiled
     assert (summary["demo_id"], summary["robot_id"]) == (task.demo.demo_id, task.robot.robot_id)

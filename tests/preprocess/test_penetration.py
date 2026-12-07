@@ -7,7 +7,7 @@ mujoco = pytest.importorskip("mujoco")
 from h2r_bench.preprocess.penetration import inspect_collisions, signed_geom_distance
 from h2r_bench.preprocess.config import compose_config
 
-VERSION = "v0.2"  # Tests name one suite version explicitly.
+VERSION = "v0.4"  # Tests name one suite version explicitly.
 
 
 def scene():

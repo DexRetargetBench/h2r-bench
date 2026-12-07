@@ -12,7 +12,7 @@ Start with the [README](../README.md): what the bench is, install and the Quicks
   - [leaderboard.md](evaluation/leaderboard.md): submit results to the project page leaderboard.
 - [formats.md](formats.md): demo, robot, task and suite package formats and the `h2r_io` loader.
 - [robots.md](robots.md): robots, joint groups and control modes.
-- [suites/](suites/README.md): suite versions; [v0.2](suites/v0.2.md), the current version: its tasks and the data to download.
+- [suites/](suites/README.md): suite versions; [v0.4](suites/v0.4.md), the current version: its tasks and the data to download.
 - [preprocess.md](preprocess.md): build demos from raw data, quality labels and admission, the hand motion corpus.
 - [datasets/download.md](datasets/download.md): download the data in one command.
 - Per dataset (download and preprocessing notes): [ARCTIC](datasets/arctic.md), [OakInk2](datasets/oakink2.md),

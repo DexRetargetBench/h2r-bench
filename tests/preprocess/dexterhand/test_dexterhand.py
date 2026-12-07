@@ -16,7 +16,7 @@ from h2r_bench.preprocess.config import check_keys, compose_config
 from h2r_bench.preprocess.dexterhand import assets, dataset
 from h2r_bench.preprocess.pipeline import preprocess_human_demo
 
-VERSION = "v0.2"  # Tests name one suite version explicitly.
+VERSION = "v0.4"  # Tests name one suite version explicitly.
 
 trimesh = pytest.importorskip("trimesh")
 REST_WRIST = np.array([.01, .02, .03])

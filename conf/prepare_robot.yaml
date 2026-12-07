@@ -3,7 +3,7 @@ defaults:
   - _self_
 
 suite_version: ???  # Required; the robot group and the robot models come from suites/<suite_version>/robot/
-hands: [left, right]  # Hands of the package; a robot with hand_selection: all (every robot of v0.1 and v0.2) always keeps both
+hands: [left, right]  # Hands of the package; a robot with hand_selection: all (every robot so far) always keeps both
 output_root: runs/preprocess/robots
 hydra:
   job:

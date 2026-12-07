@@ -17,7 +17,7 @@ from h2r_bench.preprocess.pipeline import preprocess_human_demo
 from h2r_bench.preprocess import collision_geometry as collision_module
 from h2r_bench.preprocess.taco import dataset, assets
 
-VERSION = "v0.2"  # Tests name one suite version explicitly.
+VERSION = "v0.4"  # Tests name one suite version explicitly.
 
 
 @pytest.fixture

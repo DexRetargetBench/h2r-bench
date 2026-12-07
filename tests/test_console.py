@@ -20,12 +20,12 @@ def noisy(*_arguments, **_options):
 
 COMMANDS = {
     "prepare-suite": "import h2r_bench.suite as module\nmodule.prepare_suite = noisy\n"
-                     "module.main(['suite_version=v0.2'])",
+                     "module.main(['suite_version=v0.4'])",
     "prepare-robot": "import h2r_bench.robots.model as module\nmodule.prepare_robot = noisy\n"
-                     "module.main(['suite_version=v0.2', 'output_root=' + sys.argv[1]])",
+                     "module.main(['suite_version=v0.4', 'output_root=' + sys.argv[1]])",
     "preprocess-human-demo": "import h2r_bench.preprocess.pipeline as module\nmodule.preprocess_human_demo = noisy\n"
                              "from h2r_bench.preprocess.cli import preprocess\n"
-                             "preprocess(['suite_version=v0.2', 'dataset=taco', 'profile=seq_20230930_121'])",
+                             "preprocess(['suite_version=v0.4', 'dataset=taco', 'profile=seq_20230930_121'])",
 }
 
 
@@ -58,7 +58,7 @@ def test_help_and_a_missing_version_print_the_usage(module):
 def test_cfg_job_prints_the_configuration_with_the_version_anywhere(module):
     pytest.importorskip("hydra")
     script = f"import sys\nfrom {module} import main\nmain(sys.argv[1:])"
-    for arguments in (["--cfg", "job", "suite_version=v0.2"], ["suite_version=v0.2", "--cfg", "job"]):
+    for arguments in (["--cfg", "job", "suite_version=v0.4"], ["suite_version=v0.4", "--cfg", "job"]):
         shown = run(script, *arguments)
         assert shown.returncode == 0, shown.stderr
-        assert "suite_version: v0.2" in shown.stdout
+        assert "suite_version: v0.4" in shown.stdout

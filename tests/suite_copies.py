@@ -6,7 +6,7 @@ import shutil
 from omegaconf import OmegaConf
 import pytest
 
-VERSION = "v0.2"
+VERSION = "v0.4"
 
 
 @contextmanager

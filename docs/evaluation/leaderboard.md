@@ -20,6 +20,17 @@ and the authors have accepted that result.
    authors, also for bench-evaluated entries, with the recorded GPUs and how many cases match the checkpoint.
 5. **Method information**: name, paper and code links, a short description of the method type, training seed.
 
+Publishing the code that adapts your method to the bench is encouraged though not required: it lets others
+reproduce the training and retrain on later suite versions. Link it at the commit that produced the results.
+
+## Official entries and reproductions
+
+An entry submitted by the authors of a method, or confirmed by them in the submission issue, is the official entry
+of that method. Anyone else may submit a **reproduction**: it follows the same steps, its code must be public, and
+the page shows it as "reproduced by" the submitter. Before a reproduction is listed, the maintainers notify the
+method's authors in the submission issue. The maintainers may add reproductions of their own, and withdraw them
+once the method has an official entry.
+
 [examples/submission/](../../examples/submission/) holds an example image for the
 [hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use to
 re-run a submission. Before submitting, run it with your image on the Quickstart task:

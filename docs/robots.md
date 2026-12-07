@@ -4,7 +4,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 
 | Robot | Version | Arm | Hand | Per hand |
 | --- | --- | --- | --- | --- |
-| `vw_free_sharpa_wave` (default) | v0.1, v0.2 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
+| `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
 
 ## Joint groups and control modes
 
@@ -43,10 +43,10 @@ The robot gives a wrist measurement frame (the `wrist_body` frame) and joint mem
 ## Prepare and view
 
 ```bash
-h2r-bench prepare-robot suite_version=v0.2                              # default robot
-h2r-bench prepare-robot suite_version=v0.2 robot=vw_free_sharpa_wave \
+h2r-bench prepare-robot suite_version=v0.4                              # default robot
+h2r-bench prepare-robot suite_version=v0.4 robot=vw_free_sharpa_wave \
   robot.physics.pose_servo.translation.kp=400                           # with an override
-h2r-bench prepare-robot --cfg job --resolve suite_version=v0.2          # print the configuration only
+h2r-bench prepare-robot --cfg job --resolve suite_version=v0.4          # print the configuration only
 ```
 
 The command prints the package directory, by default under `runs/preprocess/robots/`. The same content gives the same `robot_id` in every suite version. Suites prepare their robots themselves; `prepare-task` combines a robot with a demo ([formats](formats.md)).
@@ -54,7 +54,7 @@ The command prints the package directory, by default under `runs/preprocess/robo
 `view-robot` shows a robot in Viser (extras `mujoco` and `viser`), with a slider per scalar joint and a drag handle per wrist pose. With `Simulate` checked, the robot alone follows these targets in plain MuJoCo; this shows the servo response but is not evaluation.
 
 ```bash
-h2r-bench view-robot --suite-version v0.2                     # prepares a temporary package
+h2r-bench view-robot --suite-version v0.4                     # prepares a temporary package
 h2r-bench view-robot --package /path/to/robot-or-task --port 11112
 ```
 

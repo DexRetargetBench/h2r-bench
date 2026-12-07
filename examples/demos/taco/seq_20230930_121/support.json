@@ -63,8 +63,8 @@
       "max_translation_m": 0.005,
       "max_rotation_deg": 2.0,
       "steps": 3000,
-      "translation_m": 0.0013924910921346973,
-      "rotation_deg": 1.5758680687983995,
+      "translation_m": 0.001395799146181061,
+      "rotation_deg": 1.5793448271169515,
       "passed": true
     },
     {
@@ -74,8 +74,8 @@
       "max_translation_m": 0.005,
       "max_rotation_deg": 2.0,
       "steps": 3000,
-      "translation_m": 0.0025914708673728222,
-      "rotation_deg": 1.316110390941377,
+      "translation_m": 0.0025916146367151315,
+      "rotation_deg": 1.3161119527687155,
       "passed": true
     }
   ]

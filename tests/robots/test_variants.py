@@ -1,6 +1,6 @@
 """Verify every hand selection against the bimanual source model and the package files.
 
-No robot of a supported suite version is packaged by task, so these tests use a copy of v0.2 in which
+No robot of a supported suite version is packaged by task, so these tests use a copy of v0.4 in which
 the virtual wrist is (hand_selection: by_task).
 """
 
@@ -14,7 +14,7 @@ import h2r_io
 from h2r_bench.config import suite_version_directory
 from h2r_bench.robots.model import compiled_parameters, compose_config, model_semantics, prepare_robot
 
-VERSION = "v0.2"  # Tests name one suite version explicitly.
+VERSION = "v0.4"  # Tests name one suite version explicitly.
 
 mujoco = pytest.importorskip("mujoco")
 

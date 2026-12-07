@@ -42,13 +42,13 @@ h2r-bench --help
 
 ## 🚀 快速开始
 
-在示例 task 上评估示例控制器。所需的一切都在仓库里：`examples/demos/` 中一段预处理好的 TACO 示范，以及 suite v0.2 的机器人。
+在示例 task 上评估示例控制器。所需的一切都在仓库里：`examples/demos/` 中一段预处理好的 TACO 示范，以及 suite v0.4 的机器人。
 
 **1. Task。** 创建评估 batch，准备机器人并装配 task：
 
 ```bash
 BATCH=$(h2r-bench create-evaluation-batch --label quickstart)
-ROBOT=$(h2r-bench prepare-robot suite_version=v0.2)
+ROBOT=$(h2r-bench prepare-robot suite_version=v0.4)
 h2r-bench prepare-task --demo examples/demos/taco/seq_20230930_121 --robot "$ROBOT" \
   --output "$BATCH/inputs/tasks/pour"
 TASK=$BATCH/inputs/tasks/pour
@@ -79,7 +79,7 @@ wait
 h2r-bench summarize-evaluations --batch "$BATCH"
 ```
 
-示例控制器从不接触物体，所以 task 失败（SR 0%）；AUC10-All 仍约为 60%，因为没被碰到的物体在片段的大部分时间里停在参考附近。你的方法替换的是第 2 步。报告位于 `$BATCH/reports/<timestamp>/results.md`。重跑需要新的 batch。从原始数据集构建 task 见 [docs/suites/v0.2.md](docs/suites/v0.2.md)，评估整个 suite 见 [docs/evaluation/README.md](docs/evaluation/README.md)。
+示例控制器从不接触物体，所以 task 失败（SR 0%）；AUC10-All 仍约为 60%，因为没被碰到的物体在片段的大部分时间里停在参考附近。你的方法替换的是第 2 步。报告位于 `$BATCH/reports/<timestamp>/results.md`。重跑需要新的 batch。从原始数据集构建 task 见 [docs/suites/v0.4.md](docs/suites/v0.4.md)，评估整个 suite 见 [docs/evaluation/README.md](docs/evaluation/README.md)。
 
 ## 🔌 接入你的方法
 
@@ -117,16 +117,16 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 
 ## 🏷️ Suite 版本
 
-决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.2`）。当前版本是 `v0.2`，`v0.1` 仍可使用。各版本及其区别见 [docs/suites/](docs/suites/README.md)。
+决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。当前版本是 `v0.4`，仍在测试、尚未发布；已发布的 `v0.1` 和 `v0.2` 仍可使用。各版本及其区别见 [docs/suites/](docs/suites/README.md)。
 
 ## 💾 完整数据集
 
-Suite `v0.2` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand 各 10 个。需要从原始数据集自行构建；所需数据、构建方法以及如何与发布记录核对见 [docs/suites/v0.2.md](docs/suites/v0.2.md)。
+Suite `v0.4` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand 各 10 个。需要从原始数据集自行构建；所需数据和构建方法见 [docs/suites/v0.4.md](docs/suites/v0.4.md)。
 
 ## 🎯 范围
 
 - **评估模式**：在 MuJoCo（CPU）或 MJWarp（GPU）上运行 `sim`，按需运行 `sim-dr`，以及并列报告方法自己 simulator 中 rollout 的 `method-sim`。
-- **机器人**：suite v0.2 中的 `vw_free_sharpa_wave`，两只 Sharpa Wave 手，各装在一个自由浮动的虚拟腕上。
+- **机器人**：suite v0.4 中的 `vw_free_sharpa_wave`，两只 Sharpa Wave 手，各装在一个自由浮动的虚拟腕上。
 
 ## 📚 相关工作
 

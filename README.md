@@ -48,13 +48,13 @@ The `video` extra adds MP4 export.
 ## 🚀 Quickstart
 
 Evaluate the example controller on the example task. Everything it needs is in this repository: a preprocessed TACO
-demonstration in `examples/demos/` and the robot of suite v0.2.
+demonstration in `examples/demos/` and the robot of suite v0.4.
 
 **1. Task.** Create an evaluation batch, prepare the robot and assemble the task:
 
 ```bash
 BATCH=$(h2r-bench create-evaluation-batch --label quickstart)
-ROBOT=$(h2r-bench prepare-robot suite_version=v0.2)
+ROBOT=$(h2r-bench prepare-robot suite_version=v0.4)
 h2r-bench prepare-task --demo examples/demos/taco/seq_20230930_121 --robot "$ROBOT" \
   --output "$BATCH/inputs/tasks/pour"
 TASK=$BATCH/inputs/tasks/pour
@@ -90,7 +90,7 @@ h2r-bench summarize-evaluations --batch "$BATCH"
 The example controller never touches the object, so the task fails (SR 0%); AUC10-All is still about 60% because
 the untouched object stays near its reference for much of the clip. Your method replaces step 2. The report is in
 `$BATCH/reports/<timestamp>/results.md`. A rerun needs a new batch. Building tasks from the raw datasets is covered
-in [docs/suites/v0.2.md](docs/suites/v0.2.md), evaluating a whole suite in
+in [docs/suites/v0.4.md](docs/suites/v0.4.md), evaluating a whole suite in
 [docs/evaluation/README.md](docs/evaluation/README.md).
 
 ## 🔌 Plug in your method
@@ -136,20 +136,20 @@ Releases and the dashboard are described in [docs/evaluation/README.md](docs/eva
 
 Everything that decides task content (sequences, their settings, scene physics, robots) belongs to one suite
 version, the directory `suites/<version>/`. Every command that builds demos, robots or suites names its version
-(`suite_version=v0.2`). The current version is `v0.2`; `v0.1` stays available.
+(`suite_version=v0.4`). The current version is `v0.4`, still in testing and not released; the released `v0.1` and
+`v0.2` stay available.
 Versions and their differences are listed in [docs/suites/](docs/suites/README.md).
 
 ## 💾 Full datasets
 
-Suite `v0.2` has 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand. You build it from the raw datasets;
-the data it needs, how to build it and how to check it against the release are in
-[docs/suites/v0.2.md](docs/suites/v0.2.md).
+Suite `v0.4` has 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand. You build it from the raw datasets;
+the data it needs and how to build it are in [docs/suites/v0.4.md](docs/suites/v0.4.md).
 
 ## 🎯 Scope
 
 - **Evaluation modes**: `sim` on MuJoCo (CPU) or MJWarp (GPU), `sim-dr` on request, and `method-sim`, the method's
   own simulator rollout reported alongside.
-- **Robots**: `vw_free_sharpa_wave` in suite v0.2, two Sharpa Wave hands on free-floating virtual wrists.
+- **Robots**: `vw_free_sharpa_wave` in suite v0.4, two Sharpa Wave hands on free-floating virtual wrists.
 
 ## 📚 Related work
 

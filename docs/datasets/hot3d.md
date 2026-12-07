@@ -53,7 +53,7 @@ MANO is set up as in [preprocessing](../preprocess.md).
 ## Preprocess one clip
 
 ```bash
-h2r-bench preprocess-human-demo suite_version=v0.2 dataset=hot3d profile=P0001_9b6feab7_seg017
+h2r-bench preprocess-human-demo suite_version=v0.4 dataset=hot3d profile=P0001_9b6feab7_seg017
 ```
 
 ## Conventions

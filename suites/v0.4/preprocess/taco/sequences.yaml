@@ -1,0 +1,12 @@
+# Selected TACO source demonstrations; task admission still follows the diagnostics of the built package.
+included:
+  - 'seq_20230930_121'  # Pour from a cup into a bowl.
+  - 'seq_20231103_190'  # Dust a box with a brush.
+  - 'seq_20231002_063'  # Hit a helmet with a hammer.
+  - 'seq_20231005_018'  # Scrape a pan with a spatula.
+  - 'seq_20231031_116'  # Pour from a kettle into a teapot.
+  - 'seq_20231103_139'  # Brush a kettle with a roller brush.
+  - 'seq_20231031_174'  # Scrape a bowl with a knife.
+  - 'seq_20231104_133'  # Measure a cup with a ruler.
+  - 'seq_20231010_188'  # Apply glue to a box with a glue gun.
+  - 'seq_20231020_088'  # Put out from a pan with a bowl.

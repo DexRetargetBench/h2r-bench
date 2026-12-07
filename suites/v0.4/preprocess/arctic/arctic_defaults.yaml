@@ -1,0 +1,28 @@
+# @package _global_
+defaults:
+  - /scene_defaults@_global_
+  - /processing_defaults@_global_
+  - _self_
+
+dataset: arctic
+profile: null
+subject: null
+sequence: null
+reference_only: false
+input:
+  arctic_root: ${oc.env:H2R_ARCTIC_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  artigrasp_root: ${oc.env:H2R_ARTIGRASP_ROOT,null}
+  physics_source: artigrasp
+physical: null  # With benchmark_nominal, give the complete inertials of bottom/top and the basis of the estimate.
+hinge:  # Hinge parameters; null keeps the ArtiGrasp URDF value.
+  limits_rad: null
+  friction: 0.0
+  damping: 0.0
+  armature: 0.0
+  solimpfriction: null
+evidence:
+  shared:
+    source: benchmark_sequence_setup
+    scope: full_sequence
+    note: Scene priors are specified by the benchmark; ArtiGrasp inertials are not ARCTIC measurements.

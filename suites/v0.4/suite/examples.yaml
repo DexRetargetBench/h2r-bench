@@ -1,0 +1,6 @@
+# The example in the repository: one sequence of a redistributable dataset. Users with access to the other
+# datasets prepare their local data as in docs/datasets/ and run prepare-suite suite_version=<this version> suite=default.
+name: h2r_suite_v0.4_examples
+robots: [vw_free_sharpa_wave]
+datasets:
+  taco: [seq_20230930_121]

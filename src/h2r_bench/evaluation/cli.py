@@ -9,8 +9,8 @@ from omegaconf import OmegaConf
 from ..config import config_directory
 from ..hydra_cli import run_hydra
 from .conditions import BACKENDS, PHYSICAL_MODES
-from .execution_config import (resolve_initialization, resolve_physics_hz, resolve_termination,
-                               validate_seeds, validate_training_seed)
+from .execution_config import (resolve_initialization, resolve_mjwarp_capacity, resolve_physics_hz,
+                               resolve_termination, validate_seeds, validate_training_seed)
 from .layout import resolve_output
 from .contacts import resolve_contact_sensing
 from .randomization import resolve_disturbance, resolve_dr
@@ -21,10 +21,11 @@ def resolve_config(cfg):
     value = OmegaConf.to_container(cfg, resolve=True, throw_on_missing=True)
     if set(value) != {"task", "mode", "backend", "workers", "dr", "training_seed", "training_backend", "num_trajectories", "seeds",
                       "socket", "output", "batch", "name", "spec", "timeout_s", "video", "contact_sensing", "record_hz",
-                      "termination", "physics_hz", "initialization", "disturbance"}:
+                      "termination", "physics_hz", "initialization", "disturbance", "mjwarp_capacity"}:
         raise ValueError("Unknown evaluate-server configuration field")
     value["initialization"] = resolve_initialization(value["initialization"])
     resolve_physics_hz(value["physics_hz"])
+    value["mjwarp_capacity"] = resolve_mjwarp_capacity(value["mjwarp_capacity"])
     value["contact_sensing"] = resolve_contact_sensing(value["contact_sensing"])
     value["termination"] = resolve_termination(value["termination"])
     count = value["num_trajectories"]

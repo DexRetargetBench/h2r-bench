@@ -72,12 +72,13 @@ def pose_task(tmp_path):
     return path, task
 
 
-def episodes(path, task, output, backend="mujoco", mode="sim", settings=None, seeds=(11, 23)):
+def episodes(path, task, output, backend="mujoco", mode="sim", settings=None, seeds=(11, 23), mjwarp_capacity=None):
     from h2r_bench.evaluation.episode import Episodes
 
     config = {"mode": mode, "backend": backend, "workers": 0,
               "dr": resolve_dr(settings or default_dr(), mode, backend), "record_hz": 30,
-              "initialization": {"max_penetration_m": .001}, "disturbance": resolve_disturbance({"enabled": False}, mode)}
+              "initialization": {"max_penetration_m": .001}, "disturbance": resolve_disturbance({"enabled": False}, mode),
+              "mjwarp_capacity": mjwarp_capacity}
     return Episodes(path, task, backend, seeds, output, evaluation_config=config)
 
 
@@ -179,6 +180,20 @@ def test_a_seed_rejected_at_start_does_not_stop_the_others(pose_task, tmp_path, 
         e.close()
     assert e.results[0]["reason"] == "initial_collision"
     assert e.results[1]["reason"] == "target_end", e.results[1]
+
+
+@pytest.mark.skipif(not os.environ.get("H2R_TEST_GPU"), reason="set H2R_TEST_GPU=1 for GPU batch checks")
+def test_an_mjwarp_capacity_overflow_is_a_physics_error(pose_task, tmp_path):
+    path, task = pose_task
+    # Too few constraint rows for the box landing on the table: the run must not continue without them.
+    e = episodes(path, task, tmp_path / "run", "mjwarp", mjwarp_capacity={"nconmax": 512, "njmax": 4})
+    try:
+        assert e.physics.compiled["mjwarp_capacity"] == {"nconmax": 512, "njmax": 4, "overflow_check_interval": 1}
+        run(e, start(e, {"wrist": HOME, "finger": 0}), [{"wrist": HOME, "finger": 0}] * 2)
+    finally:
+        e.close()
+    for result in e.results:
+        assert result["reason"] == "physics_error" and "overflow" in result["detail"], result
 
 
 def test_a_diverging_world_ends_alone(pose_task, tmp_path):

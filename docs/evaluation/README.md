@@ -75,7 +75,7 @@ Commands run in the bench environment ([README](../../README.md)); methods keep 
 
 `evaluate-server` takes Hydra `key=value` arguments; the fields are in [evaluate.yaml](../../conf/evaluation/evaluate.yaml). One call serves one task, one checkpoint and one condition, with its own output and socket. Options that matter:
 
-- `mode=sim|sim-dr`, `backend=mujoco|mjwarp`. MJWarp runs all trajectories as one GPU batch (select the GPU with `CUDA_VISIBLE_DEVICES`); MuJoCo uses a CPU thread pool (`workers`).
+- `mode=sim|sim-dr`, `backend=mujoco|mjwarp`. MJWarp runs all trajectories as one GPU batch (select the GPU with `CUDA_VISIBLE_DEVICES`); MuJoCo uses a CPU thread pool (`workers`). MJWarp's solver storage per world is `mjwarp_capacity`; an overflow ends the run as `physics_error`.
 - `seeds=[...]` or `num_trajectories=N` (seeds `0..N-1`, 10 by default).
 - `training_seed` only labels the checkpoint; the method client chooses the checkpoint.
 - `physics_hz` overrides the task's nominal physics step. Use the same value in `prepare-metrics`, `declare-evaluation --override` and `evaluate-server`.

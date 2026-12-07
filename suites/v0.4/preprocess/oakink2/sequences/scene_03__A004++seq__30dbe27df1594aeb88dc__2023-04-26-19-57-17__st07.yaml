@@ -1,0 +1,86 @@
+# @package _global_
+defaults:
+- /oakink2/oakink2_defaults@_global_
+- /oakink2/objects@_global_:
+  - o02_0202_00001
+  - o02_0202_00002
+- _self_
+profile: scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17__st07
+object_profile:
+- o02_0202_00001
+- o02_0202_00002
+seq_key: scene_03__A004/seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17
+start: 6432
+end: 7353
+# Authored display approximation of glass; used only when the source asset has no texture, material or vertex colors.
+appearance:
+  O02@0202@00001:
+    rgba: [0.82, 0.92, 0.96, 0.38]
+    specular: 0.85
+    shininess: 0.8
+    reflectance: 0.0
+    basis: Pale blue-gray translucent glass approximation for a test tube marked NO_TEXTURE and TRANSPARENT; not a measured source color or refraction model.
+  O02@0202@00002:
+    rgba: [0.82, 0.92, 0.96, 0.38]
+    specular: 0.85
+    shininess: 0.8
+    reflectance: 0.0
+    basis: Pale blue-gray translucent glass approximation for a test tube marked NO_TEXTURE and TRANSPARENT; not a measured source color or refraction model.
+physical:
+  roots:
+  - o02_0202_00001
+  - o02_0202_00002
+  joints: {}
+  scoring_parts:
+  - o02_0202_00001
+  - o02_0202_00002
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  excluded_source_ids:
+  - O02@0011@00003
+  - O02@0204@00001
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands and both test tubes retain their source trajectories as free
+      rigid bodies. The stage starts with the tubes already held; initial grasp
+      establishment is outside this window. No liquid or glass deformation model.
+    annotation_sha256: 181cecf5cfdfd25308dd3c127c7f9d82c273f14dd55855998ba275a6523796da
+    selection: Both program_info interaction objects are scored. The stationary
+      beaker and test-tube rack are background, with no detected endpoint support
+      of either tube in the unsmoothed source preview.
+scene:
+  table:
+    center_xy_m: [-0.025, -0.04]
+    size_xy_m: [0.8, 0.75]
+    height_m: -0.004
+evidence:
+  task:
+    source: OakInk2 program_info
+    stage_index: 7
+    primitive: swap
+    program_key: ((6432, 7353), (6432, 7353))
+    program_sha256: 75c86d111b86c1cc62b94e91d8e9dd18fae1294582c2f5c5848b7a52ae673d3a
+    note: Zero-based JSON entry order; unchanged half-open envelope of both hand
+      intervals. Both tubes are already hand-held at the initial frame.
+  table:
+    source: benchmark_nominal
+    height_candidates_m:
+      O02@0011@00003: -0.00377026986220641
+      O02@0204@00001: -0.0046174555114325555
+    note: Nominal horizontal table inferred from median mesh bottoms of the
+      stationary background beaker and rack over this stage at 30 Hz. Footprint
+      encloses sampled complete-scene bounds with at least 0.15 m margin per side.
+      Source poses are unchanged; this is not a measured table plane.
+  contact:
+    source: benchmark_nominal
+    note: Contact friction inherits scene_defaults.yaml; not measured OakInk2 materials.
+  selection:
+    source: OakInk2 program_info and source endpoint geometry
+    interaction_source_ids:
+    - O02@0202@00001
+    - O02@0202@00002
+    support_source_ids: []
+    note: Both tubes are hand-held at the endpoints. Common preprocessing retains
+      any necessary endpoint support detected on the final processed reference.

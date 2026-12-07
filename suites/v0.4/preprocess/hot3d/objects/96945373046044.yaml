@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '96945373046044'
+      mass_kg: 0.2
+      com_m:
+      - -0.01105594023975918
+      - 0.010188215497698048
+      - -0.000823256595089476
+      inertia_kg_m2:
+      - - 0.0002057923577256555
+        - 1.1111355843987262e-08
+        - 1.2158834255401758e-06
+      - - 1.1111355843987262e-08
+        - 0.0002888452830315624
+        - 3.3921696388965556e-08
+      - - 1.2158834255401758e-06
+        - 3.3921696388965556e-08
+        - 0.00011429651962624852
+      provenance: benchmark_nominal
+      basis: 'food_vegetables: nominal mass based on object category and scale; uniform
+        thin-shell integration over the complete transformed source triangles. Not
+        measured HOT3D dynamics.'
+      source_mesh_sha256: b998ffc8932f1cacac5259ff8d9bbe8b64eb2f112d29ec8263ebb5f187cf0065

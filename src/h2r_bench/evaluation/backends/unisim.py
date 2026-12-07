@@ -17,6 +17,7 @@ from ...preprocess.scene import compiled_parameters as base_parameters
 from ...robots.model import compiled_parameters, joint_addresses, preserve_inertials, verify_parameters
 from ..conditions import BACKENDS
 from ..contacts import ContactSensors, FingerForces, SCHEMA, CAPACITY
+from ..execution_config import resolve_mjwarp_capacity
 
 TRACKED_FIELDS = ("pos", "quat", "linvel", "angvel")  # 13 values per body
 QUATERNION_TOLERANCE = 1e-3  # A pose target's quaternion norm may differ from one by this much.
@@ -135,7 +136,7 @@ class PhysicsBatch:
 
     def __init__(self, task_path, task, simulator, count, output, *, workers=0,
                  observe_contacts=True, observe_robot_robot_contacts=True, movable_com=False,
-                 support_contacts=False, finger_contacts=None):
+                 support_contacts=False, finger_contacts=None, mjwarp_capacity=None):
         import mujoco
         from unisim import create_backend
         from unisim.inspection import mujoco_model_configuration
@@ -223,6 +224,12 @@ class PhysicsBatch:
             if workers > len(available):
                 raise ValueError(f"workers exceeds available CPU affinity ({len(available)})")
             options["cpu_ids"] = available[:workers]
+        if simulator == "mjwarp":
+            # Solver storage per world, set by the bench; an overflow raises on the step it happens instead of
+            # silently dropping contacts or constraints.
+            capacity = resolve_mjwarp_capacity(mjwarp_capacity)
+            options.update(mjwarp_nconmax=capacity["nconmax"], mjwarp_njmax=capacity["njmax"],
+                           mjwarp_overflow_check_interval=1)
         try:
             with preserve_xml_physics() as materialized:
                 self.backend = create_backend(
@@ -240,6 +247,8 @@ class PhysicsBatch:
             self.kinematic_data = mujoco.MjData(model) if simulator == "mujoco" else None
             self.compiled = _verify_model(model, task_path, task, discard_visual=discard_visual)
             self.compiled["unisim_import"] = self.backend.get_import_report().to_dict()
+            if simulator == "mjwarp":
+                self.compiled["mjwarp_capacity"] = {**capacity, "overflow_check_interval": 1}
             self.compiled["contact_observation"] = {"enabled": False}
             if self.contacts is not None:
                 self.compiled["contact_observation"] = {

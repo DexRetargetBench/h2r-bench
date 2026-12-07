@@ -187,6 +187,8 @@ class Episodes:
                 self.streams.append((directory / "physical.jsonl").open("x"))
             self.events = (self.output / "events.jsonl").open("x")
             options = {"workers": evaluation_config["workers"]} if evaluation_config["workers"] else {}
+            if simulator == "mjwarp":
+                options["mjwarp_capacity"] = evaluation_config.get("mjwarp_capacity")  # None: evaluate.yaml
             if not contact_sensing["enabled"]:
                 options["observe_contacts"] = False
             if self.contact_observation_enabled:

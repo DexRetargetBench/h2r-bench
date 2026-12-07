@@ -1,0 +1,19 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s01
+sequence: box_use_01
+profile: s01-box_use_01
+scene:
+  table:
+    center_xy_m: [-0.03, -0.14]
+    size_xy_m: [0.20, 0.20]
+    height_m: 0.9526808154982638
+evidence:
+  table:
+    source: benchmark_sequence_setup
+    scope: full_sequence
+    height_source: derived
+    source_frame: 0
+    note: Retain the finite support for the full sequence. Fix its top at the lowest vertex of both parts in source frame 0, assuming static support.

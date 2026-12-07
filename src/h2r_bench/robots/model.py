@@ -13,12 +13,16 @@ import numpy as np
 from omegaconf import OmegaConf
 
 import h2r_io
-from h2r_io.files import content_hash, sha256, write_json
+from h2r_io.files import content_hash, read_json, sha256, write_json
 from h2r_io.robot import POSE_UNIT, seal_robot
 
+from .. import equivalence
 from ..config import config_directory, hydra_overrides, suite_version_directory, suites_directory
 from ..console import stdout_to_stderr
 
+# Part of every robot recipe. Raise it when a code change makes a recipe produce a different package, so that
+# the result gets a new robot_id; a rebuild that changes a package under its old id is refused.
+REVISION = 1
 SIDES = ("left", "right")
 HAND_FIELDS = {"wrist_body", "wrist_frame_in_body", "arm", "fingers"}
 # Structure: which joints form the base, the body and each hand's arm and fingers, and how each group is
@@ -754,11 +758,14 @@ def prepare_robot(config: dict) -> Path:
     output_root = Path(config["output_root"]).resolve()
     if output_root.is_relative_to(suites_directory().resolve()):
         raise ValueError("Robot output must be outside the suite versions")
-    # The suite version only locates the files: the same robot in two versions is the same package.
-    key = content_hash({"format": h2r_io.robot.FORMAT, "robot": robot, "hands": hands,
-                        "source_manifest_sha256": sha256(source / "manifest.yaml"),
-                        "implementation": sha256(Path(__file__)), "mujoco": version("mujoco")})
-    # The directory name is the recipe identity, so an existing package is found by path alone.
+    # The recipe is the identity of the package (h2r_io.robot): the configuration and the model files, which
+    # the manifest pins. The suite version only locates the files, so the same robot in two versions is the
+    # same package.
+    recipe = content_hash({"format": h2r_io.robot.FORMAT, "revision": REVISION, "robot": robot, "hands": hands,
+                           "source_manifest_sha256": sha256(source / "manifest.yaml")})
+    # How it is built decides when a cached package is stale. The directory name is this key, so an existing
+    # package is found by path alone.
+    key = content_hash({"recipe": recipe, "implementation": sha256(Path(__file__)), "mujoco": version("mujoco")})
     output = output_root / f"{robot['name']}-{'-'.join(hands)}" / key[:12]
     if output.exists():
         h2r_io.load_robot(output)
@@ -784,7 +791,11 @@ def prepare_robot(config: dict) -> Path:
                                                    whole=len(hands) == len(robot["hands"]))
         write_json(staging / "semantics.json", semantics)
         write_json(staging / "compiled.json", compiled_parameters(model, semantics))
-        seal_robot(staging, robot["name"], hands, mjcf="robot.xml", urdf=urdf, hand_urdfs=hand_urdfs)
+        seal_robot(staging, robot["name"], hands, input_key=recipe, mjcf="robot.xml", urdf=urdf,
+                   hand_urdfs=hand_urdfs)
+        earlier = [path for path in sorted(output.parent.iterdir()) if (path / "robot.json").is_file()
+                   and read_json(path / "robot.json").get("input_key") == recipe]
+        equivalence.check_unchanged(staging, earlier, equivalence.robot_changes, "REVISION (robots/model.py)")
         staging.rename(output)
     return output
 

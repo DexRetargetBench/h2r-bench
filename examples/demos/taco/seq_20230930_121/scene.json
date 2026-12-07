@@ -3739,7 +3739,8 @@
     }
   },
   "recipe": {
-    "format": "h2r-demo-v1",
+    "format": "h2r-demo-v2",
+    "revision": 1,
     "dataset": "taco",
     "profile": "seq_20230930_121",
     "task": {
@@ -3761,85 +3762,89 @@
       "mano_RIGHT": "45d60aa3b27ef9107a7afd4e00808f307fd91111e1cfa35afd5c4a62de264767"
     },
     "physical": {
-      "bodies": {
-        "tool": {
-          "source_id": "tool_099",
-          "mass_kg": 0.15,
-          "com_m": [
-            -0.004268587553707164,
-            0.00011367936220698257,
-            -0.0029637726515852397
-          ],
-          "inertia_kg_m2": [
-            [
-              0.0001366630333916714,
-              -1.0021560402643282e-06,
-              -3.6212959444585066e-06
+      "physical": {
+        "bodies": {
+          "tool": {
+            "source_id": "tool_099",
+            "mass_kg": 0.15,
+            "com_m": [
+              -0.004268587553707164,
+              0.00011367936220698257,
+              -0.0029637726515852397
             ],
-            [
-              -1.0021560402643282e-06,
-              0.0001421327731708498,
-              -3.162234846039359e-07
+            "inertia_kg_m2": [
+              [
+                0.0001366630333916714,
+                -1.0021560402643282e-06,
+                -3.6212959444585066e-06
+              ],
+              [
+                -1.0021560402643282e-06,
+                0.0001421327731708498,
+                -3.162234846039359e-07
+              ],
+              [
+                -3.6212959444585066e-06,
+                -3.162234846039359e-07,
+                0.00017398858920897895
+              ]
             ],
-            [
-              -3.6212959444585066e-06,
-              -3.162234846039359e-07,
-              0.00017398858920897895
-            ]
-          ],
-          "provenance": "benchmark_nominal",
-          "source_mesh_sha256": "04a7992719a1ee2beccc9de517d0ff7c5c33f954a3542fb7b9f895bd725554d9",
-          "basis": "Empty rigid cup, approximately 96 x 83 x 71 mm; agent-authored nominal mass based on category and full source mesh dimensions. Uniform thin-shell inertia integrated over all source triangles; not measured dynamics."
+            "provenance": "benchmark_nominal",
+            "source_mesh_sha256": "04a7992719a1ee2beccc9de517d0ff7c5c33f954a3542fb7b9f895bd725554d9",
+            "basis": "Empty rigid cup, approximately 96 x 83 x 71 mm; agent-authored nominal mass based on category and full source mesh dimensions. Uniform thin-shell inertia integrated over all source triangles; not measured dynamics."
+          },
+          "target": {
+            "source_id": "target_022",
+            "mass_kg": 0.25,
+            "com_m": [
+              -0.00014405881119706408,
+              -0.00010162925273404318,
+              0.001164313535992768
+            ],
+            "inertia_kg_m2": [
+              [
+                0.00038144640685679773,
+                -9.529468132525709e-07,
+                1.2884926496501301e-06
+              ],
+              [
+                -9.529468132525709e-07,
+                0.0003839695545647549,
+                2.0381027439318357e-06
+              ],
+              [
+                1.2884926496501301e-06,
+                2.0381027439318357e-06,
+                0.0005792977452143072
+              ]
+            ],
+            "provenance": "benchmark_nominal",
+            "source_mesh_sha256": "35c52d853b85aa521eeadda78abb2bd370975611c8c35cd9a9d4c96746d8418c",
+            "basis": "Empty rigid bowl, approximately 118 x 117 x 70 mm; agent-authored nominal mass based on category and full source mesh dimensions. Uniform thin-shell inertia integrated over all source triangles; not measured dynamics."
+          }
         },
-        "target": {
-          "source_id": "target_022",
-          "mass_kg": 0.25,
-          "com_m": [
-            -0.00014405881119706408,
-            -0.00010162925273404318,
-            0.001164313535992768
-          ],
-          "inertia_kg_m2": [
-            [
-              0.00038144640685679773,
-              -9.529468132525709e-07,
-              1.2884926496501301e-06
-            ],
-            [
-              -9.529468132525709e-07,
-              0.0003839695545647549,
-              2.0381027439318357e-06
-            ],
-            [
-              1.2884926496501301e-06,
-              2.0381027439318357e-06,
-              0.0005792977452143072
-            ]
-          ],
-          "provenance": "benchmark_nominal",
-          "source_mesh_sha256": "35c52d853b85aa521eeadda78abb2bd370975611c8c35cd9a9d4c96746d8418c",
-          "basis": "Empty rigid bowl, approximately 118 x 117 x 70 mm; agent-authored nominal mass based on category and full source mesh dimensions. Uniform thin-shell inertia integrated over all source triangles; not measured dynamics."
+        "roots": [
+          "tool",
+          "target"
+        ],
+        "joints": {},
+        "scoring_parts": [
+          "tool",
+          "target"
+        ],
+        "excluded_source_ids": [],
+        "validation": {
+          "max_fk_position_m": 0.01,
+          "max_fk_rotation_deg": 1.0,
+          "max_table_penetration_m": 0.01
+        },
+        "basis": {
+          "variant": "bimanual_two_rigid_object_motion_reproduction",
+          "selection": "Complete source sequence and both hands; both source objects remain free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation."
         }
       },
-      "roots": [
-        "tool",
-        "target"
-      ],
-      "joints": {},
-      "scoring_parts": [
-        "tool",
-        "target"
-      ],
-      "excluded_source_ids": [],
-      "validation": {
-        "max_fk_position_m": 0.01,
-        "max_fk_rotation_deg": 1.0,
-        "max_table_penetration_m": 0.01
-      },
-      "basis": {
-        "variant": "bimanual_two_rigid_object_motion_reproduction",
-        "selection": "Complete source sequence and both hands; both source objects remain free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation."
-      }
+      "hinge": null,
+      "physics_source": "benchmark_nominal"
     },
     "scene": {
       "timestep_s": 0.0033333333333333335,

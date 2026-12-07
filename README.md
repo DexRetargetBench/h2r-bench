@@ -30,7 +30,7 @@ the bench only needs a controller process that speaks a small socket protocol.
 - **Robot**: a packaged robot: dexterous hands, what carries them, and how each joint is commanded ([docs/robots.md](docs/robots.md)).
 - **Task**: one demo and one robot assembled into one physics model, sealed with a `task_id`; the same for every method.
 - **Suite / case**: the ordered list of tasks every method receives. Each entry is a case: a named slot
-  `<dataset>/<sequence>/<robot>` holding one task. Results are compared by case; the `task_id` confirms the content.
+  `<dataset>/<sequence>/<robot>` holding one task. Results are compared by case; the `task_id` confirms that the task is the same.
 
 ## 📦 Install
 

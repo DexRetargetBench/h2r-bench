@@ -25,7 +25,7 @@ bench 负责任务和评估。你的算法、训练和依赖都留在自己的�
 - **Demo**：预处理后的示范，包括手与物体参考、物体网格和物理场景。
 - **Robot**：打包好的机器人，包括灵巧手、承载它们的部分以及每个关节的控制方式（[docs/robots.md](docs/robots.md)）。
 - **Task**：一个 demo 和一个 robot 装配成的单一物理模型，以 `task_id` 封存；对每个方法都相同。
-- **Suite / case**：每个方法都收到的有序 task 列表。其中每一项是一个 case：名为 `<dataset>/<sequence>/<robot>` 的槽位，装着一个 task。结果按 case 对比，`task_id` 用于确认内容一致。
+- **Suite / case**：每个方法都收到的有序 task 列表。其中每一项是一个 case：名为 `<dataset>/<sequence>/<robot>` 的槽位，装着一个 task。结果按 case 对比，`task_id` 用来确认是同一个 task。
 
 ## 📦 安装
 

@@ -124,6 +124,14 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
     # A locally built suite is checked against the release record case by case.
     check = suite_module.check_suite(first)
     assert check["matching"] == [case.case_id] and check["identical"] and not check["different"] + check["unknown"]
+    assert check["same_code"] and check["same_libraries"] and check["bit_identical"] == [case.case_id]
+    # Ids name recipes: a build with other code or other files has the same ids and is told apart beside them.
+    write_json(path, dict(release, code_sha256="0" * 64, content={case.case_id: "0" * 64}))
+    check = suite_module.check_suite(first)
+    assert check["identical"] and check["same_code"] is False and check["same_libraries"] and check["bit_identical"] == []
+    write_json(path, {key: value for key, value in release.items() if key not in ("code_sha256", "libraries", "content")})
+    check = suite_module.check_suite(first)  # A record of an earlier release holds none of the three.
+    assert check["identical"] and check["same_code"] is check["same_libraries"] is check["bit_identical"] is None
     changed = dict(release, cases={case.case_id: "0" * 64}, suite_id="0" * 64)
     write_json(path, changed)
     check = suite_module.check_suite(first)
@@ -132,7 +140,8 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
     # The same task in another version keeps its task_id; only the suite (its name) differs.
     second = generate("v9.9")
     _, report = suite_module.freeze_suite_version("v9.9", second)
-    assert report == {version: {"shared_tasks": 1, "new_tasks": 0, "shared_robots": 1, "new_robots": 0}}
+    assert report == {version: {"shared_tasks": 1, "new_tasks": 0, "shared_robots": 1, "new_robots": 0,
+                                "changed_tasks": 0}}
     # Content changed after generation is refused.
     (root / version / "release.json").unlink()
     (root / version / "suite/examples.yaml").write_text("changed\n")

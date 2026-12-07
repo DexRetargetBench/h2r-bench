@@ -54,17 +54,18 @@ def verify_files(root, files):
             raise ValueError(f"Missing or changed file: {Path(root).name}/{name}")
 
 
-def read_manifest(root, name, format, identity):
-    """Load a manifest and check its format and identity; `identity` maps the manifest to its id value.
+def read_manifest(root, name, identities):
+    """Load a manifest and check its format and identity.
 
-    Any malformed manifest raises ValueError, so callers need not know the manifest layout.
+    `identities` maps every readable format to its id rule, a function from the manifest to the value the
+    id is the hash of. Any malformed manifest raises ValueError, so callers need not know the manifest layout.
     """
     manifest = read_json(Path(root) / name)
-    key = format.split("-")[1] + "_id"
-    if not isinstance(manifest, dict) or manifest.get("format") != format:
-        raise ValueError(f"Expected {format} in {Path(root).name}/{name}")
+    if not isinstance(manifest, dict) or manifest.get("format") not in identities:
+        raise ValueError(f"Expected {' or '.join(identities)} in {Path(root).name}/{name}")
+    key = manifest["format"].split("-")[1] + "_id"
     with manifest_fields(f"{Path(root).name}/{name}"):
-        expected = content_hash(identity(manifest))
+        expected = content_hash(identities[manifest["format"]](manifest))
     if expected != manifest.get(key):
         raise ValueError(f"Identity changed: {Path(root).name}/{name}")
     return manifest
@@ -77,6 +78,21 @@ def manifest_fields(label):
         yield
     except (KeyError, TypeError, AttributeError) as error:
         raise ValueError(f"Malformed {label}: {type(error).__name__}: {error}") from error
+
+
+def recipe_identity(manifest):
+    """The id rule of demos and robots: the format and the recipe the package was built from.
+
+    `input_key` hashes the recipe: effective settings and the content of every input file. The files of the
+    package are not part of its identity. They differ in the last digits between machines, so two builds of
+    one recipe are the same package; `files` still seals each build against changes.
+    """
+    return {"format": manifest["format"], "input_key": manifest["input_key"]}
+
+
+def content_identity(key):
+    """The id rule of the earlier formats: the whole manifest, with the hash of every file."""
+    return lambda manifest: {name: value for name, value in manifest.items() if name != key}
 
 
 def seal(root, name, manifest, identity):

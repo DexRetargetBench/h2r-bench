@@ -4,9 +4,9 @@ The bench distributes four sealed packages to methods and reads one package back
 
 | Package | Manifest | Format | Content |
 | --- | --- | --- | --- |
-| demo | `demo.json` | `h2r-demo-v1` | Human hand and object references and the nominal physics scene of one sequence |
-| robot | `robot.json` | `h2r-robot-v2` | One robot and its physics model ([robots](robots.md)) |
-| task | `task.json` | `h2r-task-v1` | One demo, one robot and the physics model assembled from them |
+| demo | `demo.json` | `h2r-demo-v2` | Human hand and object references and the nominal physics scene of one sequence |
+| robot | `robot.json` | `h2r-robot-v3` | One robot and its physics model ([robots](robots.md)) |
+| task | `task.json` | `h2r-task-v2` | One demo, one robot and the physics model assembled from them |
 | suite | `suite.json` | `h2r-suite-v1` | An ordered list of tasks |
 | method rollout | `method_rollout.json` | `h2r-method-rollout-v1` | Written by a method: rollouts from its own simulator |
 
@@ -16,7 +16,8 @@ A task holds no method information, control rate or evaluation rule; those are i
 
 - Units are meters, radians and seconds, in the benchmark world frame (z up, gravity along -z).
 - Quaternions are unit `wxyz` with a continuous sign over time.
-- Demo and robot manifests list the sha256 of every file in their package; a task manifest names its demo and robot by id, and a suite manifest its tasks. Each package has a content identity (`demo_id`, `robot_id`, `task_id`, `suite_id`) computed from its manifest; the loader rejects a package whose files or identity do not match. Ids stay the same as long as the content does.
+- A package id (`demo_id`, `robot_id`, `task_id`, `suite_id`) names what the package was built from: the settings and the content of every input file. A task is its demo and its robot, a suite its tasks. The same package therefore has the same id on every machine, although its files differ in their last digits between processors.
+- Demo and robot manifests list the sha256 of every file in their package, and the loader rejects a package whose files do not match. It still reads the earlier formats (`h2r-demo-v1`, `h2r-robot-v2`, `h2r-task-v1`), whose ids also covered the files.
 
 ## demo
 
@@ -106,7 +107,7 @@ Groups and control modes are explained in [robots](robots.md). `h2r_io.joint_rol
   compiled.json    compiled parameters after assembly
 ```
 
-`task.json` holds `task_id`, `demo` and `robot` (each a relative `path` and its id) and the hashes of `scene.xml` and `compiled.json`. Dataset, sequence, hands, duration and nominal step come from the demo. The initial object state is reference frame 0. The robot keeps its own parameters in the assembled scene, except that its collision geometries take the scene's contact parameters other than friction.
+`task.json` holds `task_id`, `demo` and `robot` (each a relative `path` and its id), the `revision` of the assembly and the hashes of `scene.xml` and `compiled.json`. Dataset, sequence, hands, duration and nominal step come from the demo. The initial object state is reference frame 0. The robot keeps its own parameters in the assembled scene, except that its collision geometries take the scene's contact parameters other than friction.
 
 A task inside a suite points to the suite's shared `demos/` and `robots/`; a standalone task has `demo/` and `robot/` subdirectories. `task_id` is the same in both layouts. To take a task out of a suite, use `h2r_io.export_task`; do not copy the directory. To build a standalone task:
 

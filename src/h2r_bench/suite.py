@@ -1,6 +1,7 @@
 """Generate a suite: the ordered task list that every method receives (docs/formats.md)."""
 
 from concurrent.futures import FIRST_EXCEPTION, ProcessPoolExecutor, wait
+from importlib.metadata import PackageNotFoundError, version as installed
 import multiprocessing
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ import tempfile
 from omegaconf import OmegaConf
 
 import h2r_io
-from h2r_io.files import read_json, sha256, write_json
+from h2r_io.files import content_hash, read_json, sha256, write_json
 from h2r_io.suite import seal_suite
 
 from .config import (RELEASE, config_directory, hydra_overrides, suite_version_directory, suite_version_sha256,
@@ -21,6 +22,7 @@ from .console import stdout_to_stderr
 from .evaluation.layout import utc_now
 
 DEFAULT_WORKERS = 8  # Preprocessing processes when not configured, at most the CPU count; each may use several cores.
+LIBRARIES = ("numpy", "scipy", "torch", "smplx", "trimesh", "pillow", "mujoco", "coacd")  # They compute the packages.
 
 
 def _share(source: Path, destination: Path) -> Path:
@@ -60,14 +62,50 @@ def _provenance(suite: dict, version: str) -> dict:
             "sequences_sha256": {dataset: sha256(directory / "preprocess" / dataset / "sequences.yaml")
                                  for dataset in suite["datasets"]},
             "bench_commit": (git("rev-parse", "HEAD") or None) if checkout else None,
-            "bench_dirty": None if status is None else bool(status)}
+            "bench_dirty": None if status is None else bool(status),
+            "code_sha256": code_sha256(), "libraries": libraries()}
 
 
-def _existing(output_root: Path, name: str, suite_id: str) -> Path | None:
-    """The suite directory under `output_root` that already holds `suite_id`, if any."""
+def code_sha256() -> str:
+    """Hash of the Python sources of h2r_bench and h2r_io: the code a suite was built with, whatever the commit."""
+    files = {}
+    for package in (Path(__file__).parent, Path(h2r_io.__file__).parent):
+        files.update({f"{package.name}/{path.relative_to(package).as_posix()}": sha256(path)
+                      for path in sorted(package.rglob("*.py"))})
+    return content_hash(files)
+
+
+def libraries() -> dict:
+    """Installed version of each library that computes the packages (None: not installed)."""
+    def find(name):
+        try:
+            return installed(name)
+        except PackageNotFoundError:
+            return None
+    return {name: find(name) for name in LIBRARIES}
+
+
+def content(suite) -> dict[str, str]:
+    """Per case, one hash over every sealed file of its task, demo and robot.
+
+    Ids name recipes; this tells builds apart. It is equal only for builds that are identical bit for bit,
+    which builds on different processors are not.
+    """
+    hashes = {}
+    for case in suite.cases:
+        task = read_json(case.task / "task.json")
+        files = {name: read_json(case.task / task[name]["path"] / f"{name}.json")["files"] for name in ("demo", "robot")}
+        hashes[case.case_id] = content_hash({**files, "scene": task["scene_sha256"], "compiled": task["compiled_sha256"]})
+    return hashes
+
+
+def _existing(output_root: Path, name: str, staged: Path) -> Path | None:
+    """The suite directory under `output_root` that already holds the staged suite, file for file, if any."""
+    suite = h2r_io.load_suite(staged)
     for path in sorted(output_root.glob(f"*-{name}")):
         manifest = path / "suite.json"
-        if manifest.is_file() and read_json(manifest).get("suite_id") == suite_id:
+        if (path != staged and manifest.is_file() and read_json(manifest).get("suite_id") == suite.suite_id
+                and content(h2r_io.load_suite(path)) == content(suite)):
             return path
     return None
 
@@ -172,8 +210,8 @@ def prepare_suite(config: dict) -> Path:
         created = utc_now()
         manifest = seal_suite(staging, suite["name"], tasks,
                               {**_provenance(suite, version), "created_at": created.isoformat(timespec="seconds")})
-        final = _existing(output_root, suite["name"], manifest["suite_id"])
-        if final:  # The same tasks in the same order were generated before: keep the first directory.
+        final = _existing(output_root, suite["name"], staging)
+        if final:  # The same files were generated before: keep the first directory.
             shutil.rmtree(staging)
             _refresh_provenance(final, manifest["provenance"])
             h2r_io.load_suite(final)
@@ -206,6 +244,10 @@ def overlap(release: dict, others: dict[str, dict]) -> dict[str, dict]:
         shared_tasks, shared_robots = tasks & set(other["cases"].values()), robots & set(other["robots"].values())
         report[version] = {"shared_tasks": len(shared_tasks), "new_tasks": len(tasks - shared_tasks),
                            "shared_robots": len(shared_robots), "new_robots": len(robots - shared_robots)}
+        if "content" in release and "content" in other:  # A shared task whose files differ between the releases.
+            mine = {release["cases"][case]: digest for case, digest in release["content"].items()}
+            theirs = {other["cases"][case]: digest for case, digest in other["content"].items()}
+            report[version]["changed_tasks"] = sum(mine[task] != theirs[task] for task in shared_tasks)
     return report
 
 
@@ -222,12 +264,20 @@ def check_suite(suite_path: Path) -> dict:
     release = read_json(record)
     official = release["cases"]
     built = {case.case_id: case.task_id for case in suite.cases}
+    # Ids name recipes, so they match on any machine. The code and the libraries are compared beside them;
+    # `bit_identical` is information only: builds on different processors differ in their last digits.
+    recorded = {key: release.get(key) for key in ("code_sha256", "libraries", "content")}
+    files = content(suite) if recorded["content"] else {}
     return {"version": version, "official_cases": len(official),
             "matching": sorted(case for case, task in built.items() if official.get(case) == task),
             "different": sorted(case for case, task in built.items() if case in official and official[case] != task),
             "unknown": sorted(case for case in built if case not in official),
             "missing": sorted(case for case in official if case not in built),
-            "identical": suite.suite_id == release["suite_id"]}
+            "identical": suite.suite_id == release["suite_id"],
+            "same_code": recorded["code_sha256"] and suite.provenance.get("code_sha256") == recorded["code_sha256"],
+            "same_libraries": recorded["libraries"] and suite.provenance.get("libraries") == recorded["libraries"],
+            "bit_identical": (sorted(case for case in files if recorded["content"].get(case) == files[case])
+                              if recorded["content"] else None)}
 
 
 def freeze_suite_version(version: str, suite_path: Path) -> tuple[Path, dict]:
@@ -257,7 +307,9 @@ def freeze_suite_version(version: str, suite_path: Path) -> tuple[Path, dict]:
     release = {"format": RELEASE_FORMAT, "suite_version": version, "name": suite.name, "suite_id": suite.suite_id,
                "cases": {case.case_id: case.task_id for case in suite.cases},
                "robots": dict(sorted(robots.items())), "suite_version_sha256": digest,
-               "bench_commit": provenance["bench_commit"], "released_on": utc_now().date().isoformat()}
+               "bench_commit": provenance["bench_commit"], "code_sha256": provenance["code_sha256"],
+               "libraries": provenance["libraries"], "content": content(suite),
+               "released_on": utc_now().date().isoformat()}
     others = released_versions()
     write_json(directory / RELEASE, release)
     return directory / RELEASE, overlap(release, others)

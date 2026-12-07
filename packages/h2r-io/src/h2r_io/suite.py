@@ -44,7 +44,7 @@ def _identity(manifest):
 def load_suite(path):
     """Read the task list; each task is verified when its case is loaded."""
     path = Path(path).resolve()
-    manifest = read_manifest(path, MANIFEST, FORMAT, _identity)
+    manifest = read_manifest(path, MANIFEST, {FORMAT: _identity})
     # Only case_id and task_id are part of the suite identity; the other case fields are read here.
     with manifest_fields(f"{path.name}/{MANIFEST}"):
         cases = tuple(Case(case["case_id"], case["dataset"], case["profile"], case["robot"],

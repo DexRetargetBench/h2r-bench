@@ -37,6 +37,11 @@ def _unprefixed_attachment():
         mujoco.set_mju_user_warning(previous)
 
 
+# Part of every task identity (h2r_io.task). Raise it when a code change makes assemble_scene join the same
+# demo and robot into a different scene, so that the result gets a new task_id.
+REVISION = 1
+
+
 def assemble_scene(demo, robot, output: Path, demo_reference: str, robot_reference: str) -> None:
     """Write `output/scene.xml` and `output/compiled.json` for an h2r_io demo and robot.
 

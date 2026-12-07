@@ -9,7 +9,7 @@ from .demo import Demo, load_demo
 from .files import content_hash, manifest_fields, read_json, read_manifest, sha256, text_hash, write_json
 from .robot import Robot, load_robot
 
-FORMAT = "h2r-task-v1"
+FORMAT = "h2r-task-v2"
 MANIFEST = "task.json"
 SCENE = "scene.xml"
 COMPILED = "compiled.json"
@@ -61,9 +61,22 @@ def _portable(text, demo, robot):  # demo, robot: their paths as written in task
 
 
 def _identity(manifest):
+    """A task is its demo, its robot and the revision of the assembly that joins them.
+
+    The assembled scene is sealed by `scene_sha256` and `compiled_sha256` but is not part of the identity:
+    like the files of a demo, it differs in the last digits between machines.
+    """
+    return {"format": manifest["format"], "demo_id": manifest["demo"]["demo_id"],
+            "robot_id": manifest["robot"]["robot_id"], "revision": manifest["revision"]}
+
+
+def _content_identity(manifest):  # h2r-task-v1: the hashes of the assembled scene as well
     return {"format": manifest["format"], "demo_id": manifest["demo"]["demo_id"],
             "robot_id": manifest["robot"]["robot_id"],
             "scene_sha256": manifest["scene_sha256"], "compiled_sha256": manifest["compiled_sha256"]}
+
+
+IDENTITIES = {FORMAT: _identity, "h2r-task-v1": _content_identity}
 
 
 def _reference(path, relative, root):
@@ -84,12 +97,13 @@ def load_task(path, *, root=None):
     if root is None:
         root = next((parent for parent in path.parents if (parent / "suite.json").is_file()), path)
     root = Path(root).resolve()
-    manifest = read_manifest(path, MANIFEST, FORMAT, _identity)
+    manifest = read_manifest(path, MANIFEST, IDENTITIES)
     # The package paths are outside the task identity: a standalone export changes them.
     with manifest_fields(f"{path.name}/{MANIFEST}"):
         references = {key: manifest[key]["path"] for key in ("demo", "robot")}
         if not all(isinstance(value, str) for value in references.values()):
             raise TypeError("demo and robot paths must be strings")
+        sealed_scene, sealed_compiled = manifest["scene_sha256"], manifest["compiled_sha256"]
     demo = load_demo(_reference(path, references["demo"], root))
     robot = load_robot(_reference(path, references["robot"], root))
     if demo.demo_id != manifest["demo"]["demo_id"] or robot.robot_id != manifest["robot"]["robot_id"]:
@@ -98,8 +112,7 @@ def load_task(path, *, root=None):
     if not set(demo.hand_sides) <= set(robot.hands):
         raise ValueError(f"Robot hands {sorted(robot.hands)} do not include task hands {sorted(demo.hand_sides)}")
     text = (path / SCENE).read_text()
-    if (text_hash(_portable(text, **references)) != manifest["scene_sha256"]
-            or sha256(path / COMPILED) != manifest["compiled_sha256"]):
+    if text_hash(_portable(text, **references)) != sealed_scene or sha256(path / COMPILED) != sealed_compiled:
         raise ValueError("Task scene changed")
     # Every scene resource must be a sealed file of the referenced demo or robot.
     sealed = {f"{references['demo']}/{name}" for name in read_json(demo.path / "demo.json")["files"]}
@@ -110,12 +123,16 @@ def load_task(path, *, root=None):
     return Task(path, manifest["task_id"], demo, robot, read_json(path / COMPILED))
 
 
-def seal_task(path, demo_path, robot_path):
-    """Write task.json next to scene.xml and compiled.json; paths are relative to the task directory."""
+def seal_task(path, demo_path, robot_path, revision):
+    """Write task.json next to scene.xml and compiled.json; paths are relative to the task directory.
+
+    `revision` names the assembly that built the scene; it changes when the same demo and robot would be
+    joined into a different scene.
+    """
     path = Path(path)
     demo_path, robot_path = Path(demo_path).as_posix(), Path(robot_path).as_posix()
     demo, robot = load_demo(path / demo_path), load_robot(path / robot_path)
-    manifest = {"format": FORMAT,
+    manifest = {"format": FORMAT, "revision": revision,
                 "demo": {"path": demo_path, "demo_id": demo.demo_id},
                 "robot": {"path": robot_path, "robot_id": robot.robot_id},
                 "scene_sha256": text_hash(_portable((path / SCENE).read_text(), demo_path, robot_path)),
@@ -136,7 +153,9 @@ def export_task(task, destination):
     (destination / SCENE).write_text(_portable(task.scene_xml.read_text(), manifest["demo"]["path"],
                                                manifest["robot"]["path"]))
     shutil.copyfile(task.path / COMPILED, destination / COMPILED)
-    exported = seal_task(destination, "demo", "robot")
-    if exported["task_id"] != task.task_id:
+    # Only the package paths change, and they are outside the identity of every task format.
+    write_json(destination / MANIFEST, {**manifest, "demo": {**manifest["demo"], "path": "demo"},
+                                        "robot": {**manifest["robot"], "path": "robot"}})
+    if load_task(destination).task_id != task.task_id:
         raise ValueError("Exported task identity changed")
     return destination

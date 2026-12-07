@@ -10,6 +10,6 @@ from .robot import Robot, joint_layout, joint_roles, load_robot
 from .suite import Case, Suite, load_suite
 from .task import Task, export_task, load_task
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Case", "Demo", "Hand", "InteractionObject", "Joint", "Robot", "Suite", "Task",
            "client", "export_task", "joint_layout", "joint_roles", "load_demo", "load_robot", "load_suite", "load_task"]

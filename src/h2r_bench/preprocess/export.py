@@ -12,7 +12,6 @@ from omegaconf import OmegaConf
 from h2r_io.demo import HAND_ARRAYS, seal_demo
 from h2r_io.files import file_hashes, write_json
 
-FORMAT = "h2r-demo-v1"
 SOURCE_FORMAT = "h2r-source-reference-v1"  # A source-only package: reference and reports, no physical scene.
 SOURCE_MANIFEST = "source.json"
 SCENE_KEYS = ("environment", "interaction_objects", "scoring_parts", "parts", "resources", "settings",

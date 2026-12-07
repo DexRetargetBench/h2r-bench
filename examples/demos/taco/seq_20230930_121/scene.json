@@ -3762,6 +3762,7 @@
       "mano_RIGHT": "45d60aa3b27ef9107a7afd4e00808f307fd91111e1cfa35afd5c4a62de264767"
     },
     "physical": {
+      "physics_source": "benchmark_nominal",
       "physical": {
         "bodies": {
           "tool": {
@@ -3843,8 +3844,7 @@
           "selection": "Complete source sequence and both hands; both source objects remain free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation."
         }
       },
-      "hinge": null,
-      "physics_source": "benchmark_nominal"
+      "hinge": null
     },
     "scene": {
       "timestep_s": 0.0033333333333333335,

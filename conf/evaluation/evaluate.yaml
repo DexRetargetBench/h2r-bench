@@ -30,6 +30,13 @@ contact_sensing:
   enabled: true
   include_robot_robot: false  # Excludes contacts within a hand and between the hands
 
+# MJWarp solver storage per world for the bench's own evaluation. Not a physical parameter: a rollout does not depend
+# on it while it suffices, and an overflow ends the run as physics_error instead of dropping contacts or constraints.
+# Methods choose their own for training or planning.
+mjwarp_capacity:
+  nconmax: 512
+  njmax: 1024
+
 physics_hz: null  # Evaluation physics step; null uses the task's nominal step (300 Hz by default). The same for all methods
 
 # Admission rule for the initial robot state a method proposes, the same for all tasks and methods; zero initial

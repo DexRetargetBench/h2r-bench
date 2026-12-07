@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0054_00001:
+      source_id: O02@0054@00001
+      mass_kg: 0.5
+      com_m:
+      - 0.00035233756245611146
+      - 0.03966528819184065
+      - -0.009943207571689133
+      inertia_kg_m2:
+      - - 0.0039147262070802335
+        - -1.7084859589366366e-05
+        - 9.627671477474622e-06
+      - - -1.7084859589366366e-05
+        - 0.00493927295802832
+        - -0.0004905787673678626
+      - - 9.627671477474622e-06
+        - -0.0004905787673678626
+        - 0.002517716101790673
+      provenance: benchmark_nominal
+      basis: whiteboard. Small rigid desktop whiteboard. Uniform thin-shell mass integrated
+        over source triangles; open scan, no volume or collision-hull density estimate.

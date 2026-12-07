@@ -4,6 +4,7 @@ A suite version is a directory `suites/<version>/` that holds every input that d
 
 | Version | Status | `suite_id` | Differences and features |
 | --- | --- | --- | --- |
+| [v0.4](v0.4.md) | In development (testing) | — | v0.2 with MuJoCo default contact friction `[1.0, 0.005, 0.0001]` for objects and robot, ARCTIC waffle iron `s04-waffleiron_use_02` and a stiffer phone hinge (friction loss 0.1) |
 | [v0.2](v0.2.md) | Released 2026-12-06, tag `suite/v0.2`; current | `197443ec…` | v0.1 with finger targets clipped to the joint ranges of the robot model |
 | [v0.1](v0.1.md) | Released 2026-12-04, tag `suite/v0.1` | `fcb932dd…` | First release: 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand; robot `vw_free_sharpa_wave`; finger targets beyond the joint ranges executed as given |
 

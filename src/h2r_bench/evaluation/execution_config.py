@@ -50,6 +50,19 @@ def resolve_initialization(value=None):
     return {"max_penetration_m": float(limit)}
 
 
+def resolve_mjwarp_capacity(value=None):
+    """Bench-owned MJWarp solver storage per world; not a physical condition once it is large enough."""
+    if value is None:
+        from ..config import config_directory
+        value = OmegaConf.to_container(OmegaConf.load(config_directory() / "evaluation/evaluate.yaml").mjwarp_capacity)
+    if not isinstance(value, dict) or set(value) != {"nconmax", "njmax"}:
+        raise ValueError("mjwarp_capacity requires only nconmax and njmax")
+    for key, number in value.items():
+        if type(number) is not int or number <= 0:
+            raise ValueError(f"mjwarp_capacity.{key} must be a positive integer")
+    return dict(value)
+
+
 def check_condition(task, record_hz, metric_spec=None, disturbance=None):
     """Task-dependent checks of an evaluation condition, before any world or output exists.
 

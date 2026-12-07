@@ -1,0 +1,5 @@
+# @package _global_
+defaults:
+  - /oakink2/oakink2_defaults@_global_
+  - _self_
+reference_only: true

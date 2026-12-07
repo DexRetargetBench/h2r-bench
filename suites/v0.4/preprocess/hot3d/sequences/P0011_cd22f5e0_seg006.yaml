@@ -1,0 +1,129 @@
+# @package _global_
+defaults:
+- /hot3d/hot3d_defaults@_global_
+- /hot3d/objects@_global_: '223371871635142'
+- _self_
+profile: P0011_cd22f5e0_seg006
+object_profile: '223371871635142'
+subject: P0011
+sequence: P0011_cd22f5e0_seg006__continuous
+start: 1211
+end: 1428
+selection:
+  variant: continuous_observed_v1
+  clip_id: P0011_cd22f5e0_seg006
+  recording: P0011_cd22f5e0
+  device: aria
+  target_uid: '223371871635142'
+  target_name: mug_white
+  native_range:
+  - 1211
+  - 1428
+  timestamp_bounds_ns:
+  - 55234374859099
+  - 55241574885771
+  source_to_benchmark:
+  - - 0.9963368057191645
+    - 0.08551590243534657
+    - 0.0
+    - 0.0
+  - - -0.08551590243534657
+    - 0.9963368057191645
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.9999999999999999
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  source_checksums:
+    metadata.json: 4386b2807faa4aad9af0c30864e17ea2f56b57a720e6444b213302bf757a6f7e
+    mano_hand_pose_trajectory.jsonl: bf999e069e74fe491d43f6834c3e4f21d51e31f685b0fa1408874973700d99b6
+    dynamic_objects.csv: 675afe2fcdb68df71b78293d33b41b15f9635c1c1c37a111aad9d138e8c987cb
+    headset_trajectory.csv: 7c6119511fd81d3ed95815ca383485715c11c903f947684317b9b50d106b90f6
+  retained_filtered_range:
+  - 1172
+  - 1389
+  crop_reason: Original observed motion window; synthetic endpoint padding omitted.
+  upstream:
+    repo: https://github.com/Holiday-Robot/FlashDexRetarget
+    commit: 6f95e133aa4b7ca6a784eac93725df3de4d41509
+    filtered_range:
+    - 1172
+    - 1389
+    frames_60hz: 473
+    timestamp_bounds_ns:
+    - 55234374859099
+    - 55241574885771
+    source_frame_count: 217
+physical:
+  roots:
+  - target
+  joints: {}
+  scoring_parts:
+  - target
+  excluded_source_ids:
+  - '143541090750632'
+  - '225397651484143'
+  - '4111539686391'
+  - '228358276546933'
+  - '238686662724712'
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.02
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    selection: Both MANO hands and the common target; endpoint supports retained separately.
+      Unrelated recorded objects are excluded.
+scene:
+  table:
+    height_m: -0.461
+    center_xy_m:
+    - -0.6225
+    - -0.51
+    size_xy_m:
+    - 0.315
+    - 0.38
+    thickness_m: 0.02
+  supports:
+    lower_table:
+      pos_m:
+      - -0.51
+      - 0.29
+      - -0.782
+      quat_wxyz:
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      size_m:
+      - 0.26
+      - 0.34
+      - 0.02
+      basis: 'Two finite tabletops: upper target rest bottom about -0.459 m and lower
+        target/holder/marker bottoms about -0.771 m. The upper X edge allows fingers
+        to curl around the mug near the edge; the mug base slightly overhangs while
+        its center remains supported.'
+evidence:
+  task:
+    source: HOT3D v4 and fixed FlashDexRetarget selection
+    note: Continuous observed motion at native timestamps; no synthetic padding.
+  table:
+    source: benchmark_nominal
+    height_candidates_m:
+      '143541090750632': -0.7707244313556744
+      '225397651484143': -0.4593998616806677
+      '223371871635142': -0.4594497495248041
+      '4111539686391': -0.4557942304119265
+      '228358276546933': -0.45651348589692453
+      '238686662724712': -0.769592438191679
+    note: 'Two finite tabletops: upper target rest bottom about -0.459 m and lower
+      target/holder/marker bottoms about -0.771 m. The upper X edge allows fingers
+      to curl around the mug near the edge; the mug base slightly overhangs while
+      its center remains supported. Manually selected finite support geometry, not
+      a measured HOT3D table. Checked against both MANO meshes and the target over
+      every output frame.'

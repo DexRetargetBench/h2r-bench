@@ -50,6 +50,8 @@ def test_count_follows_explicit_seeds_or_default(tmp_path, overrides, seeds):
     (["physics_hz=0"], "physics_hz"),
     (["physics_hz=.inf"], "physics_hz"),
     (["initialization.max_penetration_m=-0.001"], "max_penetration_m"),
+    (["mjwarp_capacity.njmax=0"], "mjwarp_capacity.njmax"),
+    (["+mjwarp_capacity.naconmax=1"], "requires only nconmax and njmax"),
     (["+initialization.warmup_ticks=3"], "initialization requires only max_penetration_m"),
     (["contact_sensing.enabled=0"], "contact_sensing.enabled must be a boolean"),
     (["+contact_sensing.unknown=true"], "requires enabled and include_robot_robot"),

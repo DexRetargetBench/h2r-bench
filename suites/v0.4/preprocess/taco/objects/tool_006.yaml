@@ -1,0 +1,26 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_006
+      mass_kg: 0.08
+      com_m:
+      - -0.0005689015776101743
+      - -0.0003983600607432436
+      - -0.009280092125582276
+      inertia_kg_m2:
+      - - 5.238234939374898e-05
+        - -6.40809949451488e-07
+        - -4.460688322293113e-07
+      - - -6.40809949451488e-07
+        - 0.00010587937433732769
+        - 3.025779084501564e-07
+      - - -4.460688322293113e-07
+        - 3.025779084501564e-07
+        - 8.643146370901765e-05
+      provenance: benchmark_nominal
+      basis: Hand brush including bristles, treated as a rigid object; nominal mass
+        0.08 kg based on category and full source mesh dimensions [0.09899495999999999,
+        0.050058420000000006, 0.0722891] m. Uniform thin-shell inertia integrated
+        over all source triangles; not measured dynamics.
+      source_mesh_sha256: 090551005ffe7a063789add0d1d9b66e2e9d7cc0e57186d17ceb0c01d22fc0a7

@@ -136,14 +136,14 @@ Releases and the dashboard are described in [docs/evaluation/README.md](docs/eva
 
 Everything that decides task content (sequences, their settings, scene physics, robots) belongs to one suite
 version, the directory `suites/<version>/`. Every command that builds demos, robots or suites names its version
-(`suite_version=v0.4`). The current version is `v0.4`, still in testing and not released; the released `v0.1` and
-`v0.2` stay available.
+(`suite_version=v0.4`). The current version is `v0.4`; `v0.1` and `v0.2` stay available.
 Versions and their differences are listed in [docs/suites/](docs/suites/README.md).
 
 ## 💾 Full datasets
 
 Suite `v0.4` has 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand. You build it from the raw datasets;
-the data it needs and how to build it are in [docs/suites/v0.4.md](docs/suites/v0.4.md).
+the data it needs, how to build it and how to check it against the release are in
+[docs/suites/v0.4.md](docs/suites/v0.4.md).
 
 ## 🎯 Scope
 

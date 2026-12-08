@@ -138,6 +138,7 @@ Suite `v0.4` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand �
 | DexMachina | DexMachina: Functional Retargeting for Bimanual Dexterous Manipulation | [🌐 Project](https://project-dexmachina.github.io) · [📄 arXiv](https://arxiv.org/abs/2505.24853) |
 | SPIDER | SPIDER: Scalable Physics-Informed Dexterous Retargeting | [🌐 Project](https://jc-bao.github.io/spider-project/) · [📄 arXiv](https://arxiv.org/abs/2511.09484) |
 | ConTrack | ConTrack: Constrained Hand Motion Tracking with Adaptive Trade-off Control | [🌐 Project](https://www.lyt0112.com/projects/ConTrack) · [📄 arXiv](https://arxiv.org/abs/2606.03177) |
+| TopoRetarget | TopoRetarget: Interaction-Preserving Retargeting for Dexterous Manipulation | [🌐 Project](https://toporetarget2026.github.io/TopoRetarget/) · [📄 arXiv](https://arxiv.org/abs/2606.16272) |
 | CHORD | Learning Dexterous Manipulation Using Contact Wrench Guidance from Human Demonstration | [🌐 Project](https://nvidia-isaac.github.io/video_to_data/chord/) · [📄 arXiv](https://arxiv.org/abs/2607.00033) |
 | REGRIND | A Minimalist Retargeting-Guided Reinforcement Learning Recipe for Dexterous Manipulation | [🌐 Project](https://www.yunhaifeng.com/REGRIND/) · [📄 arXiv](https://arxiv.org/abs/2607.11874) |
 | FlashDexRetarget | FlashDexRetarget: Accelerating Dexterous Manipulation Data Generation through Multi-Motion Retargeting | [🌐 Project](https://holiday-robot.github.io/FlashDexRetarget/) · [📄 arXiv](https://arxiv.org/abs/2610.01849) |
@@ -145,6 +146,7 @@ Suite `v0.4` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand �
 | DexMimic | DexMimic: A Generalist Dexterous Hand-Object Tracking Policy via Value-Guided Reset Allocation | [🌐 Project](https://zhexiluo.github.io/DexMimic/) · [📄 arXiv](https://arxiv.org/abs/2610.19089) |
 | DexLink | DexLink: Synthesizing Dexterous Behaviors from Chained Hand-Object Poses | [🌐 Project](https://dex-link.github.io/) · [📄 arXiv](https://arxiv.org/abs/2611.34936) |
 | Dexify | Dexify: Dexterous Hand-Object Retargeting Made Easy with a Differentiable World Model | [🌐 Project](https://sanbens.github.io/dexify/) · [📄 arXiv](https://arxiv.org/abs/2611.41056) |
+| Toccata | Toccata: Scaling Dexterous Hand-Object Tracking with Physics Simulation Gradients | [📄 arXiv](https://arxiv.org/abs/2612.06199) |
 
 ## 🗂️ 仓库结构
 

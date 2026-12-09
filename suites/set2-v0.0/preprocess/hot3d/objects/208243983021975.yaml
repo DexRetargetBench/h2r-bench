@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '208243983021975'
+      mass_kg: 0.2
+      com_m:
+      - -0.008811282094240255
+      - 0.0741785748336828
+      - 8.001149624993751e-05
+      inertia_kg_m2:
+      - - 0.00038065145342657393
+        - -9.097657110051354e-05
+        - -0.00019015601392246754
+      - - -9.097657110051354e-05
+        - 0.0006215838538783122
+        - -3.280619998078159e-05
+      - - -0.00019015601392246754
+        - -3.280619998078159e-05
+        - 0.0007170454301963988
+      provenance: benchmark_nominal
+      basis: 'dino_toy: nominal mass based on object category and scale; uniform thin-shell integration over the
+        complete transformed source triangles. Not measured HOT3D dynamics.'
+      source_mesh_sha256: b5354f0785c6a4b97dcadb3fe2622e9dc7e2c794bd69d648b72482dc7bdb8e0a

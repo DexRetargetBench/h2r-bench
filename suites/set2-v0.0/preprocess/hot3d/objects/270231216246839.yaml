@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '270231216246839'
+      mass_kg: 0.06
+      com_m:
+      - -0.032673556798497205
+      - 0.018786457625251912
+      - -0.016919582485676606
+      inertia_kg_m2:
+      - - 0.00018262012660228926
+        - 2.8373749276356788e-05
+        - -0.0002514007773707016
+      - - 2.8373749276356788e-05
+        - 0.0006085861621879861
+        - 1.707711945657888e-05
+      - - -0.0002514007773707016
+        - 1.707711945657888e-05
+        - 0.00043994928612050584
+      provenance: benchmark_nominal
+      basis: 'spatula_red: nominal mass based on object category and scale; uniform
+        thin-shell integration over the complete transformed source triangles. Not
+        measured HOT3D dynamics.'
+      source_mesh_sha256: bc8d0eb8f1525ee9ab39b00a197980f14ffce1b7d83531373e62696f28c18852

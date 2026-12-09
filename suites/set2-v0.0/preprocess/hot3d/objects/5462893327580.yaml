@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '5462893327580'
+      mass_kg: 0.17
+      com_m:
+      - 0.000897705557398906
+      - 8.678092631154783e-05
+      - -0.002282288813819411
+      inertia_kg_m2:
+      - - 0.0003835196803524273
+        - 2.516062866127141e-07
+        - 3.3784875759284212e-06
+      - - 2.516062866127141e-07
+        - 0.0004683014376753571
+        - -1.1585771134754156e-06
+      - - 3.3784875759284212e-06
+        - -1.1585771134754156e-06
+        - 9.008974418452722e-05
+      provenance: benchmark_nominal
+      basis: 'cellphone: nominal mass based on object category and scale; uniform thin-shell integration over the
+        complete transformed source triangles. Not measured HOT3D dynamics.'
+      source_mesh_sha256: f5548e475296967ad9797bc51fa23738648c2def23082dce6fd300c271439b69

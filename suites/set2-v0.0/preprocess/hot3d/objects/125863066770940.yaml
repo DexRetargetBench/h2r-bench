@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '125863066770940'
+      mass_kg: 0.5
+      com_m:
+      - -0.0030246085744231876
+      - 0.08970520653196973
+      - 0.0008863066709536229
+      inertia_kg_m2:
+      - - 0.002068499686464066
+        - 4.660141966930995e-06
+        - -2.536869699895067e-06
+      - - 4.660141966930995e-06
+        - 0.0006972657104748385
+        - -1.84535969110706e-05
+      - - -2.536869699895067e-06
+        - -1.84535969110706e-05
+        - 0.002043816434811856
+      provenance: benchmark_nominal
+      basis: 'carton_milk: nominal mass based on object category and scale; uniform thin-shell integration over
+        the complete transformed source triangles. Not measured HOT3D dynamics.'
+      source_mesh_sha256: e1ce5b89e7021b9c9cc6f5a63e895c6c5fc1519fdaedb213d3199b74d48daacc

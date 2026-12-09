@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '4111539686391'
+      mass_kg: 0.6
+      com_m:
+      - 0.011207535662149055
+      - 0.15717210903786397
+      - -0.010890717538766878
+      inertia_kg_m2:
+      - - 0.0070240221067895715
+        - -9.937310175178434e-05
+        - 8.854688143449106e-05
+      - - -9.937310175178434e-05
+        - 0.0018100856332666075
+        - 0.00020417519565360748
+      - - 8.854688143449106e-05
+        - 0.00020417519565360748
+        - 0.006876360748994533
+      provenance: benchmark_nominal
+      basis: 'flask: nominal mass based on object category and scale; uniform thin-shell integration over the complete
+        transformed source triangles. Not measured HOT3D dynamics.'
+      source_mesh_sha256: 7ab52011f82f60e5d06b5582cd874bf6a7b0288489fe3827aec0829dfee71399

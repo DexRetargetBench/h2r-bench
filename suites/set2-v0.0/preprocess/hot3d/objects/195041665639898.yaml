@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '195041665639898'
+      mass_kg: 0.4
+      com_m:
+      - -0.015617617767509166
+      - 0.0879723368194175
+      - 0.0009729282983263757
+      inertia_kg_m2:
+      - - 0.0032884488020186575
+        - 0.00025720287288771176
+        - 1.1112494782535193e-08
+      - - 0.00025720287288771176
+        - 0.00199441954417869
+        - -8.29976752522403e-06
+      - - 1.1112494782535193e-08
+        - -8.29976752522403e-06
+        - 0.003156523043916261
+      provenance: benchmark_nominal
+      basis: 'birdhouse_toy: nominal mass based on object category and scale; uniform thin-shell integration over
+        the complete transformed source triangles. Not measured HOT3D dynamics.'
+      source_mesh_sha256: 6eb0b38d85d00866bfc5d73e3cdfb40ce354e4e34e92b3c32a00b51acd7670b4

@@ -1,0 +1,41 @@
+# @package _global_
+defaults:
+  - /../physics@scene: mujoco
+  - _self_
+
+object_scales: {}  # source object ID -> uniform scale about the local origin; objects not listed keep 1.0.
+scene:
+  gravity_m_s2: [0.0, 0.0, -9.81]
+  contact:
+    # Contact friction of objects, table and supports; robot geoms use physics.contact_friction of the robot
+    # configuration, and a contact takes the larger of the two. Both are the MuJoCo defaults.
+    friction: [1.0, 0.005, 0.0001]
+  table:
+    center_xy_m: [0.0, 0.0]
+    size_xy_m: [1.0, 1.0]
+    height_m: null  # Each sequence must give the table top height explicitly (dataset coordinates).
+    thickness_m: 0.02
+    # Table top height in task coordinates: the whole scene (hands, objects, table, supports) is translated along z
+    # so that the top at height_m lands here; the translation is recorded in the demo recipe (scene_offset_m).
+    # The nominal ground of DexterHand is placed here as well.
+    top_height_m: 0.75
+  floor: true  # The ground plane at z=0, below the common table height
+  supports: {}  # name -> pos_m, quat_wxyz, size_m (full dimensions), basis
+  collision:
+    recipe: coacd_detailed_v1
+    seed: 1
+    threshold: 0.02
+    max_convex_hull: 24
+    preprocess_mode: auto
+    preprocess_resolution: 50
+    resolution: 3000
+    mcts_nodes: 40
+    mcts_iterations: 200
+    mcts_max_depth: 5
+    pca: false
+    merge: true
+    decimate: true
+    max_ch_vertex: 64
+    extrude: false
+    extrude_margin: 0.01
+    apx_mode: ch

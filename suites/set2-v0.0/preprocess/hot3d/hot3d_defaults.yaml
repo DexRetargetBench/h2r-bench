@@ -1,0 +1,55 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: hot3d
+profile: null
+object_profile: null
+subject: null
+sequence: null
+reference_only: false
+segment: null  # an automatically selected segment (preprocess/hot3d/segments/segments.jsonl); see hot3d/segments.py
+input:
+  hot3d_root: ${oc.env:H2R_HOT3D_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+physical: null
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Explicit nominal HOT3D physics, not measured dynamics.
+selection:
+  variant: continuous_observed_v1
+  clip_id: null
+  recording: null
+  device: null
+  target_uid: null
+  target_name: null
+  native_range: []
+  timestamp_bounds_ns: []
+  source_to_benchmark: []
+  source_checksums:
+    metadata.json: null
+    mano_hand_pose_trajectory.jsonl: null
+    dynamic_objects.csv: null
+    headset_trajectory.csv: null
+  retained_filtered_range: []
+  crop_reason: null
+  upstream:
+    repo: https://github.com/Holiday-Robot/FlashDexRetarget
+    commit: 6f95e133aa4b7ca6a784eac93725df3de4d41509
+    # Provenance of the upstream anchors; not the benchmark processing recipe.
+    segment:
+      tip_contact: 0.02
+      link_contact: 0.01
+      gap_frames: 15
+      min_frames: 30
+      pad_frames: 10
+      modes: [B]
+    output_hz: 60
+    max_obj_rot_step_deg: 181
+    filtered_range: []
+    frames_60hz: null
+    timestamp_bounds_ns: []
+    source_frame_count: null

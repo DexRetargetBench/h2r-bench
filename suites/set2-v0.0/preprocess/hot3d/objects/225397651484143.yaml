@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '225397651484143'
+      mass_kg: 0.05
+      com_m:
+      - 5.846474142273302e-05
+      - 0.009970083942274258
+      - 0.032944654874652285
+      inertia_kg_m2:
+      - - 0.0004131898892839168
+        - -1.8441814869130737e-08
+        - -1.9571227967715822e-07
+      - - -1.8441814869130737e-08
+        - 0.0004216639437605999
+        - -5.600825618751484e-06
+      - - -1.9571227967715822e-07
+        - -5.600825618751484e-06
+        - 1.1037558622631252e-05
+      provenance: benchmark_nominal
+      basis: 'spoon_wooden: nominal mass based on object category and scale; uniform thin-shell integration over
+        the complete transformed source triangles. Not measured HOT3D dynamics.'
+      source_mesh_sha256: 03554445ec87ee6dc62ae789015c51fa7a4f4f6802f3b87bc9ce090775620854

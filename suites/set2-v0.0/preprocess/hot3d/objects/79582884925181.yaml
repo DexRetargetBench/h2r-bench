@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '79582884925181'
+      mass_kg: 0.15
+      com_m:
+      - -0.014354890333204518
+      - 0.08049448305173404
+      - -0.002045246467306881
+      inertia_kg_m2:
+      - - 0.0012790852078802826
+        - -3.4793349328821704e-06
+        - 2.402056719865621e-06
+      - - -3.4793349328821704e-06
+        - 0.00010363333211879438
+        - -1.8138836186201748e-06
+      - - 2.402056719865621e-06
+        - -1.8138836186201748e-06
+        - 0.0012467411569692267
+      provenance: benchmark_nominal
+      basis: 'potato_masher: nominal mass based on object category and scale; uniform
+        thin-shell integration over the complete transformed source triangles. Not
+        measured HOT3D dynamics.'
+      source_mesh_sha256: ac73e2a40713a3a0241e6660a21b927c5c645b774dc7a0bef3a7d15602555928

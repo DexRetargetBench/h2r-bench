@@ -97,6 +97,9 @@ def test_real_contacts_are_forwarded_and_unavailable_is_not_empty(batch):
     assert message["episodes"][0]["contacts"]["records"] == batch.state["contacts"][0]
     assert message["episodes"][1]["contacts"] == {"solve_tick": None, "records": []}
     batch.log_frames(encode(message))
+    assert not (batch.output / "contact_observations.jsonl").exists()  # The debugging log is off by default.
+    batch.log_contact_observations = True
+    batch.log_frames(encode(message))
     saved = json.loads((batch.output / "contact_observations.jsonl").read_text())
     assert saved == message
     assert not (batch.output / "controller_observations.jsonl").exists()
@@ -104,7 +107,7 @@ def test_real_contacts_are_forwarded_and_unavailable_is_not_empty(batch):
 
 def test_observation_logs_append_the_exact_payload(batch):
     payload = encode(batch.frames())
-    batch.contact_requested = True
+    batch.contact_requested = batch.log_contact_observations = True
     batch.observations = [None, None]  # DR-perturbed controller observations are logged too.
     batch.log_frames(payload)
     batch.log_frames(payload)

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from .execution_config import validate_training_seed
-from .layout import utc_now
+from .layout import bench_source, utc_now
 from .metrics import ACCELERATION, CONTACT, JERK, UNITS, metric
 from .reporting import (AGGREGATION_POLICY, FORMAT, METRIC_GROUPS, checkpoint_metadata, file_sha256,
                         read_evaluation_set, seed_name, sequence_label, write_report)
@@ -326,6 +326,7 @@ def summarize_set(manifest_path, output):
                   "protocol_id": spec["protocol_id"], "parameters": spec["parameters"],
                   "reference": {k: spec["reference"][k] for k in ("dataset", "profile")},
                   "recorded_metric_spec_id": run.get("metric_spec_id"),
+                  "bench": run.get("bench"),  # None for runs made before the bench recorded its commit
                   "run_sha256": file_sha256(paths["run"] / "run.json") if (paths["run"] / "run.json").is_file() else None}
         build, shared_build = paths.get("build_record"), paths.get("shared_build_record")
         with located(entry):
@@ -389,7 +390,7 @@ def summarize_set(manifest_path, output):
             paired.append({**labels, **paired_motion(rows, methods, JERK, "missing_jerk_cases")})
             paired_acceleration.append({**labels, **paired_motion(rows, methods, ACCELERATION, "missing_acceleration_cases")})
             paired_contact.append({**labels, **paired_motion(rows, methods, CONTACT, "missing_contact_cases")})
-    report = {"format": FORMAT, "created_at": utc_now().isoformat(), "report_id": output.name,
+    report = {"format": FORMAT, "created_at": utc_now().isoformat(), "report_id": output.name, "bench": bench_source(),
               "batch_id": output.parent.parent.name if output.parent.name == "reports" else None,
               "aggregation_policy": AGGREGATION_POLICY, "metric_groups": METRIC_GROUPS,
               "evaluation_set": {**manifest, "entries": saved_entries},

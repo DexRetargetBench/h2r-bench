@@ -29,6 +29,7 @@ record_hz: 30  # Physical recording grid shared by all methods (first and last t
 contact_sensing:
   enabled: true
   include_robot_robot: false  # Excludes contacts within a hand and between the hands
+  log_observations: false  # Also log every frame sent to the controller (contact_observations.jsonl); large, for debugging
 
 # MJWarp solver storage per world for the bench's own evaluation. Not a physical parameter: a rollout does not depend
 # on it while it suffices, and an overflow ends the run as physics_error instead of dropping contacts or constraints.

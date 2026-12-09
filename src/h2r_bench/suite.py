@@ -158,19 +158,19 @@ def _preprocess(settings: list[dict], workers: int) -> list[Path]:
 def prepare_suite(config: dict) -> Path:
     """Preprocess every selected sequence, pair it with each robot and seal the ordered task list.
 
-    Order: datasets as configured, sequences as listed in each dataset's `included` (or the explicit
-    list), robots as configured. Any sequence that fails preprocessing or admission fails the suite.
+    Order: datasets as configured, sequences as listed in each dataset's `included`, its segment list
+    (`segments`) or the explicit list, robots as configured. Any sequence that fails preprocessing or admission fails the suite.
     Sequences are preprocessed in up to `workers` processes (null: the CPU count, at most 8); robots and
     tasks follow in order.
     """
     from .evaluation.task import prepare_task
-    from .preprocess.config import profile_config, sequence_groups
+    from .preprocess.config import SEGMENT_LIST, profile_config, segment_records, sequence_groups
     from .robots.model import compose_config as robot_config, prepare_robot
 
     if (set(config) != {"suite_version", "suite", "output_root", "work_root", "overrides", "workers"}
-            or set(config["suite"]) != {"name", "robots", "datasets"}):
-        raise ValueError("prepare-suite accepts suite_version, suite {name, robots, datasets}, output_root, "
-                         "work_root, overrides and workers")
+            or not {"name", "robots", "datasets"} <= set(config["suite"]) <= {"name", "title", "robots", "datasets"}):
+        raise ValueError("prepare-suite accepts suite_version, suite {name, title (optional), robots, datasets}, "
+                         "output_root, work_root, overrides and workers")
     version = config["suite_version"]
     suite_version_directory(version)
     workers = config["workers"]
@@ -190,6 +190,12 @@ def prepare_suite(config: dict) -> Path:
             profiles = selection
             if selection == "included":
                 profiles = sequence_groups(version, dataset)["included"]
+            elif selection == SEGMENT_LIST:  # every included segment of the dataset's segment list
+                profiles = [name for name, record in segment_records(version, dataset).items()
+                            if record["status"] == "included"]
+                if not profiles:
+                    raise ValueError(f"{version} has no included segments of {dataset}; author its segment list "
+                                     f"(preprocess/{dataset}/{SEGMENT_LIST}/) first")
             sequences.extend((dataset, profile) for profile in profiles)
         settings = [OmegaConf.to_container(profile_config(version, dataset, profile,
                                                           [f"output_root={work}", *config["overrides"]]),

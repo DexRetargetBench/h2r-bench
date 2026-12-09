@@ -53,6 +53,7 @@ The configuration is in `suites/<version>/preprocess/`:
 | `<dataset>/sequences/<profile>.yaml` | One sequence: window, table, supports, object physics, evidence |
 | `<dataset>/objects/` | Reusable nominal physics per object (all datasets except ARCTIC) |
 | `<dataset>/sequences.yaml` | The `included` sequences |
+| `<dataset>/segments/` | A segment list of automatically selected segments, with the rules in `<dataset>/segments.yaml` (HOT3D, in development) |
 
 Each layer writes only its differences from the one above it. Only `included` sequences can be preprocessed (except OakInk2 `profile=source`), and the `included` sequences of the five datasets form the default suite. In a sequence YAML, `task.hand_sides` lists the hands that take part (a non-participating hand is not scored), `scene.table` gives the table top in dataset coordinates (the scene is then shifted to the common table height), and `object_scales` scales objects uniformly. When a sequence is first added, an agent fills in its YAML from the recording and short tests and records the reasoning under `evidence`; the dataset pages say what each dataset needs.
 

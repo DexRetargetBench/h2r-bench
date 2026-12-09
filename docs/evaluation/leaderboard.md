@@ -81,13 +81,15 @@ seed. The maintainers time each command with `time-stage`, put the new checkpoin
 and evaluate them as for Bench-evaluated. They post the comparison with the submitted results, overall and per
 dataset, in the issue; the tier is granted when the authors accept it.
 
-## Official entries and reproductions
+## Contributors
 
-An entry submitted by the authors of a method, or confirmed by them in the submission issue, is the official entry
-of that method. Anyone else may submit a **reproduction**: it follows the same steps, its code must be public, and
-the page shows it as "reproduced by" the submitter. Before a reproduction is listed, the maintainers notify the
-method's authors in the submission issue. The maintainers may add reproductions of their own, and withdraw them
-once the method has an official entry. Any tier applies to both.
+Each entry names its **contributor**: who integrated the method with the bench, trained it and submitted the
+result. An entry from the method's authors, or confirmed by them in the submission issue, is the method's official
+entry. Anyone else may submit a reproduction, shown under their name; the maintainers' own entries are shown as
+**Bench Team**. Publishing the code is encouraged but not required. Before a reproduction is listed, the maintainers
+notify the method's authors in the submission issue. Entries of one method by different contributors stay side by
+side, each under its own `--method` identity and ranked on its own. The contributor says who made the entry, the
+tier how far it was verified; any tier applies to any contributor.
 
 ## Maintainers
 

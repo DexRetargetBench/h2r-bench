@@ -117,7 +117,7 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 
 ## 🏷️ Suite 版本
 
-决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。当前版本是 `v0.4`，`v0.1` 和 `v0.2` 仍可使用。各版本及其区别见 [docs/suites/](docs/suites/README.md)。
+决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。当前版本是 `v0.4`，`v0.1` 和 `v0.2` 仍可使用。新版本按任务集命名，即 `set<N>-v<主>.<次>`；`v0.1` 到 `v0.4` 是 set1 的版本。各版本及其区别见 [docs/suites/](docs/suites/README.md)。
 
 ## 💾 完整数据集
 

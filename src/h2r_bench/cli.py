@@ -190,6 +190,9 @@ def main():
     checked.add_argument("--suite", type=Path, required=True, help="The released suite the submission was evaluated on")
     checked.add_argument("--output", type=Path, required=True,
                          help="Directory to unpack into; the check and its re-scored report go to <output>/check")
+    checked.add_argument("--replay", action="store_true",
+                         help="Also re-run every MuJoCo rollout from its recorded controller requests (CPU, minutes per case)")
+    checked.add_argument("--workers", type=int, default=4, help="Rollouts replayed at a time (default: 4)")
     results = parsers["view-evaluation-results"]
     results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
     results.add_argument("--releases", type=Path, default=Path("runs/results"),
@@ -343,7 +346,8 @@ def main():
             print(f"{args.output}: {len(manifest['files'])} files, {args.output.stat().st_size / 2**20:.0f} MiB")
         elif args.command == "check-submission":
             from .evaluation.submission import check_submission
-            results = check_submission(args.package, args.suite, args.output)
+            results = check_submission(args.package, args.suite, args.output, replay=args.replay,
+                                       workers=args.workers)
             width = max(len(r["check"]) for r in results)
             for r in results:
                 print(f"{r['status'].upper():4}  {r['check']:{width}}  {r['detail']}")

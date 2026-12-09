@@ -10,8 +10,9 @@ package is unpacked. Metric specs and tasks are not packed: the checker rebuilds
 
 `check_submission` unpacks a package and reports one result per check: the file list, the bench commit of every run,
 completeness against the release and its suite version, the metric specs rebuilt from the local suite, the cells
-re-scored from the rollouts, and the checkpoint verification of the build records. Re-scoring writes an ordinary
-report, which can fill a leaderboard release.
+re-scored from the rollouts, optionally a replay of every MuJoCo rollout from its recorded controller requests, and
+the checkpoint verification of the build records. Re-scoring writes an ordinary report, which can fill a
+leaderboard release.
 """
 
 import hashlib
@@ -189,8 +190,86 @@ def episode_metrics(report):
     return result
 
 
-def check_submission(package, suite, output):
-    """Unpack `package` into `output` and check it against `suite`; return the list of check results."""
+def same_arrays(a, b):
+    """Whether two .npz files hold the same arrays, bit for bit."""
+    import numpy as np
+
+    with np.load(a) as x, np.load(b) as y:
+        return set(x.files) == set(y.files) and all(
+            x[k].dtype == y[k].dtype and x[k].shape == y[k].shape and np.array_equal(x[k], y[k], equal_nan=x[k].dtype.kind in "fc")
+            for k in x.files)
+
+
+def replay_run(run, task, spec, output, *, timeout_s=600.0):
+    """Re-run a MuJoCo rollout with the controller requests it recorded and compare its states.
+
+    The server runs the bench's default condition on the run's seeds; the requests in `events.jsonl` are sent in
+    order, each answered by the frames the recorded controller saw. Returns None when every seed's
+    `physical.npz` is identical, else what differs.
+    """
+    import sys
+    import time
+
+    from h2r_io.client import receive, send
+
+    from .conditions import CONDITION_FIELDS
+    from .task import load_task
+
+    recorded = json.loads((run / "run.json").read_text())
+    nominal = load_task(task)[1]["dt_s"]
+    overrides = [f"task={task}", f"spec={spec}", "mode=sim", "backend=mujoco", f"output={output}",
+                 f"seeds=[{','.join(str(s) for s in recorded['seeds'])}]", "video.enabled=false",
+                 f"training_seed={'null' if recorded.get('training_seed') is None else recorded['training_seed']}",
+                 f"timeout_s={timeout_s}"]
+    if abs(nominal - recorded["dt_s"]) > 1e-12:
+        overrides.append(f"physics_hz={1 / recorded['dt_s']!r}")
+    with tempfile.TemporaryDirectory(prefix="h2r-replay-") as sockets:
+        socket_path = Path(sockets) / "replay.sock"
+        server = subprocess.Popen([sys.executable, "-c", "from h2r_bench.cli import main; main()", "evaluate-server",
+                                   *overrides, f"socket={socket_path}"],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        try:
+            while not socket_path.exists():
+                if server.poll() is not None:
+                    return f"the server stopped: {server.stderr.read().strip().splitlines()[-1:]}"
+                time.sleep(0.2)
+            import socket
+            with socket.socket(socket.AF_UNIX) as stream:
+                stream.connect(str(socket_path))
+                receive(stream)  # hello
+                frames = None
+                with open(run / "events.jsonl") as events:
+                    for line in events:
+                        if frames is not None and frames.get("done"):
+                            return "the replay ended before the recorded requests"
+                        send(stream, json.loads(line))
+                        frames = receive(stream)
+                if frames is None or not frames.get("done"):
+                    return "the recorded requests ended before the episodes"
+        except (OSError, EOFError, ValueError) as error:
+            return f"{type(error).__name__}: {error}"
+        finally:
+            try:
+                server.wait(timeout=timeout_s)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+    replayed = json.loads((output / "run.json").read_text())
+    differing = [k for k in CONDITION_FIELDS if replayed.get(k) != recorded.get(k)]
+    if differing:
+        return f"the run was made under another condition ({', '.join(differing)})"
+    seeds = [f"seed-{seed}" for seed in recorded["seeds"]
+             if (run / f"seed-{seed}" / "physical.npz").is_file() or (output / f"seed-{seed}" / "physical.npz").is_file()]
+    changed = [s for s in seeds if not ((run / s / "physical.npz").is_file() and (output / s / "physical.npz").is_file()
+                                         and same_arrays(run / s / "physical.npz", output / s / "physical.npz"))]
+    return f"states differ on {', '.join(changed)}" if changed else None
+
+
+def check_submission(package, suite, output, *, replay=False, workers=4):
+    """Unpack `package` into `output` and check it against `suite`; return the list of check results.
+
+    `replay` also re-runs every MuJoCo rollout from its recorded controller requests (`workers` at a time).
+    """
     import h2r_io
 
     from .aggregate import summarize_set
@@ -315,6 +394,29 @@ def check_submission(package, suite, output):
     else:
         note("re-scoring", "warn", f"scored with other scoring code than this bench: {len(differing)} of {len(keys)} "
                                    f"episodes differ; use the re-scored report {rescored}")
+
+    if replay:
+        from concurrent.futures import ThreadPoolExecutor
+
+        runs = [(cell, entries[i]) for i, cell in enumerate(cells)]
+        skipped = [cell for cell, _ in runs if cell["entry"]["simulator"] != "mujoco"]
+        runs = [(cell, entry) for cell, entry in runs if cell["entry"]["simulator"] == "mujoco"]
+        (work / "replay").mkdir()
+
+        def one(item):
+            cell, entry = item
+            return cell["record"]["case_id"], replay_run(cell["run"], Path(entry["task"]), Path(entry["spec"]),
+                                                         work / "replay" / cell["run"].name)
+
+        with ThreadPoolExecutor(max(1, workers)) as pool:
+            failures = [(case, why) for case, why in pool.map(one, runs) if why]
+        detail = (f"{len(runs) - len(failures)} of {len(runs)} rollouts reproduced bit for bit from their recorded "
+                  "controller requests")
+        if failures:
+            detail += "; " + "; ".join(f"{case}: {why}" for case, why in failures[:5])
+        if skipped:
+            detail += f"; {len(skipped)} MJWarp rollouts not replayed"
+        note("replay", "fail" if failures else "pass", detail)
 
     # Build records: the latest successful training artifact against the evaluated checkpoint.
     builds = [source["resources"]["build"] for source in report["inputs"] if source.get("evaluation_mode") != METHOD_SIM]

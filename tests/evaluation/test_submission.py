@@ -84,3 +84,18 @@ def test_a_derived_release_adds_method_columns(tmp_path):
     assert spec["methods"] == ["method-a", "method-b"] and spec["conditions"][0]["methods"] == ["method-a", "method-b"]
     with pytest.raises(ValueError, match="not already in"):
         derive_release(source, "again", methods=["method-a"])
+
+
+def test_replayed_states_must_match_bit_for_bit(tmp_path):
+    import numpy as np
+
+    from h2r_bench.evaluation.submission import same_arrays
+
+    states = np.array([[0.1, np.nan], [0.3, 0.4]])
+    np.savez(tmp_path / "a.npz", q=states, tick=np.arange(2))
+    np.savez(tmp_path / "b.npz", q=states.copy(), tick=np.arange(2))
+    np.savez(tmp_path / "c.npz", q=np.nextafter(states, 1), tick=np.arange(2))
+    np.savez(tmp_path / "d.npz", q=states)
+    assert same_arrays(tmp_path / "a.npz", tmp_path / "b.npz")
+    assert not same_arrays(tmp_path / "a.npz", tmp_path / "c.npz")
+    assert not same_arrays(tmp_path / "a.npz", tmp_path / "d.npz")

@@ -51,7 +51,11 @@ if [ -n "$training_seed" ]; then
   declare_args=(--training-seed "$training_seed")
   server_seed=("training_seed=$training_seed")
 fi
-[ -z "$build_record" ] || declare_args+=(--build-record "$build_record")
+if [ -n "$build_record" ]; then
+  # Relative to the working directory, like the other paths (declare-evaluation reads it relative to the batch).
+  [[ "$build_record" = /* ]] || build_record="$PWD/$build_record"
+  declare_args+=(--build-record "$build_record")
+fi
 if [ -n "$seeds" ] && [ -n "$random_seeds" ]; then
   echo "Give --seeds or --random-seeds, not both" >&2; exit 2
 fi

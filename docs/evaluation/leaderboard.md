@@ -63,6 +63,7 @@ the [hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.
 for the re-run. Test your image with it on the Quickstart task first:
 
 ```bash
+BATCH=$(h2r-bench create-evaluation-batch --label my-method-image)
 examples/submission/evaluate_image.sh --image my-controller --method my-method --batch "$BATCH" \
   --task "$TASK" --case pour --artifacts /path/to/artifacts --gpus all
 ```

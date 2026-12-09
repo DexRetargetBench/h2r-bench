@@ -1,7 +1,6 @@
 """Compose and validate demonstration profiles and track their sources."""
 
 import json
-from copy import deepcopy
 from pathlib import Path
 
 from hydra import compose, initialize_config_dir
@@ -59,8 +58,10 @@ def segment_config(version, dataset: str, fragment: dict, overrides=()) -> DictC
 
     A body of `physical.bodies` that gives only its `source_id` takes the physics of the object profile
     `objects/<source_id>.yaml`, whose single body is renamed to the segment's body name.
+    The fragment is taken in the key order of the segment list (sorted): the recipe does not record the order
+    of the bodies, so a demo built while authoring the list must match one built from the list.
     """
-    fragment = deepcopy(fragment)
+    fragment = json.loads(json.dumps(fragment, sort_keys=True))
     for name, body in fragment["physical"]["bodies"].items():
         path = preprocess_directory(version) / dataset / "objects" / f"{body['source_id']}.yaml"
         (authored,) = OmegaConf.to_container(OmegaConf.load(path))["physical"]["bodies"].values()

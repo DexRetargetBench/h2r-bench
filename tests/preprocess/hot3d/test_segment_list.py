@@ -149,3 +149,19 @@ def test_the_bodies_of_a_listed_profile_may_come_back_in_any_order():
     config["object_profile"] = ["2"]
     with pytest.raises(ValueError, match="must list the segment's bodies"):
         object_profiles(config)
+
+
+def test_a_segment_is_configured_in_the_key_order_of_its_list(version, source):
+    """Authoring builds from the fragment in memory, the suite from the sorted list: both must give one package."""
+    root, _ = source
+    write_object_profile(version, root, "10")
+
+    def reversed_order(value):
+        if isinstance(value, dict):
+            return {key: reversed_order(value[key]) for key in reversed(list(value))}
+        return [reversed_order(item) for item in value] if isinstance(value, list) else value
+
+    authored = reversed_order(fragment(root, SPANS))
+    listed = json.loads(json.dumps(authored, sort_keys=True))
+    configs = [OmegaConf.to_container(segment_config(VERSION, "hot3d", f), resolve=True) for f in (authored, listed)]
+    assert json.dumps(configs[0]) == json.dumps(configs[1])

@@ -100,16 +100,18 @@ impulse fires depends on the state the method reached.
 
 ## What is recorded
 
-Each run directory holds `run.json` (task identity, the method's `binding`, clocks, the resolved conditions, each
-seed's result), the resolved configuration and the compiled model, and per seed:
+Each run directory holds `run.json` (task identity, the bench commit and whether its working tree had changes, the
+method's `binding`, clocks, the resolved conditions, each seed's result), the resolved configuration, the compiled
+model, `events.jsonl` (every control command), and per seed:
 
-- `physical.jsonl` / `physical.npz`: the true robot and object state on the recording grid, flushed frame by frame;
+- `physical.npz`: the true robot and object state on the recording grid. While a seed runs it is flushed frame by
+  frame to `physical.jsonl`, which is removed once the NPZ is written; a run that dies keeps it;
 - `finger_contact_forces.npz`: the bench's own finger-object normal forces for the contact metrics, independent of
   what the method observes;
 - `result.json`: the end `reason` and the last valid tick;
 - `randomization.json` (and `disturbance.npz`): the draws and the applied disturbance and DR forces.
 
-Under `sim-dr` the run also logs the perturbed observations the controller received.
+Under `sim-dr` the run also logs the perturbed observations the controller received. `contact_sensing.log_observations=true` logs every frame sent to a controller that requested contact, for debugging.
 
 For physical results the bench record is authoritative, not the method's own logs.
 

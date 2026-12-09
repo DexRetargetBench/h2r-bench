@@ -22,6 +22,25 @@ def directory_name(value):
     return value
 
 
+def bench_source():
+    """The bench code a run or report was made with: git commit and whether the working tree had changes.
+
+    Both are None outside a git checkout (for example an installed wheel). Ignored files (runs/, local/)
+    do not count as changes.
+    """
+    import subprocess
+
+    root = Path(__file__).resolve().parents[3]
+
+    def git(*args):
+        result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+        return result.stdout if result.returncode == 0 else None
+
+    commit = git("rev-parse", "HEAD") if (root / ".git").exists() else None
+    status = git("status", "--porcelain") if commit else None
+    return {"commit": commit.strip() if commit else None, "dirty": None if status is None else bool(status.strip())}
+
+
 def unused_path(parent, name):
     path, number = parent / name, 1
     while path.exists() or path.is_symlink():

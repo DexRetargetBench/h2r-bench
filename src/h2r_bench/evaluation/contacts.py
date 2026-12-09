@@ -13,15 +13,20 @@ CAPACITY = 64  # Per body pair; an extra sentinel detects truncation.
 
 
 def resolve_contact_sensing(value=None):
-    """Shared runtime sampling defaults, independent of method and collision physics."""
+    """Shared runtime sampling defaults, independent of method and collision physics.
+
+    `log_observations` (optional, default off) also writes every frame sent to a controller that requested
+    contact to contact_observations.jsonl: a large debugging log that scoring does not read.
+    """
     if value is None:
-        return {"enabled": True, "include_robot_robot": False}
-    if not isinstance(value, dict) or set(value) != {"enabled", "include_robot_robot"}:
-        raise ValueError("contact_sensing requires enabled and include_robot_robot")
+        return {"enabled": True, "include_robot_robot": False, "log_observations": False}
+    if not isinstance(value, dict) or not {"enabled", "include_robot_robot"} <= set(value) <= {
+            "enabled", "include_robot_robot", "log_observations"}:
+        raise ValueError("contact_sensing requires enabled and include_robot_robot, and may set log_observations")
     for key, enabled in value.items():
         if type(enabled) is not bool:
             raise ValueError(f"contact_sensing.{key} must be a boolean")
-    return dict(value)
+    return {"log_observations": False, **value}
 
 
 def _host_stack(arrays, shape):

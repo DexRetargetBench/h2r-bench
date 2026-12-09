@@ -28,6 +28,7 @@ from .metrics import transform_pose
 from .contacts import FINGER_FORCES_FILE, resolve_contact_sensing
 from .randomization import (default_dr, resolve_dr, resolve_disturbance, disturbance_ticks, Samples,
                             ActionQueue, active)
+from .layout import bench_source
 from .recording import FLOAT32_CLOCK, FORMAT, RECORD_HZ, physics_time_grid
 
 
@@ -118,6 +119,7 @@ class Episodes:
         self.task, self.seeds = task, list(seeds)
         self.contact_observation_enabled = bool(task["observation"]["contacts"]
                                                and contact_sensing["enabled"])
+        self.log_contact_observations = contact_sensing["log_observations"]
         # The hands the task uses; a robot packaged whole may carry another, which is neither recorded nor scored.
         self.hands = (metric_spec["hands"] if metric_spec is not None
                       else {side: hand for side, hand in task["semantics"]["hands"].items()
@@ -152,7 +154,7 @@ class Episodes:
         self.start_wait_s = self.step_wait_s = 0.0
         self.control_steps = 0
         self.step_s = 0.0
-        self.manifest = {"format": FORMAT, "task_id": task["task_id"],
+        self.manifest = {"format": FORMAT, "bench": bench_source(), "task_id": task["task_id"],
                          "task_path": str(task_path),
                          "simulator": simulator, "seeds": self.seeds,
                          "training_seed": training_seed, "num_trajectories": len(seeds),
@@ -522,7 +524,7 @@ class Episodes:
         These are diagnostic evidence, separate from scoring arrays; reusing the
         wire bytes avoids serializing every frame a second time.
         """
-        logs = [*(["contact_observations.jsonl"] if self.contact_requested else []),
+        logs = [*(["contact_observations.jsonl"] if self.contact_requested and self.log_contact_observations else []),
                 *(["controller_observations.jsonl"] if self.observations is not None else [])]
         for name in dict.fromkeys(logs):
             stream = self.observation_streams.get(name)
@@ -569,6 +571,10 @@ class Episodes:
             if records:
                 write_npz(directory / "physical.npz",
                           {key: np.asarray([row[key] for row in records]) for key in records[0]})
+                # The JSONL stream only protects the frames of a run that dies before this point; once the NPZ
+                # holds the same frames it is a duplicate.
+                self.streams[i].close()
+                (directory / "physical.jsonl").unlink()
             if self.finger_forces is not None:
                 rows = self.force_rows[i]
                 write_npz(directory / FINGER_FORCES_FILE, {

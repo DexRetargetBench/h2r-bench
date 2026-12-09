@@ -101,7 +101,8 @@ in [docs/suites/v0.4.md](docs/suites/v0.4.md), evaluating a whole suite in
    `initial_pose` and `next_targets`. It declares its own control period in `start`.
 3. Evaluate: by default `method-sim` (your own simulator's rollout, imported) and `sim` (the bench's physics).
 
-The full guide is [docs/integrate-a-method.md](docs/integrate-a-method.md).
+The full guide is [docs/integrate-a-method.md](docs/integrate-a-method.md). To list your results on the project
+page leaderboard, see [docs/evaluation/leaderboard.md](docs/evaluation/leaderboard.md).
 
 ## ⚖️ Rules
 

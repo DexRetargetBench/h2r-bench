@@ -1,0 +1,327 @@
+"""Leaderboard submission packages: one file holding a frozen release and the data its cells come from.
+
+`pack_submission` collects the release directory, the reports its cells were taken from, the evaluation sets of their
+batches, the rollouts of the cells and the build records of their entries. Rollouts leave out what scoring does not
+read: observation logs, `physical.jsonl` once `physical.npz` holds the same frames, and rendered videos. Build records
+keep only timing, GPU names and the artifact hash, not commands, paths or host names. Every file keeps its path
+relative to the deepest directory common to all of them, so the release's relative references hold wherever the
+package is unpacked. Metric specs and tasks are not packed: the checker rebuilds them from its own suite.
+`submission.json` lists every file with its sha256.
+
+`check_submission` unpacks a package and reports one result per check: the file list, the bench commit of every run,
+completeness against the release and its suite version, the metric specs rebuilt from the local suite, the cells
+re-scored from the rollouts, and the checkpoint verification of the build records. Re-scoring writes an ordinary
+report, which can fill a leaderboard release.
+"""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+from h2r_io.files import write_json
+
+from .conditions import METHOD_SIM
+from .layout import bench_source, directory_name, utc_now
+from .release import is_frozen, load_release, report_of, target_cells
+
+FORMAT = "h2r-submission-v1"
+MANIFEST = "submission.json"
+OBSERVATION_LOGS = {"contact_observations.jsonl", "controller_observations.jsonl"}
+BUILD_FIELDS = ("format", "stage", "status", "wall_s", "started_at", "finished_at", "returncode", "cases")
+CHECK = "check"
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for block in iter(lambda: source.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def run_files(run):
+    """The files of a rollout that scoring, replay and the summary read."""
+    run = Path(run)
+    for path in sorted(p for p in run.rglob("*") if p.is_file()):
+        relative = path.relative_to(run)
+        if path.name in OBSERVATION_LOGS or path.suffix == ".mp4" or "video" in relative.parts[:-1] \
+                or path.name == "video.json":
+            continue
+        if path.name == "physical.jsonl" and (path.parent / "physical.npz").is_file():
+            continue
+        yield path
+
+
+def stripped_build_record(path):
+    """A build record reduced to what the summary reads: no command, working directory or host name."""
+    lines = []
+    for line in Path(path).read_text().splitlines():
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        kept = {key: record[key] for key in BUILD_FIELDS if key in record}
+        kept["host"] = {"cpu_count": (record.get("host") or {}).get("cpu_count")}
+        kept["visible_gpus"] = [{"name": gpu["name"]} for gpu in record.get("visible_gpus") or []]
+        if record.get("artifact"):
+            kept["artifact"] = {"path": Path(record["artifact"]["path"]).name, "sha256": record["artifact"]["sha256"]}
+        lines.append(json.dumps(kept) + "\n")
+    return "".join(lines)
+
+
+def cell_sources(release):
+    """The release's cells with the report, batch and evaluation set entry each comes from."""
+    path, spec, current = load_release(release)
+    if not is_frozen(path):
+        raise ValueError(f"Release {spec['name']} is not frozen")
+    cells, manifests = [], {}
+    for record in current.values():
+        report = report_of(record, path).parent  # selections name the report's summary.json
+        if report not in manifests:
+            summary = json.loads((report / "summary.json").read_text())
+            manifests[report] = (report / summary["source_manifest"]["path"]).resolve()
+        manifest = manifests[report]
+        if manifest not in manifests:
+            manifests[manifest] = json.loads(manifest.read_text())["entries"]
+        run = (path / record["run"]).resolve()
+        entries = [e for e in manifests[manifest] if (manifest.parent / e["run"]).resolve() == run]
+        if len(entries) != 1:
+            raise ValueError(f"The evaluation set {manifest} does not declare the run {run} exactly once")
+        cells.append({"record": record, "report": report, "manifest": manifest, "run": run, "entry": entries[0]})
+    return path, spec, cells
+
+
+def pack_submission(release, output):
+    """Write the package of a frozen release to `output` (.tar.gz) and return its manifest."""
+    output = Path(output).resolve()
+    if output.exists():
+        raise FileExistsError(output)
+    if not output.name.endswith(".tar.gz"):
+        raise ValueError("The package is a .tar.gz file")
+    path, spec, cells = cell_sources(release)
+    files, generated = {}, {}  # packed path -> source file, or -> generated text
+    for item in path.rglob("*"):
+        if item.is_file():
+            files[item] = item
+    for cell in cells:
+        files[cell["manifest"]] = cell["manifest"]
+        for name in ("summary.json", "results.md"):
+            if (cell["report"] / name).is_file():
+                files[cell["report"] / name] = cell["report"] / name
+        for item in run_files(cell["run"]):
+            files[item] = item
+        for key in ("build_record", "shared_build_record"):
+            if cell["entry"].get(key):
+                record = (cell["manifest"].parent / cell["entry"][key]).resolve()
+                generated[record] = stripped_build_record(record)
+    root = Path(os.path.commonpath([str(p.parent) for p in [*files, *generated]]))
+    manifest = {"format": FORMAT, "created_at": utc_now().isoformat(), "bench": bench_source(),
+                "release": os.path.relpath(path, root), "files": {}}
+    with tempfile.TemporaryDirectory() as temporary:
+        staged = Path(temporary)
+        for target, text in generated.items():
+            copy = staged / target.relative_to(root)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_text(text)
+            files[target] = copy
+        with tarfile.open(output.with_name(output.name + ".partial"), "w:gz") as archive:
+            for target in sorted(files):
+                name = target.relative_to(root).as_posix()
+                manifest["files"][name] = sha256(files[target])
+                archive.add(files[target], arcname=name, recursive=False)
+            text = staged / MANIFEST
+            write_json(text, manifest)
+            archive.add(text, arcname=MANIFEST)
+    output.with_name(output.name + ".partial").replace(output)
+    return manifest
+
+
+def fetch(package):
+    """A local package path; `hf://datasets/<owner>/<repo>[@<revision>]/<file>` is downloaded first."""
+    text = str(package)
+    if not text.startswith("hf://"):
+        return Path(package)
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError:
+        raise ValueError("hf:// packages need huggingface_hub (install the bench's data extra), "
+                         "or download the file first with `hf download`") from None
+    kind, owner, repo, *rest = text[len("hf://"):].split("/")
+    if kind != "datasets" or not rest:
+        raise ValueError("Expected hf://datasets/<owner>/<repo>[@<revision>]/<file>")
+    repo, _, revision = repo.partition("@")
+    return Path(hf_hub_download(f"{owner}/{repo}", "/".join(rest), repo_type="dataset",
+                                revision=revision.replace("%2F", "/") or None))
+
+
+def unpack(package, output):
+    with tarfile.open(package, "r:gz") as archive:
+        archive.extractall(output, filter="data")
+    manifest = json.loads((output / MANIFEST).read_text())
+    if manifest.get("format") != FORMAT:
+        raise ValueError(f"Not an {FORMAT} package")
+    return manifest
+
+
+def commit_status(commit):
+    """Whether this bench checkout knows a commit and whether a remote branch contains it."""
+    root = Path(__file__).resolve().parents[3]
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+
+    if git("cat-file", "-e", f"{commit}^{{commit}}").returncode != 0:
+        return "unknown"
+    return "public" if git("branch", "-r", "--contains", commit).stdout.strip() else "local"
+
+
+def episode_metrics(report):
+    """(method, mode, case, seed) -> metrics of every episode of a report."""
+    inputs = {source["id"]: source for source in report["inputs"]}
+    result = {}
+    for episode in report["episodes"]:
+        source = inputs[episode["input_id"]]
+        key = (source["method"], source.get("evaluation_mode"), source["case_id"], episode["seed"])
+        result[key] = episode["metrics"]
+    return result
+
+
+def check_submission(package, suite, output):
+    """Unpack `package` into `output` and check it against `suite`; return the list of check results."""
+    import h2r_io
+
+    from .aggregate import summarize_set
+    from .reporting import SCORING_FILES
+    from .scoring import code_hashes
+    from .specification import compose_config, prepare_spec
+    from .task import load_task
+    from ..suite import released_versions
+    from omegaconf import OmegaConf
+
+    output = Path(output).resolve()
+    if output.exists():
+        raise FileExistsError(output)
+    output.mkdir(parents=True)
+    results = []
+
+    def note(check, status, detail):
+        results.append({"check": check, "status": status, "detail": detail})
+
+    manifest = unpack(fetch(package), output)
+    listed = set(manifest["files"])
+    present = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()} - {MANIFEST}
+    wrong = sorted(name for name in listed & present if sha256(output / name) != manifest["files"][name])
+    if listed != present or wrong:
+        note("files", "fail", f"{len(listed - present)} missing, {len(present - listed)} unlisted, "
+                              f"{len(wrong)} with another sha256")
+    else:
+        note("files", "pass", f"{len(listed)} files match {MANIFEST}")
+
+    path, spec, cells = cell_sources(output / manifest["release"])
+    work = output / CHECK
+    work.mkdir()
+
+    # Bench commit of every run.
+    commits, problems = {}, {}
+    for cell in cells:
+        bench = json.loads((cell["run"] / "run.json").read_text()).get("bench")
+        problem = ("no bench commit recorded" if not bench or not bench.get("commit") else
+                   "the bench working tree had changes" if bench.get("dirty") is not False else None)
+        if problem:
+            problems.setdefault(problem, []).append(cell["record"]["case_id"])
+        else:
+            commits[bench["commit"]] = commits.get(bench["commit"], 0) + 1
+    states = {commit: commit_status(commit) for commit in commits}
+    if problems:
+        note("bench commit", "fail", "; ".join(f"{len(cases)} runs: {problem} (e.g. {cases[0]})"
+                                               for problem, cases in problems.items()))
+    else:
+        detail = ", ".join(f"{c[:12]} ({n} runs, {states[c]})" for c, n in commits.items())
+        note("bench commit", "pass" if all(s == "public" for s in states.values()) else "warn",
+             detail + ("" if all(s == "public" for s in states.values())
+                       else "; 'local' or 'unknown' commits are not on a remote branch of this checkout"))
+
+    # Completeness against the release and its suite version.
+    loaded = h2r_io.load_suite(suite)
+    released = [v for v, r in released_versions().items() if r["suite_id"] == spec["suite"]["suite_id"]]
+    if not released:
+        note("suite", "fail", f"Suite {spec['suite']['name']} of the release is not a released suite version")
+    elif loaded.suite_id != spec["suite"]["suite_id"]:
+        note("suite", "fail", f"The local suite {loaded.suite_id[:12]} is not the release's {spec['suite']['suite_id'][:12]}")
+    else:
+        note("suite", "pass", f"suite version {released[0]}")
+    targets = [key for key in target_cells(spec) if key[0] != METHOD_SIM]
+    filled = {(c["record"]["evaluation_mode"], c["record"]["case_id"], c["record"]["method"],
+               c["record"]["training_seed"]) for c in cells}
+    missing = [key for key in targets if key not in filled]
+    seeds = {tuple(c["entry"]["seeds"]) for c in cells if c["record"]["evaluation_mode"] != METHOD_SIM}
+    if seeds and seeds != {tuple(spec["evaluation_seeds"])}:
+        note("cells", "fail", f"evaluation seeds {sorted(seeds)} differ from the release's {spec['evaluation_seeds']}")
+    elif missing:
+        note("cells", "warn", f"{len(missing)} of {len(targets)} evaluated cells are empty: listed, but not ranked")
+    else:
+        note("cells", "pass", f"all {len(targets)} evaluated cells filled, seeds {spec['evaluation_seeds']}")
+
+    # Metric specs rebuilt from the local suite, and an evaluation set pointing at the unpacked runs.
+    tasks = {case.case_id: case.task for case in loaded.cases}
+    metrics = OmegaConf.to_container(compose_config().metrics, resolve=True)
+    entries, specs, mismatched = [], {}, []
+    for cell in cells:
+        case = cell["record"]["case_id"]
+        name = directory_name(case.replace("/", "-").replace("+", "_"))
+        dt = cell["entry"]["dt_s"]
+        if case not in specs:
+            # The step the run was evaluated at: the task's nominal one unless the batch overrode physics_hz.
+            nominal = load_task(tasks[case])[1]["dt_s"]
+            physics_hz = None if abs(nominal - dt) < 1e-12 else 1 / dt
+            specs[case] = work / "metric-specs" / name
+            prepare_spec(tasks[case], specs[case], metrics, physics_hz=physics_hz)
+        recorded = json.loads((cell["run"] / "run.json").read_text()).get("metric_spec_id")
+        rebuilt = json.loads((specs[case] / "metric_spec.json").read_text())["spec_id"]
+        if recorded != rebuilt:
+            mismatched.append(case)
+        entry = {**cell["entry"], "task": str(tasks[case]), "spec": str(specs[case]), "run": str(cell["run"])}
+        for key in ("build_record", "shared_build_record"):
+            if entry.get(key):
+                entry[key] = str((cell["manifest"].parent / cell["entry"][key]).resolve())
+        entries.append(entry)
+    note("metric specs", "fail" if mismatched else "pass",
+         f"{len(mismatched)} cases scored with another spec than the suite's: {', '.join(mismatched[:3])}"
+         if mismatched else f"{len(specs)} specs rebuilt from the suite match the runs")
+    evaluation_set = work / "evaluation_set.json"
+    write_json(evaluation_set, {"format": "h2r-evaluation-set-v1", "created_at": utc_now().isoformat(),
+                                "timezone": "UTC", "entries": entries, "excluded": []})
+
+    # Re-score the cells and compare every episode with the reports the release took them from.
+    rescored = summarize_set(evaluation_set, work / "report")
+    report = json.loads((rescored / "summary.json").read_text())
+    original = {}
+    scoring = set()
+    for report_path in {cell["report"] for cell in cells}:
+        source = json.loads((report_path / "summary.json").read_text())
+        scoring.add(tuple((source.get("code_hashes") or {}).get(k) for k in SCORING_FILES))
+        original.update(episode_metrics(source))
+    current = tuple(code_hashes().get(k) for k in SCORING_FILES)
+    new = episode_metrics(report)
+    keys = [k for k in new if k in original]
+    differing = [k for k in keys if new[k] != original[k]]
+    if scoring == {current}:
+        status = "fail" if differing or len(keys) != len(new) else "pass"
+        note("re-scoring", status, f"{len(keys) - len(differing)} of {len(new)} episodes identical with the "
+                                   f"submitted reports; report {rescored}")
+    else:
+        note("re-scoring", "warn", f"scored with other scoring code than this bench: {len(differing)} of {len(keys)} "
+                                   f"episodes differ; use the re-scored report {rescored}")
+
+    # Build records: the latest successful training artifact against the evaluated checkpoint.
+    builds = [source["resources"]["build"] for source in report["inputs"] if source.get("evaluation_mode") != METHOD_SIM]
+    verified = sum(1 for b in builds if b and b.get("verification") == "checkpoint_sha256")
+    recorded = sum(1 for b in builds if b)
+    note("build records", "pass" if recorded == len(builds) else "warn",
+         f"{recorded} of {len(builds)} cells have a build record; {verified} match the evaluated checkpoint")
+    write_json(output / CHECK / "check.json", {"package": str(package), "checked_at": utc_now().isoformat(),
+                                               "bench": bench_source(), "results": results})
+    return results

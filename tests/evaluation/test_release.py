@@ -268,11 +268,16 @@ def test_create_release_cli_parses_untrained_seeds_and_from_refuses_grid_options
     (root, options), = calls
     assert options["training_seeds"] == [None, 7] and "seeds" not in options and str(root) == "runs/results"
     for extra in (["--seeds", "0"], ["--root", "elsewhere"], ["--backend", "mjwarp"], ["--modes", "sim"],
-                  ["--training-seeds", "1"]):
+                  ["--training-seeds", "1"], ["--suite", "s"]):
         monkeypatch.setattr(sys, "argv", ["h2r-bench", "create-release", "--name", "x", "--from", "y", *extra])
         with pytest.raises(SystemExit):
             cli.main()
-        assert "takes only --name and --title" in capsys.readouterr().err
+        assert "takes only --name, --title and added --method" in capsys.readouterr().err
+    derived = []
+    monkeypatch.setattr(releases, "derive_release", lambda source, name, **options: derived.append(options))
+    monkeypatch.setattr(sys, "argv", ["h2r-bench", "create-release", "--name", "x", "--from", "y", "--method", "n"])
+    cli.main()
+    assert derived == [{"title": None, "methods": ["n"]}]
 
 
 def test_dashboard_shows_all_reports_while_the_newest_release_is_empty(report_factory, tmp_path):
@@ -301,6 +306,15 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     freeze_release(incomplete, allow_incomplete=True)
     with pytest.raises(ValueError, match="2 empty cells"):
         export_leaderboard(incomplete)
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {"v9": {"suite_id": "suite"}})
+    complete, = export_leaderboard(incomplete, allow_incomplete=True)["groups"][0]["entries"]
+    assert (complete["method"], complete["n_cases"], complete["ranked"]) == ("method-a", 2, True)
+    half = make_release(tmp_path / "results", name="half", methods=("method-a",))
+    add_to_release(half, report_factory("h", cases={"box": cases["box"]}, run_prefix="h"))
+    freeze_release(half, allow_incomplete=True)
+    data = export_leaderboard(half, allow_incomplete=True)
+    partial, = data["groups"][0]["entries"]
+    assert (data["n_cases"], partial["n_cases"], partial["ranked"]) == (2, 1, False)
 
     release = make_release(tmp_path / "results", methods=("method-a",))
     add_to_release(release, report_factory("b", cases=cases, run_prefix="b"))
@@ -312,7 +326,7 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     data = export_leaderboard(release)
     group, = data["groups"]
     entry, = group["entries"]
-    assert data["suite"]["version"] == "v9" and group["condition"] == "sim" and entry["n_cases"] == 2
+    assert data["suite"]["version"] == "v9" and group["condition"] == "sim" and entry["n_cases"] == 2 and entry["ranked"]
     # Pooled seed first: seed 0 succeeds on both cases, seed 1 on one of two.
     assert entry["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(75)
     assert entry["results"]["all"] == entry["results"]["fixture"]

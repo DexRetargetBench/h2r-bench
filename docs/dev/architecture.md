@@ -42,6 +42,8 @@ score-evaluation         spec + records -> per-trajectory scores
 summarize-evaluations    evaluation set -> summary.json, results.md
 create-release, add-to-release, freeze-release    reports -> release
 export-leaderboard       frozen release -> project page leaderboard data (JSON)
+pack-submission          frozen release + cell rollouts + build records -> submission package (.tar.gz)
+check-submission         submission package + suite -> checks and a re-scored report
 view-evaluation-results  reports and releases -> dashboard
 ```
 
@@ -83,7 +85,7 @@ flowchart LR
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
 | Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) |
-| Releases | `release.py`, `leaderboard.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard |
+| Releases | `release.py`, `leaderboard.py`, `submission.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 
 **`data/`.** Download of the official raw data at pinned revisions ([download](../datasets/download.md)).

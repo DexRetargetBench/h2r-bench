@@ -6,8 +6,9 @@ comparison report, and of all cases together, pooled by trajectory with the same
 The processing time comes from the authors' build records even when the maintainers re-ran the controller, so
 each entry also carries where it comes from: the GPUs the records name and how many cases match the evaluated
 checkpoint by hash.
-Only a complete, frozen release of a released suite version is exported. Display information (names, links,
-who evaluated) is not part of the release and is added on the page side.
+Only a frozen release of a released suite version is exported, and by default only a complete one; with
+`allow_incomplete`, an entry missing cases is exported with `ranked: false`, its pooled metrics covering only the
+cases it has. Display information (names, links, tier) is not part of the release and is added on the page side.
 """
 
 import json
@@ -51,7 +52,7 @@ def build_provenance(resources):
             "n_checkpoint_verified": sum(b.get("verification") == "checkpoint_sha256" for b in builds)}
 
 
-def export_leaderboard(release):
+def export_leaderboard(release, *, allow_incomplete=False):
     from ..suite import released_versions
 
     path, spec, _ = load_release(release)
@@ -60,8 +61,9 @@ def export_leaderboard(release):
     report = json.loads((Path(path) / FROZEN / "summary.json").read_text())
     missing = [cell for cell in report["comparison"]["release"]["missing_cells"]
                if cell["evaluation_mode"] != METHOD_SIM]
-    if missing:
-        raise ValueError(f"Release {spec['name']} has {len(missing)} empty cells; the leaderboard needs every case")
+    if missing and not allow_incomplete:
+        raise ValueError(f"Release {spec['name']} has {len(missing)} empty cells; the leaderboard ranks only "
+                         "entries with every case (allow_incomplete lists them unranked)")
     versions = sorted(version for version, record in released_versions().items()
                       if record["suite_id"] == spec["suite"]["suite_id"])
     if not versions:
@@ -105,9 +107,10 @@ def export_leaderboard(release):
                 entry["build"] = build_provenance(resources)
                 entry["results"] = {"all": metric_values(summary["metrics"]), **entry["results"]}
                 entry["n_cases"] = len({row["case_id"] for row in trajectories})
+                entry["ranked"] = entry["n_cases"] == len(spec["cases"])
                 entries.append(entry)
         groups.append({"condition": cohort["condition"], "protocol_id": cohort["protocol_id"], "entries": entries})
     return {"format": FORMAT, "release": spec["name"], "title": spec["title"], "frozen": report["created_at"],
             "suite": {"version": versions[0], "name": spec["suite"]["name"], "suite_id": spec["suite"]["suite_id"]},
             "robot": spec["robot_name"], "backend": spec["evaluation_simulator"],
-            "seeds": spec["evaluation_seeds"], "groups": groups}
+            "seeds": spec["evaluation_seeds"], "n_cases": len(spec["cases"]), "groups": groups}

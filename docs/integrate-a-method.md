@@ -167,6 +167,9 @@ batch, or a new `--run-prefix` and `name`.
 - Only the user running the server can open the socket. Run a client in another container or account under the
   same UID.
 
+Results on all cases of a suite version can be submitted to the project page leaderboard:
+[evaluation/leaderboard.md](evaluation/leaderboard.md).
+
 ## 5. Export your own-simulator rollout (`method-sim`)
 
 The `method-sim` mode reports how your method does in the simulator it trained or planned in. The benchmark

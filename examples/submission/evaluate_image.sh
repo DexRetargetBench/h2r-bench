@@ -4,7 +4,7 @@
 #
 #   examples/submission/evaluate_image.sh --image IMAGE --method NAME --batch BATCH \
 #       (--suite SUITE | --task TASK --case NAME) [--artifacts DIR] [--gpus SPEC] \
-#       [--training-seed N] [--build-record PATH] [--socket-dir DIR]
+#       [--training-seed N] [--build-record PATH] [--socket-dir DIR] [--seeds "S ..." | --random-seeds N]
 #
 # The batch comes from `h2r-bench create-evaluation-batch`. The image must provide
 # `controller --socket <path> --case <case_id> --method <name>`; --artifacts is mounted read-only at
@@ -12,18 +12,20 @@
 # time-stage records (with --suite, a path containing {case_id}); the summary then also checks the
 # checkpoint hash. H2R_BENCH replaces the bench command (default h2r-bench), for example when the
 # bench runs in its own container; the batch, suite, task and socket directory must then have the
-# same paths inside and outside it.
+# same paths inside and outside it. --seeds replaces seeds 0-9; --random-seeds draws N unpublished seeds, which
+# are recorded in the batch but not printed. A batch holds one seed set: use another batch for another set.
 set -euo pipefail
 
 read -r -a h2r <<< "${H2R_BENCH:-h2r-bench}"
 image="" method="" batch="" suite="" task="" case="" artifacts="" gpus="" training_seed="" build_record="" socket_dir=""
+seeds="" random_seeds=""
 while [ $# -gt 0 ]; do
   case $1 in
-    --image|--method|--batch|--suite|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir)
+    --image|--method|--batch|--suite|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir|--seeds|--random-seeds)
       [ $# -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }
       printf -v "$(echo "${1#--}" | tr - _)" '%s' "$2"
       shift 2 ;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -48,6 +50,17 @@ if [ -n "$training_seed" ]; then
   server_seed=("training_seed=$training_seed")
 fi
 [ -z "$build_record" ] || declare_args+=(--build-record "$build_record")
+if [ -n "$seeds" ] && [ -n "$random_seeds" ]; then
+  echo "Give --seeds or --random-seeds, not both" >&2; exit 2
+fi
+if [ -n "$random_seeds" ]; then
+  seeds=$(python3 -c 'import secrets, sys; print(*(10**9 + secrets.randbelow(2**62 - 10**9) for _ in range(int(sys.argv[1]))))' "$random_seeds")
+fi
+if [ -n "$seeds" ]; then
+  read -r -a seed_list <<< "$seeds"
+  declare_args+=(--seeds "${seed_list[@]}")
+  server_seed+=("seeds=[$(IFS=,; echo "${seed_list[*]}")]")
+fi
 docker_extra=()
 [ -z "$gpus" ] || docker_extra+=(--gpus "$gpus")
 [ -z "$artifacts" ] || docker_extra+=(-v "$(realpath "$artifacts"):/artifacts:ro")

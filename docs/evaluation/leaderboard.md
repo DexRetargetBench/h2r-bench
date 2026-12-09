@@ -1,27 +1,83 @@
 # Leaderboard submissions
 
 The [project page](https://dexretargetbench.github.io/#leaderboard) lists results on the physics of the bench:
-suite v0.4, `sim`, MuJoCo, evaluation seeds 0-9. An entry is listed as **self-evaluated** when its authors ran it
-with the released code, and becomes **bench-evaluated** once the maintainers have re-run the submitted controller
-and the authors have accepted that result.
+suite v0.4, `sim`, MuJoCo, evaluation seeds 0-9. Neither open code nor a publication is required. Each entry
+shows how far the maintainers have verified it:
 
-## What to submit
+| Tier | Requires | Verifies |
+| --- | --- | --- |
+| **Self-evaluated** | A submission package that passes `check-submission` | The results follow from the submitted rollouts; the suite, condition, seeds and cases are complete; the bench commit was public and clean |
+| **Bench-evaluated** | A controller image, re-run by the maintainers on seeds 0-9 and on unpublished seeds; the authors accept the re-run | The results come from a closed-loop controller that sees only the bench's observations and does not depend on knowing the seeds |
+| **Training-reproduced** | The build code; the maintainers rebuild some or all cases on their hardware and evaluate them as above; the authors accept the comparison | The method reproduces, not only this set of checkpoints; the processing time is measured by the maintainers |
 
-1. **Results.** A frozen [result release](README.md#result-releases) with `sim` for all 50 cases, and the batches
-   its reports come from. Run the bench from a public tag or commit with a clean working tree.
-2. **A controller image** (Docker), whose command
-   `controller --socket <path> --case <case_id> --method <name>` connects to the bench and controls one case. It
-   runs without network as an arbitrary non-root user and may write only to `/tmp`. Source code is not required.
-3. **Artifacts** (recommended): each case's checkpoint and the method's own references, mounted read-only at
-   `/artifacts`. Kept outside the image, their hashes are checked against the build records. Small artifacts may
-   instead be copied into the image.
-4. **Build records** from [`time-stage`](README.md#build-time-time-stage) and the hardware they ran on: the
-   processing time comes from them. The bench does not re-run training, so the page marks it as reported by the
-   authors, also for bench-evaluated entries, with the recorded GPUs and how many cases match the checkpoint.
-5. **Method information**: name, paper and code links, a short description of the method type, training seed.
+Each tier includes the ones before it. Below Training-reproduced, the processing time is reported by the authors
+from their [`time-stage`](README.md#build-time-time-stage) records, with the recorded GPUs and the number of cases
+whose checkpoint hash matches.
 
-Publishing the code that adapts your method to the bench is encouraged though not required: it lets others
-reproduce the training and retrain on later suite versions. Link it at the commit that produced the results.
+## Submitting
+
+Run the bench from a commit of the public repository with a clean working tree; each rollout records the commit.
+Declare all 50 cases in `sim` with your build records, run them, and summarize (see
+[a whole suite](README.md#a-whole-suite)). Then:
+
+```bash
+h2r-bench create-release --name my-method-v0.4 --suite "$SUITE" --method my-method --modes sim
+h2r-bench add-to-release runs/results/my-method-v0.4 --report "$BATCH/reports/<report_id>"
+h2r-bench freeze-release runs/results/my-method-v0.4
+h2r-bench pack-submission runs/results/my-method-v0.4 --output my-method-v0.4.tar.gz
+h2r-bench check-submission my-method-v0.4.tar.gz --suite "$SUITE" --output /tmp/my-method-check
+```
+
+The package holds the release, its reports and evaluation sets, the rollouts of its cells and the build records.
+It leaves out what scoring does not read (observation logs, rendered videos), and keeps only the timing, GPU names
+and artifact hash of each build record. Run records and reports keep the paths and host names of the machine they
+were made on. `check-submission` is the check the maintainers run: it rebuilds the metric specs from the suite,
+re-scores every episode and compares it with your reports.
+
+1. Upload the package as a pull request to the Hugging Face dataset
+   [unilabsim/DexRetargetBench-submissions](https://huggingface.co/datasets/unilabsim/DexRetargetBench-submissions);
+   no write access is needed:
+
+   ```bash
+   hf upload unilabsim/DexRetargetBench-submissions my-method-v0.4.tar.gz \
+     submissions/my-method/my-method-v0.4.tar.gz --repo-type dataset --create-pr
+   ```
+
+   Submitted data is published under CC-BY-4.0. For unpublished work, share the package with the maintainers
+   privately instead; the entry is listed as "data not public" until you publish it.
+2. Open a "Leaderboard submission" issue on [GitHub](https://github.com/DexRetargetBench/h2r-bench/issues/new/choose)
+   with the method information, the tier you apply for, deviations of your own recipe across cases (or "none"), and
+   the link to the pull request. The evaluation protocol cannot deviate; such results belong to another comparison.
+3. For Bench-evaluated, also provide a controller image; for Training-reproduced, also the build code. Both may be
+   shared privately.
+
+Fewer than 50 cases can be listed with their case count, without a rank.
+
+## Controller image
+
+The image provides `controller --socket <path> --case <case_id> --method <name>`, which connects to the bench and
+controls one case. It runs without network as an arbitrary non-root user and may write only to `/tmp`. Each case's
+artifacts (checkpoint and the method's own references) are mounted read-only at `/artifacts`; their hashes are
+checked against the build records. [examples/submission/](../../examples/submission/) holds an example image for
+the [hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use
+for the re-run. Test your image with it on the Quickstart task first:
+
+```bash
+examples/submission/evaluate_image.sh --image my-controller --method my-method --batch "$BATCH" \
+  --task "$TASK" --case pour --artifacts /path/to/artifacts --gpus all
+```
+
+The maintainers re-run all cases on seeds 0-9, whose results are listed, and on ten seeds drawn anew for each
+re-run and published with the result. The re-run is accepted when seeds 0-9 agree with the submission and the
+other seeds show no marked drop. Without an accepted re-run within four weeks, the entry stays Self-evaluated.
+
+## Build code
+
+For Training-reproduced, the build code runs each case's preparation and training as one command, without network
+once the data and weights are in place, from a fixed commit with locked dependencies and the submitted training
+seed. The maintainers time each command with `time-stage`, put the new checkpoints into the same controller image
+and evaluate them as for Bench-evaluated. They post the comparison with the submitted results, overall and per
+dataset, in the issue; the tier is granted when the authors accept it.
 
 ## Official entries and reproductions
 
@@ -29,22 +85,23 @@ An entry submitted by the authors of a method, or confirmed by them in the submi
 of that method. Anyone else may submit a **reproduction**: it follows the same steps, its code must be public, and
 the page shows it as "reproduced by" the submitter. Before a reproduction is listed, the maintainers notify the
 method's authors in the submission issue. The maintainers may add reproductions of their own, and withdraw them
-once the method has an official entry.
+once the method has an official entry. Any tier applies to both.
 
-[examples/submission/](../../examples/submission/) holds an example image for the
-[hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use to
-re-run a submission. Before submitting, run it with your image on the Quickstart task:
+## Maintainers
+
+A suite version has one leaderboard release holding every listed method; each update freezes a new one. For a new
+entry, derive a draft from the previous release, add the method and fill it from the report `check-submission` wrote,
+which is scored with this bench's code:
 
 ```bash
-examples/submission/evaluate_image.sh --image my-controller --method my-method --batch "$BATCH" \
-  --task "$TASK" --case pour --artifacts /path/to/artifacts --gpus all
+h2r-bench check-submission hf://datasets/unilabsim/DexRetargetBench-submissions@refs%2Fpr%2F<n>/submissions/... \
+  --suite "$SUITE" --output runs/submissions/<method>     # hf:// needs the data extra
+h2r-bench create-release --from runs/results/leaderboard-v0.4-r1 --name leaderboard-v0.4-r2 --method <method>
+h2r-bench add-to-release runs/results/leaderboard-v0.4-r2 --report runs/submissions/<method>/check/report
+h2r-bench freeze-release runs/results/leaderboard-v0.4-r2
+h2r-bench export-leaderboard runs/results/leaderboard-v0.4-r2 --output leaderboard-v0.4-r2.json
 ```
 
-## Process
-
-1. Open a "Leaderboard submission" issue on [GitHub](https://github.com/DexRetargetBench/h2r-bench/issues/new/choose)
-   with links to the results, image and artifacts. Images and artifacts may be shared with the maintainers privately.
-2. After the release checks pass, the entry is listed as self-evaluated.
-3. The maintainers re-run the image on all cases and post the result in the issue. Once the authors accept it, it
-   replaces the self-evaluated result. If they do not, the cause is found and the image re-run; without an
-   accepted re-run within four weeks, the entry is removed.
+Keep the unpacked submission: the release reads its cells from there. The page repository merges the export with
+its display information (`tools/sync_leaderboard.py`). A tier upgrade replaces the cells with
+`add-to-release --replace --reason`.

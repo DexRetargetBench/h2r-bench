@@ -269,7 +269,7 @@ def summarize_set(manifest_path, output):
     conditions = {}
     sample_ids = {}
     scorers = {}
-    artifacts = defaultdict(dict)  # (method, case, training seed) -> group -> hashes of the deployed artifact
+    artifacts = defaultdict(dict)  # (method, variant, case, training seed) -> group -> hashes of the deployed artifact
     for entry in manifest["entries"]:
         with located(entry):
             prepared.append(prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, cases,
@@ -283,7 +283,7 @@ def summarize_set(manifest_path, output):
                                  f"seeds (e.g. {case}, seed {seed}); every method of a group declares the same "
                                  "cases and seeds, including failures. Declare other sets under another "
                                  "--group-prefix")
-    for (method, case, _), recorded in artifacts.items():
+    for (method, _, case, _), recorded in artifacts.items():
         own = [hashes for self_reported, hashes in recorded.values() if self_reported]
         if own and any(hashes != own[0] for _, hashes in recorded.values()):
             raise ValueError(f"The method-sim rollout of {method} on {case} is of another artifact than the "
@@ -459,7 +459,7 @@ def prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, 
         if self_reported and not hashes:
             raise ValueError("A method-sim run must record the hash of the artifact it rolled out")
         if hashes:
-            artifacts[entry["method"], case, training_seed][entry["group"]] = (self_reported, hashes)
+            artifacts[entry["method"], entry.get("variant"), case, training_seed][entry["group"]] = (self_reported, hashes)
         if run.get("mode") and not self_reported:
             for seed in seeds:
                 sample = run.get("dr_samples", {}).get(str(seed))

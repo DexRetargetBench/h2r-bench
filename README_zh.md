@@ -87,7 +87,7 @@ h2r-bench summarize-evaluations --batch "$BATCH"
 2. 编写控制器：复制 [examples/clients/hold_pose.py](examples/clients/hold_pose.py)，替换 `initial_pose` 和 `next_targets`。控制器在 `start` 中声明自己的控制周期。
 3. 评估：默认是 `method-sim`（导入方法自己 simulator 中的 rollout）和 `sim`（bench 的物理）。
 
-完整指南见 [docs/integrate-a-method.md](docs/integrate-a-method.md)。
+完整指南见 [docs/integrate-a-method.md](docs/integrate-a-method.md)。要把结果提交到项目主页的排行榜，见 [docs/evaluation/leaderboard.md](docs/evaluation/leaderboard.md)。
 
 ## ⚖️ 规则
 

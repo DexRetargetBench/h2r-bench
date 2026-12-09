@@ -4,7 +4,8 @@
 #
 #   examples/submission/evaluate_image.sh --image IMAGE --method NAME --batch BATCH \
 #       (--suite SUITE | --task TASK --case NAME) [--artifacts DIR] [--gpus SPEC] \
-#       [--training-seed N] [--build-record PATH] [--socket-dir DIR] [--seeds "S ..." | --random-seeds N]
+#       [--training-seed N] [--build-record PATH] [--socket-dir DIR] [--seeds "S ..." | --random-seeds N] \
+#       [--jobs N]
 #
 # The batch comes from `h2r-bench create-evaluation-batch`. The image must provide
 # `controller --socket <path> --case <case_id> --method <name>`; --artifacts is mounted read-only at
@@ -14,18 +15,19 @@
 # bench runs in its own container; the batch, suite, task and socket directory must then have the
 # same paths inside and outside it. --seeds replaces seeds 0-9; --random-seeds draws N unpublished seeds, which
 # are recorded in the batch but not printed. A batch holds one seed set: use another batch for another set.
+# --jobs runs N cases at a time (default 1), each logged to <batch>/logs/<case>.log; they share --gpus.
 set -euo pipefail
 
 read -r -a h2r <<< "${H2R_BENCH:-h2r-bench}"
 image="" method="" batch="" suite="" task="" case="" artifacts="" gpus="" training_seed="" build_record="" socket_dir=""
-seeds="" random_seeds=""
+seeds="" random_seeds="" jobs=1
 while [ $# -gt 0 ]; do
   case $1 in
-    --image|--method|--batch|--suite|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir|--seeds|--random-seeds)
+    --image|--method|--batch|--suite|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir|--seeds|--random-seeds|--jobs)
       [ $# -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }
       printf -v "$(echo "${1#--}" | tr - _)" '%s' "$2"
       shift 2 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -83,11 +85,10 @@ else
   cases+=("$case"$'\t'"$task"$'\t'"$case")
 fi
 
-index=0
-for row in "${cases[@]}"; do
-  IFS=$'\t' read -r case_id task_dir name <<< "$row"
-  index=$((index + 1))
-  echo "[$index/${#cases[@]}] $case_id"
+[[ "$jobs" =~ ^[1-9][0-9]*$ ]] || { echo "--jobs takes a positive integer" >&2; exit 2; }
+
+run_case() {
+  local index=$1 case_id=$2 task_dir=$3 name=$4 sock server
   sock="$socket_dir/$index.sock"
   rm -f "$sock"
   "${h2r[@]}" evaluate-server task="$task_dir" spec="$batch/inputs/metric-specs/$name" mode=sim backend=mujoco \
@@ -104,6 +105,20 @@ for row in "${cases[@]}"; do
       || echo "controller exited with an error on $case_id" >&2
   fi
   wait "$server" || echo "evaluate-server exited with an error on $case_id" >&2
+}
+
+index=0
+for row in "${cases[@]}"; do
+  IFS=$'\t' read -r case_id task_dir name <<< "$row"
+  index=$((index + 1))
+  echo "[$index/${#cases[@]}] $case_id"
+  if [ "$jobs" -eq 1 ]; then
+    run_case "$index" "$case_id" "$task_dir" "$name"
+  else
+    while [ "$(jobs -rp | wc -l)" -ge "$jobs" ]; do wait -n || true; done
+    run_case "$index" "$case_id" "$task_dir" "$name" > "$batch/logs/$name.log" 2>&1 &
+  fi
 done
+wait
 
 "${h2r[@]}" summarize-evaluations --batch "$batch"

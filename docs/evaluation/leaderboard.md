@@ -102,6 +102,8 @@ h2r-bench freeze-release runs/results/leaderboard-v0.4-r2
 h2r-bench export-leaderboard runs/results/leaderboard-v0.4-r2 --output leaderboard-v0.4-r2.json
 ```
 
-Keep the unpacked submission: the release reads its cells from there. The page repository merges the export with
+`check-submission --replay` also re-runs every MuJoCo rollout on CPU from the controller requests it recorded
+(`events.jsonl`) and requires the same states bit for bit, about two minutes per case. Keep the unpacked submission:
+the release reads its cells from there. The page repository merges the export with
 its display information (`tools/sync_leaderboard.py`). A tier upgrade replaces the cells with
 `add-to-release --replace --reason`.

@@ -41,7 +41,7 @@ h2r-bench prepare-robot suite_version=v0.4 robot=vw_free_sharpa_wave
 h2r-bench view-robot --suite-version v0.4
 ```
 
-The suite is written to `runs/suites/<YYMMDD-HHMM>-h2r_suite_<version>/` (UTC time of its first build); methods, evaluation and scoring read only this sealed artifact. Sequences are preprocessed in parallel, by default in up to 8 processes; `workers=<n>` sets the number. To build the tasks of one robot of a multi-robot version (a [result release](../evaluation/README.md) accepts only a single-robot suite), override `'suite.robots=[<name>]'` and set a different `suite.name`.
+The suite is written to `runs/suites/<YYMMDD-HHMM>-h2r_suite_<version>/` (UTC time of its first build); methods, evaluation and scoring read only this sealed artifact. Sequences are preprocessed and tasks assembled in parallel, by default in up to 8 processes; `workers=<n>` sets the number. To build the tasks of one robot of a multi-robot version (a [result release](../evaluation/README.md) accepts only a single-robot suite), override `'suite.robots=[<name>]'` and set a different `suite.name`.
 
 `h2r-bench check-suite runs/suites/<...>` compares a suite you built with the release record of its version, case by case; a suite built from part of a version is checked on the cases it holds. Ids are the same on every machine, so a matching suite is the released one, provided it was built with the code and the library versions of the release, which the command checks as well: build from the version's tag in the locked environment.
 

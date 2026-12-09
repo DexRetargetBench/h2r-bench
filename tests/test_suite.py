@@ -147,3 +147,14 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
     (root / version / "suite/examples.yaml").write_text("changed\n")
     with pytest.raises(ValueError, match="changed after"):
         suite_module.freeze_suite_version(version, first)
+
+
+def test_parallel_steps_keep_the_input_order_and_raise_the_first_failure():
+    import math
+    from h2r_bench.suite import _run
+
+    reported = []
+    assert _run(math.sqrt, [16, 4, 9], 2, reported.append) == [4.0, 2.0, 3.0]
+    assert sorted(reported) == [4, 9, 16]
+    with pytest.raises(ValueError, match="math domain error"):
+        _run(math.sqrt, [4, -1], 2, reported.append)

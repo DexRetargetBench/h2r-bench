@@ -5,5 +5,5 @@ defaults:
 suite_version: ???  # Required; the suite group, preprocessing and robots come from suites/<suite_version>/
 output_root: runs/suites  # The suite is written to <output_root>/<YYMMDD-HHMM>-<name>/, named by its first generation time (UTC)
 work_root: runs/preprocess  # Demo and robot packages are built and cached here; the suite's copies are hard links to them
-workers: null  # Processes that preprocess sequences in parallel; null: the CPU count, at most 8; 1 processes them in turn in this process
+workers: null  # Processes that preprocess sequences and assemble tasks in parallel; null: the CPU count, at most 8; 1 processes them in turn in this process
 overrides: []  # Hydra overrides applied to the preprocessing of every sequence, e.g. input.arctic_root=/path/to/arctic

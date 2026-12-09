@@ -123,32 +123,44 @@ def _refresh_provenance(path: Path, provenance: dict) -> None:
         staged.replace(path / "suite.json")
 
 
-def _preprocess(settings: list[dict], workers: int) -> list[Path]:
-    """Preprocess every sequence, in up to `workers` processes; the result follows the input order.
-
-    Sequences are independent: each package lands atomically at a recipe-addressed path and
-    shared CoACD results are locked per mesh, so finishing order cannot change any package.
-    """
+def _demo(sequence: tuple) -> Path:
+    """Compose the configuration of one sequence (version, dataset, profile, overrides) and preprocess it."""
+    from .preprocess import config
     from .preprocess.pipeline import preprocess_human_demo
 
-    def report(item):
-        print(f"{item['dataset']}/{item['profile']}: demo ready", file=sys.stderr, flush=True)
+    version, dataset, profile, overrides = sequence
+    return preprocess_human_demo(OmegaConf.to_container(config.profile_config(version, dataset, profile, overrides),
+                                                        resolve=True))
 
-    if workers == 1 or len(settings) == 1:
-        demos = []
-        for item in settings:
-            demos.append(preprocess_human_demo(item))
+
+def _task(job: tuple) -> Path:
+    """Assemble one task (demo, robot, output) from the suite's shared packages."""
+    from .evaluation.task import prepare_task
+
+    return prepare_task(*job, embed=False)
+
+
+def _run(function, items: list, workers: int, report) -> list:
+    """`function` of every item, in up to `workers` processes; the results follow the input order.
+
+    The items are independent: each package lands atomically at its own path (demos at a recipe-addressed
+    one, with shared CoACD results locked per mesh), so finishing order cannot change any package.
+    """
+    if workers == 1 or len(items) == 1:
+        results = []
+        for item in items:
+            results.append(function(item))
             report(item)
-        return demos
+        return results
     # Spawned workers start clean instead of inheriting the parent's thread pools.
-    with ProcessPoolExecutor(min(workers, len(settings)), mp_context=multiprocessing.get_context("spawn")) as pool:
-        futures = [pool.submit(preprocess_human_demo, item) for item in settings]
-        for item, future in zip(settings, futures):
+    with ProcessPoolExecutor(min(workers, len(items)), mp_context=multiprocessing.get_context("spawn")) as pool:
+        futures = [pool.submit(function, item) for item in items]
+        for item, future in zip(items, futures):
             future.add_done_callback(lambda done, item=item: done.cancelled() or done.exception() or report(item))
         try:
             done, _ = wait(futures, return_when=FIRST_EXCEPTION)
             for future in done:
-                future.result()  # Raise the first failure without waiting for the remaining sequences.
+                future.result()  # Raise the first failure without waiting for the remaining items.
             return [future.result() for future in futures]
         except BaseException:
             pool.shutdown(wait=False, cancel_futures=True)
@@ -160,11 +172,10 @@ def prepare_suite(config: dict) -> Path:
 
     Order: datasets as configured, sequences as listed in each dataset's `included`, its segment list
     (`segments`) or the explicit list, robots as configured. Any sequence that fails preprocessing or admission fails the suite.
-    Sequences are preprocessed in up to `workers` processes (null: the CPU count, at most 8); robots and
-    tasks follow in order.
+    Sequences are configured and preprocessed, and then tasks assembled, in up to `workers` processes (null:
+    the CPU count, at most 8); each robot is prepared once per set of hands.
     """
-    from .evaluation.task import prepare_task
-    from .preprocess.config import SEGMENT_LIST, profile_config, segment_records, sequence_groups
+    from .preprocess.config import SEGMENT_LIST, segment_records, sequence_groups
     from .robots.model import compose_config as robot_config, prepare_robot
 
     if (set(config) != {"suite_version", "suite", "output_root", "work_root", "overrides", "workers"}
@@ -197,22 +208,24 @@ def prepare_suite(config: dict) -> Path:
                     raise ValueError(f"{version} has no included segments of {dataset}; author its segment list "
                                      f"(preprocess/{dataset}/{SEGMENT_LIST}/) first")
             sequences.extend((dataset, profile) for profile in profiles)
-        settings = [OmegaConf.to_container(profile_config(version, dataset, profile,
-                                                          [f"output_root={work}", *config["overrides"]]),
-                                           resolve=True) for dataset, profile in sequences]
-        tasks = []
-        for (dataset, profile), demo in zip(sequences, _preprocess(settings, workers)):
-            hands = list(h2r_io.load_demo(demo).hand_sides)
+        overrides = [f"output_root={work}", *config["overrides"]]
+        demos = _run(_demo, [(version, dataset, profile, overrides) for dataset, profile in sequences], workers,
+                     lambda item: print(f"{item[1]}/{item[2]}: demo ready", file=sys.stderr, flush=True))
+        robots, jobs = {}, []
+        for (dataset, profile), demo in zip(sequences, demos):
+            hands = tuple(h2r_io.load_demo(demo).hand_sides)
             shared_demo = _share(demo, staging / "demos" / dataset / profile)
             for name in suite["robots"]:
-                robot = prepare_robot({"suite_version": version, "hands": hands, "output_root": str(work / "robots"),
-                                       "robot": OmegaConf.to_container(robot_config(version, [f"robot={name}"]).robot,
-                                                                       resolve=True)})
-                shared_robot = _share(robot, staging / "robots" / robot.parent.name)
-                task = staging / "tasks" / dataset / profile / name
-                prepare_task(shared_demo, shared_robot, task, embed=False)
-                tasks.append(task.relative_to(staging).as_posix())
-                print(f"{dataset}/{profile}/{name}", file=sys.stderr, flush=True)
+                if (name, hands) not in robots:
+                    robot = prepare_robot({"suite_version": version, "hands": list(hands),
+                                           "output_root": str(work / "robots"),
+                                           "robot": OmegaConf.to_container(
+                                               robot_config(version, [f"robot={name}"]).robot, resolve=True)})
+                    robots[name, hands] = _share(robot, staging / "robots" / robot.parent.name)
+                jobs.append((shared_demo, robots[name, hands], staging / "tasks" / dataset / profile / name))
+        _run(_task, jobs, workers,
+             lambda job: print(job[2].relative_to(staging / "tasks").as_posix(), file=sys.stderr, flush=True))
+        tasks = [job[2].relative_to(staging).as_posix() for job in jobs]
         created = utc_now()
         manifest = seal_suite(staging, suite["name"], tasks,
                               {**_provenance(suite, version), "created_at": created.isoformat(timespec="seconds")})

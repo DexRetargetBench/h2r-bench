@@ -1,6 +1,8 @@
 # Suite versions
 
-A suite version is a directory `suites/<version>/` that holds every input that determines the content of a task: the selected sequences and their settings, the scene physics, the robot configurations and the robot model files. Versions (`v<major>.<minor>`) coexist; a new version does not retire an old one.
+A suite version is a directory `suites/<version>/` that holds every input that determines the content of a task: the selected sequences and their settings, the scene physics, the robot configurations and the robot model files. Each version builds one official suite: one task set, in one of its versions. Versions coexist; a new version does not retire an old one.
+
+Versions are named `set<N>-v<major>.<minor>`: the number of the task set, which is its identity and is never reused, and the version of that set. Task sets are independent; each may have its own scene physics. `v0.1`, `v0.2` and `v0.4` are the versions of set1 (the 50 selected tasks) from before this naming and keep their names. A suite's `title` describes it and may change at any time; it is not part of the suite identity. Which updates are major or minor is the maintainers' call; as a guide, a change to what the set is (selection rules, robot, task protocol, coverage) raises the major version and a correction within it (single sequences, physics parameters, fixes) the minor one. Whether two results are comparable is decided per task by `task_id`.
 
 | Version | Status | `suite_id` | Differences and features |
 | --- | --- | --- | --- |
@@ -52,7 +54,7 @@ A package id names what the package was built from ([formats](../formats.md#conv
 | Under development | No `release.json` | Change freely; build suites for experiments |
 | Released | `release.json` present | Never modify the directory; tests check its content hash |
 
-Ask the maintainers before creating a version; they choose the number.
+Ask the maintainers before creating a version; they choose the set number and the version.
 
 **Creating.** Copy an existing version directory, delete its `release.json`, set `name` in `suite/default.yaml` to `h2r_suite_<version>`, remove unused sequence and object files, then make the changes.
 

@@ -67,8 +67,9 @@ examples/submission/evaluate_image.sh --image my-controller --method my-method -
   --task "$TASK" --case pour --artifacts /path/to/artifacts --gpus all
 ```
 
-The maintainers re-run all cases on seeds 0-9, whose results are listed, and on ten seeds drawn anew for each
-re-run and published with the result. The re-run is accepted when seeds 0-9 agree with the submission and the
+The maintainers re-run all cases with this script (`--suite`, `--jobs` for several cases at a time) on seeds 0-9,
+whose results are listed, and in another batch on ten seeds drawn anew for each re-run (`--random-seeds 10`) and
+published with the result. The re-run is accepted when seeds 0-9 agree with the submission and the
 other seeds show no marked drop. Without an accepted re-run within four weeks, the entry stays Self-evaluated.
 
 ## Build code

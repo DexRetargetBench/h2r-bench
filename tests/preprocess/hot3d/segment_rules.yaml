@@ -1,0 +1,30 @@
+# The segment rules of the tests (a copy of a suite version's preprocess/hot3d/segments.yaml).
+contact_distance_m: 0.02         # a fingertip this close to an object surface touches it
+contact_gap_s: 0.5               # shorter contact gaps are bridged
+min_contact_s: 1.0               # shorter contact windows are not tasks
+extension_distance_m: 0.05       # before the first and after the last contact, extend to fingertips this far
+max_extension_s: 0.3             # but at most this long on each side
+max_interpolated_gap_s: 0.5      # longer missing data drops the task inside the contact span, truncates an extension
+object_contact_distance_m: 0.01  # handled objects whose surfaces come this close form one task
+min_object_contact_s: 0.2        # required duration of an object-object contact
+min_object_translation_m: 0.02   # a task needs an object that moves this far from its start pose ...
+min_object_rotation_deg: 15.0    # ... or turns this much; otherwise it is excluded (typing, steadying)
+surface_samples: 6000            # surface points per object mesh, besides its vertices, for distances
+surface_seed: 0
+# Authoring of the segment list (hot3d/segment_list.py, hot3d/support_planes.py)
+pre_contact_translation_m: 0.01        # an object moving this far (or turning this much) from its pose at the
+pre_contact_rotation_deg: 5.0          # ... segment start before a hand touches it: excluded
+undetermined_support_distance_m: 0.05  # an object without data this close to a task object at a segment edge
+undetermined_support_window_s: 1.0     # ... (its nearest pose within this time) could carry it: excluded
+rest_speed_m_s: 0.02                   # an object at rest moves slower than this ...
+rest_turn_rad_s: 0.2                   # ... and turns slower than this ...
+rest_min_s: 0.2                        # ... for at least this long; sliding stays on a support this long
+rest_lookback_s: 0.5                   # a rest at the task start may begin this long before it
+support_level_tolerance_m: 0.01        # rests whose bottoms are this close share a support level
+slide_tolerance_m: 0.005               # an object slides on a level while its bottom stays this close to it
+bottom_band_m: 0.005                   # an object's lowest points: within this of its bottom
+support_margin_m: 0.01                 # a support box extends this far beyond the object's footprint ...
+support_thickness_m: 0.02              # ... and is this thick, as the table
+hand_penetration_m: 0.005              # a hand may touch a support this deep; deeper, the support shrinks ...
+support_com_margin_m: 0.01             # ... keeping the object's center of mass this far inside, or the task fails
+held_table_clearance_m: 0.20           # objects held throughout: the table lies this far below all hand and object points

@@ -224,6 +224,11 @@ def test_summary_keeps_each_method_apart_and_ties_the_rollout_to_the_evaluated_a
     (physical / "run.json").write_text(json.dumps(meta))
     with pytest.raises(ValueError, match="another artifact"):
         summarize_set(manifest, root / "report-2")
+    # Declared as a variant, the retrained artifact is checked only against rollouts of that variant.
+    declared = json.loads(manifest.read_text())
+    declared["entries"][0]["variant"] = "retrained"
+    manifest.write_text(json.dumps(declared))
+    summarize_set(manifest, root / "report-3")
 
 
 def test_an_import_takes_the_declared_condition_overrides(case):

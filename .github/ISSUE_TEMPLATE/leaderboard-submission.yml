@@ -20,6 +20,17 @@ body:
         - Someone else (reproduction)
     validations:
       required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier applied for
+      description: Each tier includes the ones before it.
+      options:
+        - Self-evaluated (submission package)
+        - Bench-evaluated (also a controller image)
+        - Training-reproduced (also the build code)
+    validations:
+      required: true
   - type: textarea
     id: links
     attributes:
@@ -33,32 +44,32 @@ body:
     validations:
       required: true
   - type: textarea
-    id: results
+    id: package
     attributes:
-      label: Results
-      description: Link to the frozen result release and the batches its reports come from; the h2r-bench tag or commit used.
+      label: Submission package
+      description: Link to the pull request on unilabsim/DexRetargetBench-submissions, or "shared privately" for unpublished work.
+    validations:
+      required: true
+  - type: textarea
+    id: training
+    attributes:
+      label: Training seed, build hardware and recipe deviations
+      description: The training seed; the hardware of the build records; deviations of your own recipe across cases, or "none".
     validations:
       required: true
   - type: textarea
     id: controller
     attributes:
-      label: Controller image and artifacts
-      description: Image reference (or "shared privately"), artifacts link and their sha256, GPU needs, training seed.
-    validations:
-      required: true
-  - type: textarea
-    id: build
-    attributes:
-      label: Build records and hardware
-      description: Link to the time-stage records; the hardware they ran on.
-    validations:
-      required: true
+      label: Controller image, artifacts and build code
+      description: For Bench-evaluated, the image reference and artifacts (or "shared privately") and GPU needs; for Training-reproduced, also the build code.
   - type: checkboxes
     id: checks
     attributes:
       label: Checks
       options:
-        - label: The image passes examples/submission/evaluate_image.sh on the Quickstart task.
+        - label: "`h2r-bench check-submission` passes on the package."
           required: true
-        - label: The image and artifacts are the ones that produced the submitted results.
+        - label: I license the submitted data under CC-BY-4.0.
+          required: true
+        - label: Any image, artifacts and build code given are the ones that produced the submitted results.
           required: true

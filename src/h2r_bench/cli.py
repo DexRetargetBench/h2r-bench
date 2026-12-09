@@ -55,6 +55,8 @@ COMMANDS = [
         ("show-release", "Print a release's filled and target cells", None),
         ("freeze-release", "Freeze a release", None),
         ("export-leaderboard", "Export a frozen release as project page leaderboard data (JSON)", None),
+        ("pack-submission", "Pack a frozen release and its rollouts into one leaderboard submission file", None),
+        ("check-submission", "Unpack a submission, check it against a suite and re-score it", None),
         ("view-evaluation-results", "Browse reports and releases in a local dashboard", None),
         ("view-evaluation", "Replay a rollout in the browser", None),
         ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
@@ -150,7 +152,8 @@ def main():
     release.add_argument("--name", required=True, help="Release directory name")
     release.add_argument("--title", help="Display title (default: the name)")
     release.add_argument("--from", dest="source", type=Path,
-                         help="Start a new draft next to this release: same target grid and current selections")
+                         help="Start a new draft next to this release: same target grid and current selections; "
+                              "--method then adds columns")
     release.add_argument("--suite", type=Path, help="Suite whose cases are the release's rows")
     release.add_argument("--method", action="append", default=[], help="Method identity; repeat, in display order")
     release.add_argument("--modes", nargs="+", choices=BATCH_MODES,
@@ -177,6 +180,16 @@ def main():
     board = parsers["export-leaderboard"]
     board.add_argument("release", type=Path)
     board.add_argument("--output", type=Path, required=True, help="JSON file to write; an existing file is refused")
+    board.add_argument("--allow-incomplete", action="store_true",
+                       help="Export entries missing cases too, marked unranked")
+    pack = parsers["pack-submission"]
+    pack.add_argument("release", type=Path, help="A frozen release")
+    pack.add_argument("--output", type=Path, required=True, help="Package file to write (.tar.gz)")
+    checked = parsers["check-submission"]
+    checked.add_argument("package", help="Package file, or hf://datasets/<owner>/<repo>[@<revision>]/<file>")
+    checked.add_argument("--suite", type=Path, required=True, help="The released suite the submission was evaluated on")
+    checked.add_argument("--output", type=Path, required=True,
+                         help="Directory to unpack into; the check and its re-scored report go to <output>/check")
     results = parsers["view-evaluation-results"]
     results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
     results.add_argument("--releases", type=Path, default=Path("runs/results"),
@@ -274,12 +287,12 @@ def main():
             grid = {"root": args.root, "modes": args.modes, "training_seeds": args.training_seeds, "seeds": args.seeds,
                     "backend": args.backend}
             if args.source is not None:
-                given = [k for k, v in grid.items() if v is not None] + [k for k in ("suite", "method", "override",
+                given = [k for k, v in grid.items() if v is not None] + [k for k in ("suite", "override",
                                                                                  "mode_methods") if getattr(args, k)]
                 if given:
-                    parser.error("create-release --from takes only --name and --title; the grid comes from the source "
-                                 f"release (got --{', --'.join(k.replace('_', '-') for k in given)})")
-                print(releases.derive_release(args.source, args.name, title=args.title))
+                    parser.error("create-release --from takes only --name, --title and added --method; the grid comes "
+                                 f"from the source release (got --{', --'.join(k.replace('_', '-') for k in given)})")
+                print(releases.derive_release(args.source, args.name, title=args.title, methods=args.method))
             else:
                 if args.suite is None or not args.method:
                     parser.error("create-release needs --suite and at least one --method, or --from")
@@ -321,9 +334,21 @@ def main():
             from .evaluation.leaderboard import export_leaderboard
             if args.output.exists():
                 parser.error(f"{args.output} exists")
-            data = export_leaderboard(args.release)
+            data = export_leaderboard(args.release, allow_incomplete=args.allow_incomplete)
             args.output.write_text(json.dumps(data, indent=1, allow_nan=False) + "\n")
             print(args.output)
+        elif args.command == "pack-submission":
+            from .evaluation.submission import pack_submission
+            manifest = pack_submission(args.release, args.output)
+            print(f"{args.output}: {len(manifest['files'])} files, {args.output.stat().st_size / 2**20:.0f} MiB")
+        elif args.command == "check-submission":
+            from .evaluation.submission import check_submission
+            results = check_submission(args.package, args.suite, args.output)
+            width = max(len(r["check"]) for r in results)
+            for r in results:
+                print(f"{r['status'].upper():4}  {r['check']:{width}}  {r['detail']}")
+            if any(r["status"] == "fail" for r in results):
+                parser.exit(1, "The submission failed a check\n")
         elif args.command == "view-evaluation-results":
             from .config import config_directory
             from .evaluation.visualization.results_server import serve

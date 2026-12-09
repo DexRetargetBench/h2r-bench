@@ -126,13 +126,24 @@ def create_release(root, name, *, suite, methods, modes=DEFAULT_MODES, training_
     return path
 
 
-def derive_release(source, name, *, title=None):
-    """Start a new draft from a release: the same target grid and current selections."""
+def derive_release(source, name, *, title=None, methods=()):
+    """Start a new draft from a release: the same target grid and current selections.
+
+    `methods` adds columns after the source's, targeted in every mode, e.g. a newly accepted leaderboard entry.
+    """
     source, spec, current = load_release(source)
     directory_name(name)
     path = source.parent / name
     if path.exists():
         raise FileExistsError(path)
+    methods = list(methods)
+    if len(set(methods)) != len(methods) or set(methods) & set(spec["methods"]) or not all(
+            isinstance(m, str) and m for m in methods):
+        raise ValueError(f"Added methods must be distinct, nonempty and not already in {source.name}")
+    spec["methods"] += methods
+    for condition in spec["conditions"]:
+        if "methods" in condition:
+            condition["methods"] += methods
     spec.update(name=name, title=title or name, created_at=utc_now().isoformat(), derived_from=source.name)
     path.mkdir()
     (path / SPEC).write_text(json.dumps(spec, indent=2) + "\n")

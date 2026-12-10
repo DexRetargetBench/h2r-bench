@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00008:
+      source_id: O02@0015@00008
+      mass_kg: 0.22
+      com_m:
+      - -6.702770647575768e-05
+      - 1.7344223233511864e-05
+      - -0.008310029913916384
+      inertia_kg_m2:
+      - - 0.0003664008993680366
+        - 4.470090185766972e-07
+        - 2.758701621959274e-07
+      - - 4.470090185766972e-07
+        - 0.0003655275933455617
+        - -3.8396760695771343e-07
+      - - 2.758701621959274e-07
+        - -3.8396760695771343e-07
+        - 0.0001625053101173914
+      provenance: benchmark_nominal
+      basis: Nominal mass for blue striped bottle body, distributed uniformly over
+        the repaired mesh surface.
+      source_mesh_sha256: 3885bd7283fef1d17e88117b6bcc118313204399298eee1f5a7400dd7e4640bc

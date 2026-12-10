@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    c43001:
+      source_id: C43001
+      mass_kg: 0.25
+      com_m:
+      - -6.829359033734289e-06
+      - -0.0027622986022183015
+      - 0.003453983469811678
+      inertia_kg_m2:
+      - - 0.00019571831142002068
+        - 3.5152651122203833e-06
+        - 3.1030987725790213e-06
+      - - 3.5152651122203833e-06
+        - 0.0007104480025507205
+        - -1.0144527702509009e-05
+      - - 3.1030987725790213e-06
+        - -1.0144527702509009e-05
+        - 0.000600361752404598
+      provenance: benchmark_nominal
+      basis: Nominal mass for gamecontroler, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: f1080542ea3c3f2c4ef275da9d91ca7b742dbbb9a014184cb9e8a9fcabb4e789

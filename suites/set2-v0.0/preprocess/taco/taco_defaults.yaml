@@ -1,0 +1,39 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: taco
+profile: null
+object_profile: null
+subject: v1
+sequence: null
+reference_only: false
+input:
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+  taco_root: ${oc.env:H2R_TACO_ROOT,null}
+segment: null
+physical:
+  bodies: {tool: {}, target: {}}
+  roots: [tool, target]
+  joints: {}
+  scoring_parts: [tool, target]
+  excluded_source_ids: []
+  validation: {max_fk_position_m: 0.01, max_fk_rotation_deg: 1.0, max_table_penetration_m: 0.01}
+  basis:
+    variant: bimanual_two_rigid_object_motion_reproduction
+    selection: Both hands and both free objects over the complete recorded sequence.
+collision_check:
+  enabled: true
+evidence:
+  task:
+    source: TACO V1
+    note: Every original frame at 30 Hz.
+  table:
+    source: benchmark_nominal
+    note: The lowest mesh point of both objects at either endpoint minus 0.5 mm; XY motion bounds plus 15 cm per side.
+  shared:
+    source: benchmark_nominal
+    note: Agent-authored nominal rigid-body physics; not measured TACO dynamics.
+triplet: null

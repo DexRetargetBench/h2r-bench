@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_123
+      mass_kg: 0.035
+      com_m:
+      - 0.00023740643719510752
+      - 0.00013040755224807174
+      - -0.0005444517703891378
+      inertia_kg_m2:
+      - - 1.7632701100028226e-05
+        - 3.8397904876049076e-07
+        - 2.1186289662112446e-07
+      - - 3.8397904876049076e-07
+        - 6.979112576934798e-05
+        - 1.1542577754145617e-07
+      - - 2.1186289662112446e-07
+        - 1.1542577754145617e-07
+        - 7.835071093213644e-05
+      source_mesh_sha256: 98454dc0c3a344298cdc3df191e238f633208429d723471e21d9801f1f71cbd5
+      provenance: benchmark_nominal
+      basis: Nominal eraser mass, distributed uniformly over the complete source mesh
+        surface.

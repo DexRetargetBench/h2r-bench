@@ -45,7 +45,23 @@ To look at any sequence without a physical scene (not evaluable), use `profile=s
 - OakInk2 has no table, joints or physical properties. Mass, center of mass and inertia per object are nominal values in `objects/`, and the table is estimated from the low static surfaces of the recording. Articulated objects use hinges (example: `objects/tongs_hinge.yaml`); slide joints, threads, liquids, deformation and snap fits are not simulated, so pouring or capping reproduces only the motion of the parts.
 - An object without an original appearance can get a display material (`appearance` in the sequence YAML), used only by the [evaluation video](../evaluation/video.md).
 
-## Adding a sequence
+## Set2 stages
+
+Set2 uses the full half-open envelope of the official hand intervals, including `hold`, `rearrange` and `swap`.
+Both hands remain in the native source. The task names the participating hands and scores their motion together with
+the selected rigid parts. Named recipients, connected parts and supports can matter even when absent from the
+stage object list. Selection uses stage descriptions, mesh proximity across the 30 Hz window and the native last
+frame, and native motion checks for fixed scenery. The stage list records object-to-object mesh distances and
+approximate hand-surface distances on a 4 mm grid for additional participants. The packaged task lists its fixed environment.
+Some stages use a finite support fitted to an initially stationary object's footprint and checked under gravity.
+For transfers with two possible plates, the spoon bowl, cup lip or payload trajectory identifies the recipient.
+The stage list records these decisions and the reasons for omitting incidental objects.
+Hinge stages use unfiltered poses to preserve the relative transform. Quality warnings are retained.
+
+The [set2 stage list](../../suites/set2-v0.0/preprocess/oakink2/segments/segments.jsonl) gives the profiles accepted
+by `preprocess-human-demo suite_version=set2-v0.0 dataset=oakink2 profile=<profile>`.
+
+## Adding a set1 sequence
 
 Add an object YAML under `objects/` for each new object and a sequence YAML under `sequences/` (window, object selection, `scoring_parts`, table, supports, `evidence`). Every source object must be kept, replaced by a proxy (`support.replacements`) or excluded (`physical.excluded_source_ids`). Values the data cannot determine are marked `benchmark_nominal` with an English `basis`. Then add the profile to `included` in `sequences.yaml`.
 

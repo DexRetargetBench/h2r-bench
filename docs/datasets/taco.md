@@ -35,6 +35,8 @@ A profile is the sequence name with a `seq_` prefix, so that Hydra does not read
 - Mass, center of mass and inertia (`objects/`) are nominal, not TACO measurements. The table is fixed just below the lowest point of the two objects at the first and last frame. The object collision check is on.
 - The task is two-hand, two-rigid-body motion reproduction. Liquid, gel, cuttable material, threads and tool mechanisms are not modeled, so reproducing the motion does not mean completing the original action.
 
-## Adding a sequence
+TACO V1 supplies 2,317 variable-length sequences across 151 tool–action–object combinations. [Set 2](../suites/set2-v0.0.md) considers every sequence at its original boundaries.
+
+## Adding a selected sequence
 
 Add a sequence YAML under `sequences/` (table and `evidence`), an object YAML under `objects/` for each new tool or target mesh, and the profile to `included` in `sequences.yaml`.

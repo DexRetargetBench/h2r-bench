@@ -108,3 +108,25 @@ def test_included_profiles_have_valid_nominal_physics():
         for role,b in c['physical']['bodies'].items():
             assert b['source_id'].startswith(role+'_')
             validate_inertia(b)
+
+
+def test_set2_taco_index_and_full_sequences():
+    from h2r_bench.preprocess.config import profile_config, segment_records, sequence_groups
+
+    version = 'set2-v0.0'
+    records = segment_records(version, 'taco')
+    groups = sequence_groups(version, 'taco')
+    assert len(records) == 2317
+    for status in ('included', 'excluded'):
+        assert groups[status] == [name for name, record in records.items() if record['status'] == status]
+
+    cfg = profile_config(version, 'taco', groups['included'][0])
+    assert cfg.start == 0 and cfg.end is None
+    assert cfg.task.hand_sides == ['left', 'right']
+    assert cfg.physical.roots == cfg.physical.scoring_parts == ['tool', 'target']
+    for name, record in records.items():
+        fragment = record['config']
+        assert name == fragment['profile'] == 'seq_' + fragment['sequence']
+        assert fragment.get('start', 0) == 0 and fragment.get('end') is None
+        assert fragment['segment']['source_frame_count'] >= 2
+        assert bool(record['reason']) == (record['status'] == 'excluded')

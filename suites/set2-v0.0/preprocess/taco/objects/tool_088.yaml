@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_088
+      mass_kg: 0.25
+      com_m:
+      - 0.007633279517367423
+      - -0.00010752930189251295
+      - -0.003001672966035222
+      inertia_kg_m2:
+      - - 0.00022199413603194975
+        - 3.2290445475236818e-06
+        - 9.242451397787002e-07
+      - - 3.2290445475236818e-06
+        - 0.00027590988510236853
+        - 2.5138579769346447e-06
+      - - 9.242451397787002e-07
+        - 2.5138579769346447e-06
+        - 0.00036764213495475
+      source_mesh_sha256: 2bcef0d1cc9aff4b1e8d471d40780d2a3623245b64483bdf8b998d2af7cf1c06
+      provenance: benchmark_nominal
+      basis: Nominal teapot mass, distributed uniformly over the complete source mesh
+        surface.

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_215
+      mass_kg: 0.5
+      com_m:
+      - 0.012082796956114706
+      - -0.0014161589847611334
+      - 2.6251348990290707e-05
+      inertia_kg_m2:
+      - - 0.004160837743226818
+        - -8.968621995181881e-07
+        - 0.00019615768222675529
+      - - -8.968621995181881e-07
+        - 0.0048888183423130525
+        - 2.867913271793504e-05
+      - - 0.00019615768222675529
+        - 2.867913271793504e-05
+        - 0.0027315489258334185
+      source_mesh_sha256: 9e0e587fbfe33a9fc7b869abe767417f5fe592a4b5a338156d19c46fbc2e62b0
+      provenance: benchmark_nominal
+      basis: Nominal kettle mass, distributed uniformly over the complete source mesh
+        surface.

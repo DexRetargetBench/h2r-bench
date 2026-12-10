@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0090_00002:
+      source_id: O02@0090@00002
+      mass_kg: 0.06
+      com_m:
+      - 0.000609246453060743
+      - -0.008500521708072695
+      - -0.0008071255041141623
+      inertia_kg_m2:
+      - - 4.840081930683894e-05
+        - 1.952267391151227e-07
+        - 2.2106836227590684e-07
+      - - 1.952267391151227e-07
+        - 6.383424426552133e-05
+        - -9.714987120868541e-08
+      - - 2.2106836227590684e-07
+        - -9.714987120868541e-08
+        - 5.06757400452062e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for apple, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 1ac7285525a3c7e9206a7cf28550abef9da0de962b0c6976a3e27926630c5eff

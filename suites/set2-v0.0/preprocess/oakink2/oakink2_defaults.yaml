@@ -1,0 +1,26 @@
+# @package _global_
+defaults:
+  - /scene_defaults@_global_
+  - /processing_defaults@_global_
+  - _self_
+dataset: oakink2
+profile: source
+object_profile: null
+seq_key: null
+subject: null
+sequence: null
+reference_only: false
+input:
+  oakink2_root: ${oc.env:H2R_OAKINK2_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+physical: null
+smoothing:
+  enabled: true
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Explicit nominal physics; not measured OakInk2 dynamics.
+segment: null
+collision_check:
+  enabled: true

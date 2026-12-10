@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0029_00001:
+      source_id: O02@0029@00001
+      mass_kg: 0.016
+      com_m:
+      - 0.00012377677260272626
+      - 0.0006184975609048436
+      - -0.009838899107809515
+      inertia_kg_m2:
+      - - 2.4817537272080622e-05
+        - 2.839301190412797e-09
+        - 6.892852194269353e-08
+      - - 2.839301190412797e-09
+        - 2.481006070703932e-05
+        - 1.597109890914258e-07
+      - - 6.892852194269353e-08
+        - 1.597109890914258e-07
+        - 8.7876219123003e-07
+      provenance: benchmark_nominal
+      basis: Nominal mass for pen body, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: bbefac6dc0cb5014f9d0ffce906a7db2a0cf02d0d16a308ac32dfa7629645960

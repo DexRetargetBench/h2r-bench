@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0031_00002:
+      source_id: O02@0031@00002
+      mass_kg: 0.04
+      com_m:
+      - -2.3584707271862502e-08
+      - -1.5157140635074156e-09
+      - 3.5045755915067967e-09
+      inertia_kg_m2:
+      - - 0.00015393065674826575
+        - 1.893658710644716e-08
+        - -3.5647781481310414e-08
+      - - 1.893658710644716e-08
+        - 0.00015461004259192376
+        - -7.199957986977252e-07
+      - - -3.5647781481310414e-08
+        - -7.199957986977252e-07
+        - 2.0708915506740315e-06
+      provenance: benchmark_nominal
+      basis: Nominal mass for fork, distributed uniformly over the repaired mesh surface.
+      source_mesh_sha256: 173618176000ce0227105f02d2c44cc3c44ae7a125f65a930deef03ca2371227

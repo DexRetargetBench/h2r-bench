@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00010:
+      source_id: O02@0015@00010
+      mass_kg: 0.035
+      com_m:
+      - 0.00010658545348882312
+      - 0.00020983971068622089
+      - 0.05254006875411336
+      inertia_kg_m2:
+      - - 7.246674496017922e-06
+        - 2.2885951852494677e-08
+        - -9.335765714276696e-08
+      - - 2.2885951852494677e-08
+        - 7.273836822995091e-06
+        - -2.4351280915525835e-07
+      - - -9.335765714276696e-08
+        - -2.4351280915525835e-07
+        - 1.216292831845965e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for green striped bottle cap, distributed uniformly over
+        the repaired mesh surface.
+      source_mesh_sha256: e5c5019e0f8123d6b598814eb9229f4cdafb87a832066d5e6e0f4c176200d6c1

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0039_00002:
+      source_id: O02@0039@00002
+      mass_kg: 1.0
+      com_m:
+      - -0.0413232011649018
+      - 0.007648653817625872
+      - 0.1474628415084767
+      inertia_kg_m2:
+      - - 0.005660761641611153
+        - 3.0497500894477306e-05
+        - -1.0220405032897e-05
+      - - 3.0497500894477306e-05
+        - 0.01161089951680878
+        - 6.3376497803416514e-06
+      - - -1.0220405032897e-05
+        - 6.3376497803416514e-06
+        - 0.01697195493654885
+      provenance: benchmark_nominal
+      basis: Nominal mass for microwave oven gate, distributed uniformly over the
+        repaired mesh surface.
+      source_mesh_sha256: 948884ac4be406285440fd09b87e0519a3c2154184d29148131f0eb06d8d66dd

@@ -1,0 +1,26 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0003_00004:
+      source_id: O02@0003@00004
+      mass_kg: 0.004
+      com_m:
+      - -0.00015956580930556
+      - 0.0003950722041769529
+      - 0.07919151223600637
+      inertia_kg_m2:
+      - - 3.7223709632038926e-07
+        - -7.106829794877815e-09
+        - -3.6411029312415888e-09
+      - - -7.106829794877815e-09
+        - 3.6911587478874747e-07
+        - -6.336246811448898e-09
+      - - -3.6411029312415888e-09
+        - -6.336246811448898e-09
+        - 6.7252819852774e-07
+      provenance: benchmark_nominal
+      basis: Nominal lightweight plastic flip cap, 4 g; connected to the tube by a
+        passive hinge. COM and inertia use uniform surface-mass integration over the
+        open source scan, scaled to nominal mass; not collision-hull density or measured
+        material properties.
+      source_mesh_sha256: 12387ac154569b17ccf6685ef8791899456d6bd4be5b057728300f1d6c950d9b

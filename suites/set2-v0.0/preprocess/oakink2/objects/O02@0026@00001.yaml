@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0026_00001:
+      source_id: O02@0026@00001
+      mass_kg: 0.65
+      com_m:
+      - 8.498527572452282e-05
+      - -2.3197658964861327e-05
+      - -1.6839802377390627e-05
+      inertia_kg_m2:
+      - - 0.007614068271874781
+        - -5.193536934656942e-05
+        - -6.050182477154111e-05
+      - - -5.193536934656942e-05
+        - 0.01118281746691329
+        - -0.00039251923834965395
+      - - -6.050182477154111e-05
+        - -0.00039251923834965395
+        - 0.00430685028766819
+      provenance: benchmark_nominal
+      basis: Nominal mass for fryingpan, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 083a5a384f2bc5531e4135b86c78eae92cbbdf1e046d54d79328b8116dfa8dfd

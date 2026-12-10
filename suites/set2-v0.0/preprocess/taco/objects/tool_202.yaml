@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_202
+      mass_kg: 0.14
+      com_m:
+      - 0.012138347377803468
+      - 0.005242801765573924
+      - 0.0001391151429050092
+      inertia_kg_m2:
+      - - 5.344848104510852e-05
+        - 3.831732422630183e-05
+        - -3.814921034355234e-07
+      - - 3.831732422630183e-05
+        - 0.0007909068563898051
+        - 7.000828820618962e-08
+      - - -3.814921034355234e-07
+        - 7.000828820618962e-08
+        - 0.0008378830609800413
+      source_mesh_sha256: 76db7d7c3a1c7440ef2938cf4fe10ba5477dc4b8eafca44eeb333aec450ab659
+      provenance: benchmark_nominal
+      basis: Nominal knife mass, distributed uniformly over the complete source mesh
+        surface.

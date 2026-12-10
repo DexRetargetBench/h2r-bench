@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_031
+      mass_kg: 0.08
+      com_m:
+      - 0.02854072810124945
+      - -0.0010973656836832941
+      - 0.00390644384297065
+      inertia_kg_m2:
+      - - 8.871375425206912e-05
+        - -5.3882791042639034e-06
+        - -1.0606195112505843e-06
+      - - -5.3882791042639034e-06
+        - 0.00026447444891559816
+        - 7.417811569442041e-07
+      - - -1.0606195112505843e-06
+        - 7.417811569442041e-07
+        - 0.0003233494951250562
+      source_mesh_sha256: 9af6203853d56fc8a4e8b22e82b162de8169ee98b1f364b8ad192fc2acf62e90
+      provenance: benchmark_nominal
+      basis: Nominal roller mass, distributed uniformly over the complete source mesh
+        surface.

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0011_00001:
+      source_id: O02@0011@00001
+      mass_kg: 0.15
+      com_m:
+      - 1.8015499415609633e-08
+      - 3.051869646552778e-08
+      - -2.3423623149939252e-08
+      inertia_kg_m2:
+      - - 6.585047839319423e-05
+        - -2.7658074086769475e-08
+        - 1.1668832417915503e-07
+      - - -2.7658074086769475e-08
+        - 6.664114344125329e-05
+        - 2.670554874215157e-07
+      - - 1.1668832417915503e-07
+        - 2.670554874215157e-07
+        - 9.319124181904214e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for little green cup, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 078e8dcd1681846741175a797f98ad649628d636028b02a7cb2ea25e23343212

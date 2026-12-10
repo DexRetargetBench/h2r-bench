@@ -139,7 +139,7 @@ Everything that decides task content (sequences, their settings, scene physics, 
 version, the directory `suites/<version>/`. Every command that builds demos, robots or suites names its version
 (`suite_version=v0.4`). The current version is `v0.4`; `v0.1` and `v0.2` stay available.
 New versions are named by task set, `set<N>-v<major>.<minor>`; `v0.1` to `v0.4` are the versions of set1. `set2-v0.0`,
-automatically selected HOT3D segments, is in development and not for published results.
+with HOT3D contact segments, complete TACO sequences and OakInk2 action stages, is in development and not for published results.
 Versions and their differences are listed in [docs/suites/](docs/suites/README.md).
 
 ## 💾 Full datasets

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0044_00002:
+      source_id: O02@0044@00002
+      mass_kg: 0.065
+      com_m:
+      - -0.00035806745873049646
+      - 0.04140412788931312
+      - -0.04460665234418842
+      inertia_kg_m2:
+      - - 3.0248309332929252e-05
+        - 2.9573455844382724e-07
+        - -2.439663201622618e-08
+      - - 2.9573455844382724e-07
+        - 7.729013192785724e-06
+        - 5.371414977965863e-06
+      - - -2.439663201622618e-08
+        - 5.371414977965863e-06
+        - 2.9854181640189274e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for pencil sharpener handle, distributed uniformly over
+        the repaired mesh surface.
+      source_mesh_sha256: b9c2c88d15aff63ca93a539e151f4d6e66ba24958bcf19df0c77eefb8fd8fc53

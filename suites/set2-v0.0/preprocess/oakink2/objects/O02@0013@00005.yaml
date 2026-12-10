@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0013_00005:
+      source_id: O02@0013@00005
+      mass_kg: 0.46
+      com_m:
+      - -0.0004019322669535326
+      - 0.0018289149087158992
+      - -0.011591854583448507
+      inertia_kg_m2:
+      - - 0.002608654398179938
+        - -1.5511015707178055e-05
+        - 2.443000585323254e-05
+      - - -1.5511015707178055e-05
+        - 0.002226186440217149
+        - 7.533178970169768e-05
+      - - 2.443000585323254e-05
+        - 7.533178970169768e-05
+        - 0.0020660520842658552
+      provenance: benchmark_nominal
+      basis: Nominal mass for porcelain teapot body, distributed uniformly over the
+        repaired mesh surface.
+      source_mesh_sha256: 85f01f2004dab51a0b5e5bb9dfe33b91f842eff91aebfe406ef0b53f17e51fc0

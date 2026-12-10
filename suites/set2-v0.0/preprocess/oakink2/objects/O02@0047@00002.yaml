@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0047_00002:
+      source_id: O02@0047@00002
+      mass_kg: 0.02
+      com_m:
+      - 6.282204050012335e-10
+      - 1.201819550959782e-08
+      - -5.557716922027631e-10
+      inertia_kg_m2:
+      - - 7.009799998989461e-06
+        - 2.398426435264879e-09
+        - 6.792870618743149e-09
+      - - 2.398426435264879e-09
+        - 6.585738356617695e-06
+        - 1.5100389403141762e-07
+      - - 6.792870618743149e-09
+        - 1.5100389403141762e-07
+        - 2.8094205355079714e-06
+      provenance: benchmark_nominal
+      basis: Nominal mass for usb stick, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 69ec8885fce78b0c05ea160bda48a905515f3b95e00a10d1cb833bed7f9c930e

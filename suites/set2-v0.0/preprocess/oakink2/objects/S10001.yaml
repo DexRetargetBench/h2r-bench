@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    s10001:
+      source_id: S10001
+      mass_kg: 0.32
+      com_m:
+      - 4.166927474927306e-05
+      - -0.012919151601741714
+      - -0.0067043395530562
+      inertia_kg_m2:
+      - - 0.00046953016573248255
+        - -8.051335824653941e-07
+        - 2.9340833029433827e-08
+      - - -8.051335824653941e-07
+        - 0.0004129164632227691
+        - -4.742785437968923e-06
+      - - 2.9340833029433827e-08
+        - -4.742785437968923e-06
+        - 0.0006132391003700531
+      provenance: benchmark_nominal
+      basis: Nominal mass for yellow mug, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 06cca8a1cb4433413cac88b8b7c16406e077fefc0677ba08c0bf4add28ab2c52

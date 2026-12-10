@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0037_00002:
+      source_id: O02@0037@00002
+      mass_kg: 0.18
+      com_m:
+      - -1.4914729646465927e-05
+      - -0.02068593852288834
+      - -0.004242478076005929
+      inertia_kg_m2:
+      - - 0.0002572075419946907
+        - -5.261877332674696e-07
+        - -3.4635242642845683e-07
+      - - -5.261877332674696e-07
+        - 0.0002776184660614982
+        - 1.2120551561588678e-05
+      - - -3.4635242642845683e-07
+        - 1.2120551561588678e-05
+        - 3.416009158404728e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for stapler base, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 63cb0e98af6328dbd326032c3bb24db23d18061474b4e8938a7118569245dfaf

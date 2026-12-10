@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0044_00001:
+      source_id: O02@0044@00001
+      mass_kg: 0.32
+      com_m:
+      - -2.5519523776395815e-05
+      - 0.0007797074263290292
+      - 0.0011754469234597537
+      inertia_kg_m2:
+      - - 0.0006290546605058191
+        - -3.2038949505950453e-07
+        - 2.17245192436162e-08
+      - - -3.2038949505950453e-07
+        - 0.0003830426508469619
+        - 5.732736937055483e-06
+      - - 2.17245192436162e-08
+        - 5.732736937055483e-06
+        - 0.0005771577331677102
+      provenance: benchmark_nominal
+      basis: Nominal mass for pencil sharpener base, distributed uniformly over the
+        repaired mesh surface.
+      source_mesh_sha256: e653284b152f6bfe7a3fdddcb134823cb7f0ca07bbffec1a1a499883b418db7a

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_064
+      mass_kg: 0.08
+      com_m:
+      - 0.010159394163875976
+      - -9.046507066645247e-06
+      - -0.005917303412665974
+      inertia_kg_m2:
+      - - 1.3201392518570321e-05
+        - 1.4650669336832672e-08
+        - -1.4208486222021501e-05
+      - - 1.4650669336832672e-08
+        - 0.0003315819150833102
+        - -2.0236809317088648e-07
+      - - -1.4208486222021501e-05
+        - -2.0236809317088648e-07
+        - 0.0003385839943879538
+      source_mesh_sha256: eee2a0329537f8bbec22a9e5e12ef3efccdfcf5933d35b328aa29e743546da17
+      provenance: benchmark_nominal
+      basis: Nominal ruler mass, distributed uniformly over the complete source mesh
+        surface.

@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0092_00001:
+      source_id: O02@0092@00001
+      mass_kg: 0.065
+      com_m:
+      - -0.0006587857046747803
+      - 0.02064020203515888
+      - 0.0014988039597242941
+      inertia_kg_m2:
+      - - 3.745428049869836e-05
+        - 1.7889660670931937e-06
+        - 3.3375853709355673e-07
+      - - 1.7889660670931937e-06
+        - 5.3853826567509026e-05
+        - 2.1169303072030265e-06
+      - - 3.3375853709355673e-07
+        - 2.1169303072030265e-06
+        - 2.7249089837508258e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for pear, distributed uniformly over the repaired mesh surface.
+      source_mesh_sha256: 8f799245b177b5cfdf766690a2930425eab05ec05057b601e7eea7544203c9d1

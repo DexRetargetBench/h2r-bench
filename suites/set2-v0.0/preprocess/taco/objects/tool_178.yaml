@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_178
+      mass_kg: 0.08
+      com_m:
+      - 0.02440068897005425
+      - -3.597916456071807e-05
+      - -0.007716415292622258
+      inertia_kg_m2:
+      - - 2.0498983418207395e-05
+        - -3.7646444081100375e-07
+        - -4.576660745775081e-05
+      - - -3.7646444081100375e-07
+        - 0.00040303637446536703
+        - 9.070429390787409e-08
+      - - -4.576660745775081e-05
+        - 9.070429390787409e-08
+        - 0.000396420773591357
+      source_mesh_sha256: 18b3b617592056ad91c211e77f3c3e870544a0ed711bcd2e073d7177012f4010
+      provenance: benchmark_nominal
+      basis: Nominal brush mass, distributed uniformly over the complete source mesh
+        surface.

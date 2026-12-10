@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0056_00002:
+      source_id: O02@0056@00002
+      mass_kg: 0.006
+      com_m:
+      - -0.06764007295067906
+      - 0.0008401191259129505
+      - 0.0004472416027590208
+      inertia_kg_m2:
+      - - 9.037026942341904e-06
+        - 6.135121615085717e-08
+        - -8.071743409091613e-08
+      - - 6.135121615085717e-08
+        - 1.7989554959007137e-05
+        - -4.5424795269613686e-08
+      - - -8.071743409091613e-08
+        - -4.5424795269613686e-08
+        - 8.961070952844987e-06
+      provenance: benchmark_nominal
+      basis: Nominal mass for paper, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 3a42129d0a576e9701861e904a3a7494a42ec32137074db5566fe3b175589070

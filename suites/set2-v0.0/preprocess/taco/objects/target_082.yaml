@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_082
+      mass_kg: 0.15
+      com_m:
+      - 0.0001185690979571971
+      - 0.00015262101111197137
+      - -0.01965749030760644
+      inertia_kg_m2:
+      - - 0.00033269825148590814
+        - 2.3662546228026053e-06
+        - -1.2549300736282602e-06
+      - - 2.3662546228026053e-06
+        - 0.00030632695515499274
+        - -1.6680547513501148e-06
+      - - -1.2549300736282602e-06
+        - -1.6680547513501148e-06
+        - 0.0005887584397093262
+      source_mesh_sha256: 27c33786d694670a231c353e811ca0c9ac99cc1d891d97782d5a48f58aee7f3f
+      provenance: benchmark_nominal
+      basis: Nominal toy mass, distributed uniformly over the complete source mesh
+        surface.

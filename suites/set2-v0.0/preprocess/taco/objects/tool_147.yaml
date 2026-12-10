@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_147
+      mass_kg: 0.11
+      com_m:
+      - -0.027614419064520408
+      - -4.011663677686969e-05
+      - -0.00026215309219992944
+      inertia_kg_m2:
+      - - 1.5121504832964992e-05
+        - 3.8565797593975006e-08
+        - -2.3670400461915156e-07
+      - - 3.8565797593975006e-08
+        - 0.00024791948735996075
+        - -1.7192390648449747e-07
+      - - -2.3670400461915156e-07
+        - -1.7192390648449747e-07
+        - 0.0002484275714122677
+      source_mesh_sha256: 973783d73c8b182a4e5743414352193dcc205da69571f78dc7229888f5438478
+      provenance: benchmark_nominal
+      basis: Nominal screwdriver mass, distributed uniformly over the complete source
+        mesh surface.

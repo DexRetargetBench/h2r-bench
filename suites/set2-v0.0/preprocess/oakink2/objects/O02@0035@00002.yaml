@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0035_00002:
+      source_id: O02@0035@00002
+      mass_kg: 0.045
+      com_m:
+      - 0.0015022554413110958
+      - 0.028602391680001983
+      - -0.014186897322353736
+      inertia_kg_m2:
+      - - 0.00010258099584467065
+        - 2.9528467693266503e-06
+        - -2.729187059956323e-06
+      - - 2.9528467693266503e-06
+        - 4.7189471366659455e-05
+        - 4.6704910312449564e-05
+      - - -2.729187059956323e-06
+        - 4.6704910312449564e-05
+        - 5.6626524657864574e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for scissors, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 70930bb78126a38fa6baa005d1fca4d6ed4b979147d0f4f426b0f6db86cbae26

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    c11001:
+      source_id: C11001
+      mass_kg: 0.15
+      com_m:
+      - -6.701978712068988e-07
+      - -9.353030373254695e-08
+      - -0.0005477541814287809
+      inertia_kg_m2:
+      - - 0.00023763351578552928
+        - -5.134003520310834e-10
+        - 5.47003229548025e-09
+      - - -5.134003520310834e-10
+        - 0.00023763658525994017
+        - -3.2544828183259046e-10
+      - - 5.47003229548025e-09
+        - -3.2544828183259046e-10
+        - 0.00018273050095767991
+      provenance: benchmark_nominal
+      basis: Nominal mass for blue cup, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 66a4c887292e6701925f50d0386e08ead08246a3e9879d38930385c33ff7fd1e

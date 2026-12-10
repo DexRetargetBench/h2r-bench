@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_043
+      mass_kg: 0.18
+      com_m:
+      - 0.016330493719200034
+      - 0.025111259533541697
+      - 6.581134598720127e-05
+      inertia_kg_m2:
+      - - 0.00024352124092044978
+        - 8.943118140938711e-05
+        - 5.403722986741635e-07
+      - - 8.943118140938711e-05
+        - 0.00024864538035909684
+        - -1.3180394548461287e-07
+      - - 5.403722986741635e-07
+        - -1.3180394548461287e-07
+        - 0.0004639357443960054
+      source_mesh_sha256: f951ff9a1cc749403516271c3c6411eb812fd82432f2149bead79266a8f020a3
+      provenance: benchmark_nominal
+      basis: Nominal glue gun mass, distributed uniformly over the complete source
+        mesh surface.

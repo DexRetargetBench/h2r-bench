@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_102
+      mass_kg: 0.3
+      com_m:
+      - -0.0056192885130774235
+      - 0.00020546264966010683
+      - -0.005892759493136057
+      inertia_kg_m2:
+      - - 0.0017983617794161183
+        - 1.7498559781648993e-05
+        - 3.994785074041132e-05
+      - - 1.7498559781648993e-05
+        - 0.002283321949252455
+        - -4.626377489752412e-06
+      - - 3.994785074041132e-05
+        - -4.626377489752412e-06
+        - 0.002950801613225669
+      source_mesh_sha256: beb21cf719a5f09fa9a2b04c8e5bbf293f54437d0898ebe2bbdbfd943d2c6ea2
+      provenance: benchmark_nominal
+      basis: Nominal helmet mass, distributed uniformly over the complete source mesh
+        surface.

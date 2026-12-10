@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0017_00001:
+      source_id: O02@0017@00001
+      mass_kg: 0.28
+      com_m:
+      - 4.791601163430625e-08
+      - 1.9913299529076982e-08
+      - 3.598629104950726e-09
+      inertia_kg_m2:
+      - - 0.0009160585317949917
+        - -1.7578682162678327e-06
+        - 3.9983403376535125e-07
+      - - -1.7578682162678327e-06
+        - 0.0009182004719056291
+        - 2.8725943546306434e-06
+      - - 3.9983403376535125e-07
+        - 2.8725943546306434e-06
+        - 0.001780660033809382
+      provenance: benchmark_nominal
+      basis: Nominal mass for plate, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: a60c2a6bcb4aef6b45ca33f8c8ee62184d3b007a2ae45544be641d7167b8974a

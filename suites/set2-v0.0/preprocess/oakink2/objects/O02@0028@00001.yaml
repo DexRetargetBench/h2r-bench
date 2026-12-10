@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0028_00001:
+      source_id: O02@0028@00001
+      mass_kg: 0.05
+      com_m:
+      - 1.3820924928274393e-07
+      - 6.4050748882192226e-06
+      - -0.0007833276331742018
+      inertia_kg_m2:
+      - - 6.0420956502758645e-05
+        - 3.3305771884201933e-10
+        - 4.012134932506795e-08
+      - - 3.3305771884201933e-10
+        - 6.032210192303269e-05
+        - 6.539855262237656e-09
+      - - 4.012134932506795e-08
+        - 6.539855262237656e-09
+        - 2.867592417814683e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for lightbulb, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 49b703e34b917372f19aa47902ac704439e107896b226070813c5a98612971de

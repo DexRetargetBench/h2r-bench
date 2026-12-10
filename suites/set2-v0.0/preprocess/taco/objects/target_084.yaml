@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_084
+      mass_kg: 0.55
+      com_m:
+      - 0.07160021835809216
+      - -0.00034278111492147746
+      - -0.0059937230273216825
+      inertia_kg_m2:
+      - - 0.0034429939877616634
+        - 8.360269447499345e-05
+        - 0.000431119410061558
+      - - 8.360269447499345e-05
+        - 0.0057156672919846125
+        - 1.1375687386024122e-06
+      - - 0.000431119410061558
+        - 1.1375687386024122e-06
+        - 0.008326781655205005
+      source_mesh_sha256: 9a37bf3293c86b85e3fa534edd409b4a54b6293f27fddd2b821623a0b2f7805b
+      provenance: benchmark_nominal
+      basis: Nominal pan mass, distributed uniformly over the complete source mesh
+        surface.

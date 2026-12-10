@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0094_00001:
+      source_id: O02@0094@00001
+      mass_kg: 0.04
+      com_m:
+      - 1.0833804983389694e-08
+      - -1.5901947989043078e-09
+      - -4.4621399843042606e-08
+      inertia_kg_m2:
+      - - 6.062974761432494e-05
+        - 1.803788926908221e-08
+        - 4.109930044167695e-07
+      - - 1.803788926908221e-08
+        - 9.522803727701229e-05
+        - -5.85464745446482e-08
+      - - 4.109930044167695e-07
+        - -5.85464745446482e-08
+        - 3.8834250131592543e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for bread, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 1b938cf44b42307805ac24b60a0778a9a57f3bd7f472f391e375fdcee31cf74a

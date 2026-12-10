@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0100_00001:
+      source_id: O02@0100@00001
+      mass_kg: 0.025
+      com_m:
+      - -2.6264391938929423e-08
+      - 9.686824398471347e-09
+      - 6.2066390226192585e-09
+      inertia_kg_m2:
+      - - 0.00012781391351552403
+        - 1.0741231480964118e-08
+        - 1.5223554904504968e-07
+      - - 1.0741231480964118e-08
+        - 0.00015621141315612098
+        - -4.986079130185602e-08
+      - - 1.5223554904504968e-07
+        - -4.986079130185602e-08
+        - 5.8276587429885885e-05
+      provenance: benchmark_nominal
+      basis: sponge. Dry household foam sponge, approximately 21 by 12 by 6 cm; rigid
+        geometry approximation without compression. Uniform thin-shell mass integrated
+        over source triangles; open scan, no collision-hull density estimate.
+      source_mesh_sha256: c1ac6f50ada209b89265a56d58c4cff362536e77664dfe2fad456fb64d480b2f

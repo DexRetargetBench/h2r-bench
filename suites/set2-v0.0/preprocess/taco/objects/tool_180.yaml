@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_180
+      mass_kg: 0.25
+      com_m:
+      - 0.0002928534391929818
+      - -0.00024667946621840945
+      - -0.0012644459587608527
+      inertia_kg_m2:
+      - - 0.00046365793645102455
+        - 1.6879051357082564e-07
+        - -3.0632955719884825e-06
+      - - 1.6879051357082564e-07
+        - 0.0004669681711976494
+        - 3.2349105062894387e-06
+      - - -3.0632955719884825e-06
+        - 3.2349105062894387e-06
+        - 0.000788560551673117
+      source_mesh_sha256: 53303bc2890974ab6309da44620551a354549e3079d4608759db4e85775da1d3
+      provenance: benchmark_nominal
+      basis: Nominal bowl mass, distributed uniformly over the complete source mesh
+        surface.

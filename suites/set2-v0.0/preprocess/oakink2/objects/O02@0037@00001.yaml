@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0037_00001:
+      source_id: O02@0037@00001
+      mass_kg: 0.12
+      com_m:
+      - -0.0011235894376561092
+      - 0.006355367125174623
+      - 0.002777636493547122
+      inertia_kg_m2:
+      - - 0.00015546554466706612
+        - 1.6963769976610773e-07
+        - 2.7984699078599744e-07
+      - - 1.6963769976610773e-07
+        - 0.00015079122612818538
+        - -1.5271788818553354e-05
+      - - 2.7984699078599744e-07
+        - -1.5271788818553354e-05
+        - 2.470139549387885e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for stapler lever, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: c7048065b9e93b9ca02c186798bb5bc1e92654b59e89e1542ea1879257e7a5c0

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    s20005:
+      source_id: S20005
+      mass_kg: 0.24
+      com_m:
+      - -0.0009329711460421374
+      - -0.002381449294119459
+      - 0.016501114720721882
+      inertia_kg_m2:
+      - - 0.0007964892237273943
+        - 8.707970687328104e-06
+        - -3.4310219559330815e-05
+      - - 8.707970687328104e-06
+        - 0.0007101644760025583
+        - -8.737725340360068e-05
+      - - -3.4310219559330815e-05
+        - -8.737725340360068e-05
+        - 9.763453422356852e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for orange cleaver knife, distributed uniformly over the
+        repaired mesh surface.
+      source_mesh_sha256: 0d355fb48ff6e9fd86bdb8565588659201cfe582f1c2ddffddf9151e9d678217

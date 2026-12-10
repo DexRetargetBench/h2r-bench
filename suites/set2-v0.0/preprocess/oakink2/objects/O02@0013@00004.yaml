@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0013_00004:
+      source_id: O02@0013@00004
+      mass_kg: 0.05
+      com_m:
+      - -0.0004544227122669665
+      - 0.006413651105684724
+      - 0.053171429045903607
+      inertia_kg_m2:
+      - - 2.824556177955599e-05
+        - -2.2364732458532706e-07
+        - 1.9575154946752915e-07
+      - - -2.2364732458532706e-07
+        - 2.723743737808782e-05
+        - 7.747415013764266e-07
+      - - 1.9575154946752915e-07
+        - 7.747415013764266e-07
+        - 4.506860628917956e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for teapot cap, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: e2d999c3bfd47b2c9bb7a317133081261a24839c24ffddd0cd9e66d766edc726

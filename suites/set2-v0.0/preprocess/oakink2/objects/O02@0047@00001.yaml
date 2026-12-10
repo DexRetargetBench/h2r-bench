@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0047_00001:
+      source_id: O02@0047@00001
+      mass_kg: 0.1
+      com_m:
+      - -0.000499588632576706
+      - 0.00014233106474981525
+      - -0.00028823300691613936
+      inertia_kg_m2:
+      - - 0.0001617039230332516
+        - -1.5406427807893383e-07
+        - 2.6978703333184527e-08
+      - - -1.5406427807893383e-07
+        - 0.00018108172426413094
+        - -1.3032774723793355e-06
+      - - 2.6978703333184527e-08
+        - -1.3032774723793355e-06
+        - 3.8484867450818546e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for usb hub, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: a82b969a03dadc39b9bc62488a3d998cb945bac5c38da984603aabf536f66de2

@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0017_00002:
+      source_id: O02@0017@00002
+      mass_kg: 0.3
+      com_m:
+      - -3.394182295330672e-09
+      - -1.555112250107499e-08
+      - 6.4790703787522684e-09
+      inertia_kg_m2:
+      - - 0.000980045587176163
+        - -7.706318525330763e-07
+        - -2.462438401443148e-06
+      - - -7.706318525330763e-07
+        - 0.0009873178351539052
+        - -1.2899251530393576e-06
+      - - -2.462438401443148e-06
+        - -1.2899251530393576e-06
+        - 0.0019105677956058396
+      provenance: benchmark_nominal
+      basis: plate. Household plate, approximately 21 cm diameter. Uniform thin-shell
+        mass integrated over source triangles; open scan, no volume or collision-hull
+        density estimate.
+      source_mesh_sha256: 8bdf0d2ea9cf573ffb74a7ddb17456096568fa0cb922515df90036dc29fda7dd

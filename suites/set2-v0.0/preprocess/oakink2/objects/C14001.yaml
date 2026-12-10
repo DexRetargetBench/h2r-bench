@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    c14001:
+      source_id: C14001
+      mass_kg: 0.15
+      com_m:
+      - 1.2324085712540729e-05
+      - 1.3549198313906526e-05
+      - 0.016802521109862363
+      inertia_kg_m2:
+      - - 0.00047440861405669503
+        - -3.5027219484743734e-08
+        - 2.869205662275563e-07
+      - - -3.5027219484743734e-08
+        - 0.00047441978005250627
+        - 1.0996575597360335e-07
+      - - 2.869205662275563e-07
+        - 1.0996575597360335e-07
+        - 0.00012498080333919783
+      provenance: benchmark_nominal
+      basis: Nominal mass for wineglass, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: afd349f32e53737fce558066e0aa4d5f25da8a8108affea59cd4273657a4d2f2

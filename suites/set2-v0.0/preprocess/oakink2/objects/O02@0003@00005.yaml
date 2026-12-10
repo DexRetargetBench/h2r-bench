@@ -1,0 +1,26 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0003_00005:
+      source_id: O02@0003@00005
+      mass_kg: 0.12
+      com_m:
+      - 0.0010497971123903623
+      - 0.001292480428869645
+      - -0.0028243371416297766
+      inertia_kg_m2:
+      - - 0.0002840300777234071
+        - 7.242737268170356e-07
+        - 2.5685713057550645e-06
+      - - 7.242737268170356e-07
+        - 0.0002704650161354967
+        - 3.883345643802745e-06
+      - - 2.5685713057550645e-06
+        - 3.883345643802745e-06
+        - 3.2682647109058134e-05
+      provenance: benchmark_nominal
+      basis: Nominal filled toothpaste tube, 120 g. Rigid equivalent; no tube deformation,
+        fluid extrusion or measured fill distribution. COM and inertia use uniform
+        surface-mass integration over the open source scan, scaled to nominal mass;
+        not collision-hull density or measured material properties.
+      source_mesh_sha256: f4461d0bfead574104a61ab8a6c204b221c520fb4e917cff986dc594b4c48545

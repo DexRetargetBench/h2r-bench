@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00011:
+      source_id: O02@0015@00011
+      mass_kg: 0.06
+      com_m:
+      - -0.00017757001257100383
+      - 0.00018346879429893842
+      - -0.00861418364532946
+      inertia_kg_m2:
+      - - 9.760003175924375e-05
+        - 4.644856108870017e-08
+        - 1.736777040103634e-07
+      - - 4.644856108870017e-08
+        - 9.761879913150626e-05
+        - -4.096563161293074e-08
+      - - 1.736777040103634e-07
+        - -4.096563161293074e-08
+        - 4.463012112263939e-05
+      provenance: benchmark_nominal
+      basis: green striped bottle body. Empty plastic bottle, approximately 12 cm
+        tall; no liquid mass. Uniform thin-shell mass integrated over source triangles;
+        open scan, no collision-hull density estimate.
+      source_mesh_sha256: bbc48d15c0c4d738dc42a16910f06a5397be573b0e7d014effbe381d005ed38b

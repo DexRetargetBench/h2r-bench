@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00026:
+      source_id: O02@0015@00026
+      mass_kg: 0.22
+      com_m:
+      - -0.0002420902574062347
+      - -0.00023828418905106968
+      - -0.019896304545359567
+      inertia_kg_m2:
+      - - 0.0008686028206595665
+        - 8.588701139480617e-08
+        - 1.3791874784303412e-06
+      - - 8.588701139480617e-08
+        - 0.0008573894424298343
+        - 1.573787705452478e-06
+      - - 1.3791874784303412e-06
+        - 1.573787705452478e-06
+        - 0.00042607394710954315
+      provenance: benchmark_nominal
+      basis: Nominal mass for large white narrow-mouth bottle body, distributed uniformly
+        over the repaired mesh surface.
+      source_mesh_sha256: d307efef33680c850c728ce2c054cde6b1375eb1ed6c472aa72a55131a78fb30

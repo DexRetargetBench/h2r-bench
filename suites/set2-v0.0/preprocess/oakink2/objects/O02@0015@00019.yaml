@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0015_00019:
+      source_id: O02@0015@00019
+      mass_kg: 0.035
+      com_m:
+      - -9.763757624238271e-05
+      - 2.530429994999585e-05
+      - 0.057758025067742545
+      inertia_kg_m2:
+      - - 3.1335929571413493e-05
+        - -5.343050731807106e-08
+        - 1.7980168485607934e-07
+      - - -5.343050731807106e-08
+        - 3.11565527283949e-05
+        - -5.361602671753345e-07
+      - - 1.7980168485607934e-07
+        - -5.361602671753345e-07
+        - 5.828410922296032e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for gray-green porcelain bottle cap, distributed uniformly
+        over the repaired mesh surface.
+      source_mesh_sha256: ddd8aec8cdff3ea221fc45772c870ee010ce472baf5be7b127b51f6a6285b5c0

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0201_00001:
+      source_id: O02@0201@00001
+      mass_kg: 0.2
+      com_m:
+      - -2.754316819091183e-08
+      - -2.9761635201570298e-08
+      - 3.086722083776509e-08
+      inertia_kg_m2:
+      - - 0.000584426809355394
+        - -3.578959479170159e-06
+        - -1.427815493003192e-06
+      - - -3.578959479170159e-06
+        - 0.0005231410721119794
+        - 7.761975788433134e-06
+      - - -1.427815493003192e-06
+        - 7.761975788433134e-06
+        - 0.0005882609569988418
+      provenance: benchmark_nominal
+      basis: Nominal mass for tripod, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 229fcb370838bb6eec82ff544e2ac21da3ab08db25a13204b18a4fcb03b782df

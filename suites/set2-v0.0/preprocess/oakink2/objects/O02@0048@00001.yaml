@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0048_00001:
+      source_id: O02@0048@00001
+      mass_kg: 0.08
+      com_m:
+      - -3.043438535569467e-08
+      - 8.510419496399787e-10
+      - -8.600741027259193e-08
+      inertia_kg_m2:
+      - - 3.4870219606670356e-05
+        - -1.0073230470331333e-07
+        - -1.506861767087333e-07
+      - - -1.0073230470331333e-07
+        - 1.911785787030537e-05
+        - -9.026141652157345e-06
+      - - -1.506861767087333e-07
+        - -9.026141652157345e-06
+        - 2.5566985610163958e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for power plug, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: c2f916ba3e902b9181c06ef8d87cddedfd2b6c93a01af88009ecb5086002c237

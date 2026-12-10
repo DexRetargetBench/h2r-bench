@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0203_00002:
+      source_id: O02@0203@00002
+      mass_kg: 0.02
+      com_m:
+      - -0.00018371578317499197
+      - 0.004301721748862432
+      - 0.047639012817598025
+      inertia_kg_m2:
+      - - 1.3075623106855954e-05
+        - -5.291577737122173e-09
+        - -6.157966573548451e-08
+      - - -5.291577737122173e-09
+        - 1.3286923768983e-05
+        - 2.1263819134192225e-07
+      - - -6.157966573548451e-08
+        - 2.1263819134192225e-07
+        - 6.344862380064229e-07
+      provenance: benchmark_nominal
+      basis: Nominal mass for test tube holder, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 8217e4555f8fb256559c78d945ac6c55ddd5a5b4a4292464a64d8b449a02c3fd

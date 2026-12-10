@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0011_00003:
+      source_id: O02@0011@00003
+      mass_kg: 0.15
+      com_m:
+      - -0.0001889116974362263
+      - -0.0018334666322431447
+      - -0.00453069402107034
+      inertia_kg_m2:
+      - - 0.00022959958629167592
+        - 5.878190381448328e-07
+        - 5.128875316475461e-07
+      - - 5.878190381448328e-07
+        - 0.0002277007723089892
+        - -2.601196607729816e-06
+      - - 5.128875316475461e-07
+        - -2.601196607729816e-06
+        - 0.00016269940365058058
+      provenance: benchmark_nominal
+      basis: Nominal mass for beaker, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: ef03deec4eac52c78852e8a9ec011e34e389a1ed600b1b41cc476ddb3cc68983

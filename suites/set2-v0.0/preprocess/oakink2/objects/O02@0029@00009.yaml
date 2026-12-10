@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0029_00009:
+      source_id: O02@0029@00009
+      mass_kg: 0.016
+      com_m:
+      - -0.00013106824197538444
+      - -7.470474226120818e-05
+      - 0.05783692244769321
+      inertia_kg_m2:
+      - - 1.8140760402590096e-06
+        - 7.182631201389828e-10
+        - -5.289014763497843e-09
+      - - 7.182631201389828e-10
+        - 1.8050349589234587e-06
+        - 1.9522995937137907e-08
+      - - -5.289014763497843e-09
+        - 1.9522995937137907e-08
+        - 8.380263725014281e-07
+      provenance: benchmark_nominal
+      basis: Nominal mass for whiteboard pen cap, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: d2f9acf24949c43a3f8ebde7c4a243d7b305fed42c3dde178e31fe23f9fe9c51

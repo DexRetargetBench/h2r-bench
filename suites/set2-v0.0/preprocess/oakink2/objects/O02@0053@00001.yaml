@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0053_00001:
+      source_id: O02@0053@00001
+      mass_kg: 0.38
+      com_m:
+      - -9.166419241219106e-05
+      - 0.0003335289769989258
+      - 0.11317026808048239
+      inertia_kg_m2:
+      - - 0.0017653302457173881
+        - 1.2063953575623367e-07
+        - -3.0889100560000413e-06
+      - - 1.2063953575623367e-07
+        - 0.005701359595122396
+        - -0.00015081293838934838
+      - - -3.0889100560000413e-06
+        - -0.00015081293838934838
+        - 0.003975924915171024
+      provenance: benchmark_nominal
+      basis: Nominal mass for laptop lid, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 0d08e86c583c0267a5fea9ce1385076a71a388310a1bdb4bcee89cdf8ad8309c

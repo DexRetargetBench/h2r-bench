@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0029_00008:
+      source_id: O02@0029@00008
+      mass_kg: 0.016
+      com_m:
+      - 0.00016570883590936417
+      - -0.00022118687711759135
+      - -0.00891376524155027
+      inertia_kg_m2:
+      - - 2.3355850711387598e-05
+        - -1.7727668777648978e-10
+        - 2.1100660307644662e-08
+      - - -1.7727668777648978e-10
+        - 2.335466838063411e-05
+        - 9.150579009398709e-09
+      - - 2.1100660307644662e-08
+        - 9.150579009398709e-09
+        - 8.316232078388004e-07
+      provenance: benchmark_nominal
+      basis: Nominal mass for whiteboard pen body, distributed uniformly over the
+        repaired mesh surface.
+      source_mesh_sha256: 3763fb52df65ecb8e83e287645f069bd115e10234796b29258ddcc493b2f8e3c

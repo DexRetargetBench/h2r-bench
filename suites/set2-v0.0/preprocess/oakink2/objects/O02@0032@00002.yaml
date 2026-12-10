@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0032_00002:
+      source_id: O02@0032@00002
+      mass_kg: 0.025
+      com_m:
+      - 0.00034847795484335497
+      - 0.035636491831070906
+      - -0.009509588826607197
+      inertia_kg_m2:
+      - - 0.0003236136028217243
+        - -6.792726148155607e-07
+        - -3.2246040442766755e-06
+      - - -6.792726148155607e-07
+        - 0.0003133023233341817
+        - -5.923659944947111e-05
+      - - -3.2246040442766755e-06
+        - -5.923659944947111e-05
+        - 1.3290482569311945e-05
+      provenance: benchmark_nominal
+      basis: tongs. One thin metal tong arm. Uniform thin-shell mass integrated over
+        source triangles; open scan, no volume or collision-hull density estimate.
+      source_mesh_sha256: 6620f4495845864f1dd150daa30fbac1bc79c2dee4b4d812a9852bc845729d48

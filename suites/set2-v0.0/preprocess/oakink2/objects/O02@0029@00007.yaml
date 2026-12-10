@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0029_00007:
+      source_id: O02@0029@00007
+      mass_kg: 0.016
+      com_m:
+      - 1.2375986972121057e-08
+      - 8.74159696276986e-09
+      - -1.414503091108618e-07
+      inertia_kg_m2:
+      - - 4.979447509727992e-05
+        - 5.456481330028923e-11
+        - 2.1670153583078464e-09
+      - - 5.456481330028923e-11
+        - 4.979384004959001e-05
+        - 7.599071140592688e-09
+      - - 2.1670153583078464e-09
+        - 7.599071140592688e-09
+        - 2.517222035722556e-07
+      provenance: benchmark_nominal
+      basis: Nominal mass for pencil, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 688ad5fc330984104f419d91bc419f5d1dd34f56d58735df72717c38b7bb3b10

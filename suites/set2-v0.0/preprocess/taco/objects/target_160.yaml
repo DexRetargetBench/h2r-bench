@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_160
+      mass_kg: 0.25
+      com_m:
+      - 0.003909824208452636
+      - -0.0017034057667091437
+      - -0.0024683724357791566
+      inertia_kg_m2:
+      - - 0.0002182210776358828
+        - -4.677341178000832e-06
+        - 3.6988843628423337e-07
+      - - -4.677341178000832e-06
+        - 0.0003394084684057759
+        - -5.30782222418931e-06
+      - - 3.6988843628423337e-07
+        - -5.30782222418931e-06
+        - 0.000402022281604868
+      source_mesh_sha256: 646ae05532180d8243eded4bdac62d1a337fbdee0c2cba784901a9aadbb775d1
+      provenance: benchmark_nominal
+      basis: Nominal teapot mass, distributed uniformly over the complete source mesh
+        surface.

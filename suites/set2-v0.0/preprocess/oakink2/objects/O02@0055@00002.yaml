@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0055_00002:
+      source_id: O02@0055@00002
+      mass_kg: 0.05
+      com_m:
+      - -9.660379070185372e-09
+      - 5.527029699800479e-09
+      - -1.1570909633872405e-08
+      inertia_kg_m2:
+      - - 7.146665458872667e-05
+        - -1.886632993561788e-08
+        - -1.3201090239104167e-07
+      - - -1.886632993561788e-08
+        - 7.888802710032428e-05
+        - 4.09969614608667e-08
+      - - -1.3201090239104167e-07
+        - 4.09969614608667e-08
+        - 2.7697717101310545e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for whiteboard eraser, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: b2e300142b30aafab8fedf8d041d776cd46aa919f23f10022bd7aa1bca32acab

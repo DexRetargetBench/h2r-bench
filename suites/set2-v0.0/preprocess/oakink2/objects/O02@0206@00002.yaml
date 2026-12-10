@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0206_00002:
+      source_id: O02@0206@00002
+      mass_kg: 0.16
+      com_m:
+      - -0.00019330399461554607
+      - -0.006160272387515809
+      - -0.0016740780032861472
+      inertia_kg_m2:
+      - - 0.00020097135607714917
+        - -2.441959590533553e-07
+        - -2.0188187650518263e-07
+      - - -2.441959590533553e-07
+        - 0.00013086816220578623
+        - 1.4612735340984936e-08
+      - - -2.0188187650518263e-07
+        - 1.4612735340984936e-08
+        - 0.00019985039023504827
+      provenance: benchmark_nominal
+      basis: alcohol burner. Nominal alcohol burner; no fuel or flame state. Uniform
+        thin-shell mass integrated over source triangles; open scan, no volume or
+        collision-hull density estimate.
+      source_mesh_sha256: f323a57ec4e79ddc95ab630336b8d5cb4e0a526798775c7779594f2d1a77aeec

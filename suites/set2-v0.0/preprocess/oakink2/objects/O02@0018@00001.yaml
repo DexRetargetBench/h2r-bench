@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0018_00001:
+      source_id: O02@0018@00001
+      mass_kg: 0.07
+      com_m:
+      - -1.1428711471368461e-05
+      - 0.07786215455417618
+      - 0.002205744672675643
+      inertia_kg_m2:
+      - - 0.0008255144009600272
+        - -9.277012890889498e-07
+        - 1.3153876012905757e-06
+      - - -9.277012890889498e-07
+        - 0.001257995808153702
+        - -2.074067038247638e-07
+      - - 1.3153876012905757e-06
+        - -2.074067038247638e-07
+        - 0.0004329285606431121
+      provenance: benchmark_nominal
+      basis: Nominal mass for box lid, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 47591d284cf95c658f1ff03599943e6f3f5376a1d4094e1493c61b89d836be64

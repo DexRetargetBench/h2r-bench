@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0202_00001:
+      source_id: O02@0202@00001
+      mass_kg: 0.02
+      com_m:
+      - -1.0783243661491267e-06
+      - -1.9557261345505324e-06
+      - -0.0017146604403731206
+      inertia_kg_m2:
+      - - 3.6619162447677295e-05
+        - -2.3920899114664195e-11
+        - -3.683244269689647e-09
+      - - -2.3920899114664195e-11
+        - 3.660376505190477e-05
+        - 3.5584168036256464e-09
+      - - -3.683244269689647e-09
+        - 3.5584168036256464e-09
+        - 1.0331153820398635e-06
+      provenance: benchmark_nominal
+      basis: test tube. Empty glass test tube. Uniform material density over the closed
+        oriented source mesh, scaled to nominal mass.
+      source_mesh_sha256: 765d3139d42fb14829dd22cba4c6b6c83f37f5040fb8b6f86e3b8c9c6386d438

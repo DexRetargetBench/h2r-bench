@@ -1,6 +1,7 @@
-# The task set: every included segment of the HOT3D segment list (preprocess/hot3d/segments/).
 name: h2r_suite_set2-v0.0
-title: HOT3D automatic segments  # a description; may change at any time, not part of the suite identity
+title: HOT3D segments, TACO sequences and OakInk2 stages  # a description; may change at any time, not part of the suite identity
 robots: [vw_free_sharpa_wave]
-datasets:  # dataset -> segments (its segment list)
+datasets:
   hot3d: segments
+  taco: included
+  oakink2: included

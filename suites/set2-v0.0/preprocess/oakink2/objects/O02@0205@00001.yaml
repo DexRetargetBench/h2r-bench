@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0205_00001:
+      source_id: O02@0205@00001
+      mass_kg: 0.045
+      com_m:
+      - 0.0005738204123185346
+      - -0.0006570132632373748
+      - 0.0006873714950563577
+      inertia_kg_m2:
+      - - 5.3706947302249797e-05
+        - -7.567311288479978e-08
+        - 1.949589099640086e-06
+      - - -7.567311288479978e-08
+        - 0.00010635211467799818
+        - -3.3770741694530234e-07
+      - - 1.949589099640086e-06
+        - -3.3770741694530234e-07
+        - 5.291561245333677e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for asbestos mesh, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 2c868df30dd41fc58f0df8b4fc64ae23566b278d5da8105e6666b2643dd83d20

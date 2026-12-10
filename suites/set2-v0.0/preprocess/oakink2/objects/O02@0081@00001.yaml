@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0081_00001:
+      source_id: O02@0081@00001
+      mass_kg: 0.025
+      com_m:
+      - 5.507091139057796e-09
+      - -1.0213560981069239e-08
+      - -1.671529653662618e-07
+      inertia_kg_m2:
+      - - 0.0002901917200273602
+        - -2.2506468947593428e-09
+        - -7.151394802078239e-08
+      - - -2.2506468947593428e-09
+        - 0.0002896463563964518
+        - -9.373195074211456e-07
+      - - -7.151394802078239e-08
+        - -9.373195074211456e-07
+        - 4.500269653197716e-06
+      provenance: benchmark_nominal
+      basis: Nominal mass for flower, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 9e9c2b44b8839b8297140ffc21795f8f4c08a66f562bba692fe681da79c3a9df

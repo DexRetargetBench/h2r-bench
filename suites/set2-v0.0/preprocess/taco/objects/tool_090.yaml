@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_090
+      mass_kg: 0.08
+      com_m:
+      - 0.028559875713332603
+      - 0.0008103153388526432
+      - -9.60623930873539e-05
+      inertia_kg_m2:
+      - - 2.2181530976435675e-05
+        - 1.0079784968458626e-06
+        - -1.3085067191806593e-07
+      - - 1.0079784968458626e-06
+        - 0.0005862693554920562
+        - -2.1026828033461406e-08
+      - - -1.3085067191806593e-07
+        - -2.1026828033461406e-08
+        - 0.0006068347579929291
+      provenance: benchmark_nominal
+      basis: Light kitchen spatula, approximately 293 x 72 x 10 mm; agent-authored
+        nominal mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.
+      source_mesh_sha256: 6d3b3caf6f9dd66263b8d676e9e34393e71ca066e8c63300e5d7a6a3a733a9fc

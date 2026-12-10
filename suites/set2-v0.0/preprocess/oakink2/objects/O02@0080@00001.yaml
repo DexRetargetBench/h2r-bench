@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0080_00001:
+      source_id: O02@0080@00001
+      mass_kg: 0.4
+      com_m:
+      - 0.00018025462097198282
+      - -0.0008206883266385234
+      - -0.013046810584624209
+      inertia_kg_m2:
+      - - 0.0017222099215526345
+        - -7.302705166631421e-07
+        - 7.170397309839453e-06
+      - - -7.302705166631421e-07
+        - 0.001717433256911598
+        - -1.944960042045983e-05
+      - - 7.170397309839453e-06
+        - -1.944960042045983e-05
+        - 0.0006475894532035516
+      provenance: benchmark_nominal
+      basis: Nominal mass for vase, distributed uniformly over the repaired mesh surface.
+      source_mesh_sha256: 0fd02348cda72d6ceddca82262054fdd700b836b7fee2ccaa81e6406d3b9bbe5

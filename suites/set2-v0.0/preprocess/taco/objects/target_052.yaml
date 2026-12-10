@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_052
+      mass_kg: 0.25
+      com_m:
+      - 0.00044939628422475784
+      - -0.0007166753221207349
+      - -0.00418449712674116
+      inertia_kg_m2:
+      - - 0.0011031049051708386
+        - -1.0861231532025676e-06
+        - -5.665858486893567e-06
+      - - -1.0861231532025676e-06
+        - 0.001111006743398767
+        - 2.6318016495578837e-05
+      - - -5.665858486893567e-06
+        - 2.6318016495578837e-05
+        - 0.0021876723805889812
+      source_mesh_sha256: e63cb7b59b47883946f9000d9269ab7cc877dfeed5dcdb066f918fd787b03662
+      provenance: benchmark_nominal
+      basis: Nominal plate mass, distributed uniformly over the complete source mesh
+        surface.

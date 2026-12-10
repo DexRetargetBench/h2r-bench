@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    c10001:
+      source_id: C10001
+      mass_kg: 0.32
+      com_m:
+      - 1.4074240143606197e-05
+      - -0.012829600067723247
+      - -0.0038777001999104224
+      inertia_kg_m2:
+      - - 0.0006080930755613091
+        - -2.4274425282861764e-07
+        - 2.9687513736785628e-08
+      - - -2.4274425282861764e-07
+        - 0.0005417416813747404
+        - -4.311207265515047e-06
+      - - 2.9687513736785628e-08
+        - -4.311207265515047e-06
+        - 0.00048785628869850076
+      provenance: benchmark_nominal
+      basis: Nominal mass for blue mug, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 0a21f364bf8fd18f546c2fc7e53ec138579e2252e32e6fdeb60fda1b9e2dc1c1

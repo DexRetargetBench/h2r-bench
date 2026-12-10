@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0200_00001:
+      source_id: O02@0200@00001
+      mass_kg: 0.065
+      com_m:
+      - -4.490039838087046e-05
+      - 0.00020602420638908268
+      - 0.0010892455793000775
+      inertia_kg_m2:
+      - - 0.0004170338470081692
+        - 3.5391874578037355e-08
+        - 5.2938633594615885e-08
+      - - 3.5391874578037355e-08
+        - 0.0004101118211112475
+        - 4.0052237676082594e-07
+      - - 5.2938633594615885e-08
+        - 4.0052237676082594e-07
+        - 1.4465559649789349e-05
+      provenance: benchmark_nominal
+      basis: Nominal mass for ignitor, distributed uniformly over the repaired mesh
+        surface.
+      source_mesh_sha256: 72430b84e1c922e179f7bad2bc808b0cae0855eebd28b485a4f477227fa0246f

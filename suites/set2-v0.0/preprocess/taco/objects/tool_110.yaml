@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_110
+      mass_kg: 0.4
+      com_m:
+      - 0.0445390971898237
+      - 0.0013402199557598802
+      - -0.005129828587229207
+      inertia_kg_m2:
+      - - 0.00033801491400555877
+        - -1.606096274416242e-05
+        - -0.00024503464219532354
+      - - -1.606096274416242e-05
+        - 0.004665530445837434
+        - -3.1197492305717185e-06
+      - - -0.00024503464219532354
+        - -3.1197492305717185e-06
+        - 0.0047871401226296335
+      source_mesh_sha256: 8fb2ef3436bd0c099ff57c15f74f94bd58fca0c1487faf9857d5265c60103d16
+      provenance: benchmark_nominal
+      basis: Nominal hammer mass, distributed uniformly over the complete source mesh
+        surface.

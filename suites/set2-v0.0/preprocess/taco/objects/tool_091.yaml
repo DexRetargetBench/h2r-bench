@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_091
+      mass_kg: 0.08
+      com_m:
+      - 0.017704288374445813
+      - -0.00016162609079638343
+      - -4.6116458050831196e-05
+      inertia_kg_m2:
+      - - 1.0991725599121013e-05
+        - 4.879781445672475e-07
+        - 9.265827061437857e-08
+      - - 4.879781445672475e-07
+        - 0.0002780886558309673
+        - -5.915666676828451e-09
+      - - 9.265827061437857e-08
+        - -5.915666676828451e-09
+        - 0.00028855519480563816
+      source_mesh_sha256: 8ec74f194427a1eba631b96e08ad8c2c205c202923db9ec6a0548de999738d43
+      provenance: benchmark_nominal
+      basis: Nominal spatula mass, distributed uniformly over the complete source
+        mesh surface.

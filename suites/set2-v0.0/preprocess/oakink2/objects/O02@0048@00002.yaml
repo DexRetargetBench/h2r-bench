@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0048_00002:
+      source_id: O02@0048@00002
+      mass_kg: 0.25
+      com_m:
+      - -0.00022016175328225875
+      - -0.0007889749361719372
+      - -0.00027754518496281544
+      inertia_kg_m2:
+      - - 0.001097739370106273
+        - -1.0236417685539423e-06
+        - -5.154705896135785e-06
+      - - -1.0236417685539423e-06
+        - 0.0012033698700170384
+        - 6.105839928075952e-06
+      - - -5.154705896135785e-06
+        - 6.105839928075952e-06
+        - 0.00018585876381135545
+      provenance: benchmark_nominal
+      basis: Nominal mass for power socket, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 515259e3e4aa381b9fc4973be06e2c9d2eb3141b4d22f8c4994d16496804bf16

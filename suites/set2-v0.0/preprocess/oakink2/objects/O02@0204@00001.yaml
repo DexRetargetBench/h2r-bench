@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0204_00001:
+      source_id: O02@0204@00001
+      mass_kg: 0.22
+      com_m:
+      - -0.0021623620399970566
+      - -0.008510117627927067
+      - -0.0003015730705731281
+      inertia_kg_m2:
+      - - 0.0013645231394788977
+        - 3.368624062557768e-05
+        - 4.7120920347371886e-07
+      - - 3.368624062557768e-05
+        - 0.0012208278725568855
+        - 6.301852782103435e-06
+      - - 4.7120920347371886e-07
+        - 6.301852782103435e-06
+        - 0.00032422541227420044
+      provenance: benchmark_nominal
+      basis: Nominal mass for test tube rack, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: b692fb3b9890e38f8c282e78cff03dbed123e89c16edcf9d4a2ccfd712741bd2

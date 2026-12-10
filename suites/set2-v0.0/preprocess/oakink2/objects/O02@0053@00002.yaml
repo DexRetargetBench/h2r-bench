@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0053_00002:
+      source_id: O02@0053@00002
+      mass_kg: 0.92
+      com_m:
+      - 0.00012447632166819056
+      - 0.0010435751558654095
+      - -0.10999109048307813
+      inertia_kg_m2:
+      - - 0.004357066701401593
+        - 7.696113229810118e-06
+        - -6.310599479582542e-06
+      - - 7.696113229810118e-06
+        - 0.01400769383156544
+        - 0.00015099408288026404
+      - - -6.310599479582542e-06
+        - 0.00015099408288026404
+        - 0.00972568500481437
+      provenance: benchmark_nominal
+      basis: Nominal mass for laptop base, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: d8cde1e9d78519f1a4e4153ec25cd90144a694474b08e31d3e05c1a58cef9b81

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_013
+      mass_kg: 0.1
+      com_m:
+      - 9.431616328277559e-05
+      - -2.9335767648268888e-05
+      - 9.982743727457018e-05
+      inertia_kg_m2:
+      - - 3.2015577511187395e-05
+        - -2.0049212643921184e-07
+        - 5.086206167436538e-08
+      - - -2.0049212643921184e-07
+        - 8.998061997620044e-05
+        - 3.823536938503716e-08
+      - - 5.086206167436538e-08
+        - 3.823536938503716e-08
+        - 9.99324970005642e-05
+      source_mesh_sha256: e315462a361800dcc6d6dfaf077b9a2ff5ec0d96cdd0a31aabdd4a934c088af9
+      provenance: benchmark_nominal
+      basis: Nominal soap mass, distributed uniformly over the complete source mesh
+        surface.

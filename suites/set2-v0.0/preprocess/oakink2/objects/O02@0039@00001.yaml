@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0039_00001:
+      source_id: O02@0039@00001
+      mass_kg: 9.0
+      com_m:
+      - -0.009176907065641999
+      - 0.00794541040332809
+      - -0.007885336906582309
+      inertia_kg_m2:
+      - - 0.1536149153605624
+        - 0.00019605309306867957
+        - -0.009005758054767995
+      - - 0.00019605309306867957
+        - 0.26420798582760463
+        - -0.00010818203095326053
+      - - -0.009005758054767995
+        - -0.00010818203095326053
+        - 0.2542851591052049
+      provenance: benchmark_nominal
+      basis: Nominal mass for microwave oven cavity, distributed uniformly over the
+        repaired mesh surface.
+      source_mesh_sha256: 3424a6afd6f964e1390e8436472decef41c368639eb81280548dccb94a70180d

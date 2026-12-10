@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0033_00001:
+      source_id: O02@0033@00001
+      mass_kg: 0.035
+      com_m:
+      - 7.100879382421374e-09
+      - 1.500594657796404e-08
+      - 1.6706102976597342e-07
+      inertia_kg_m2:
+      - - 9.130627678566357e-05
+        - 9.39686561027633e-10
+        - 1.838496410997655e-09
+      - - 9.39686561027633e-10
+        - 9.07130246818423e-05
+        - 3.110968709510788e-08
+      - - 1.838496410997655e-09
+        - 3.110968709510788e-08
+        - 8.532206072695704e-07
+      provenance: benchmark_nominal
+      basis: Nominal mass for rod, distributed uniformly over the repaired mesh surface.
+      source_mesh_sha256: 277af1958f68eeffb4cddc3ccadbe856baa133940f96b9c12f44a2798e55acc4

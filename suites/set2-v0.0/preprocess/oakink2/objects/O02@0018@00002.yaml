@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0018_00002:
+      source_id: O02@0018@00002
+      mass_kg: 0.3
+      com_m:
+      - 0.0007207366903267302
+      - -0.02212743865973142
+      - 0.0027075505648204916
+      inertia_kg_m2:
+      - - 0.005314787446094558
+        - -1.7153658665811908e-05
+        - -8.676231440050895e-06
+      - - -1.7153658665811908e-05
+        - 0.0071607275469197495
+        - -4.210341059152355e-06
+      - - -8.676231440050895e-06
+        - -4.210341059152355e-06
+        - 0.003411653178189002
+      provenance: benchmark_nominal
+      basis: box body. Empty plastic storage-box body. Uniform thin-shell mass integrated
+        over source triangles; open scan, no volume or collision-hull density estimate.
+      source_mesh_sha256: 2cb5b1a54942a67229d89ec52fd22380854eec8e96c72181173b0777f449e701

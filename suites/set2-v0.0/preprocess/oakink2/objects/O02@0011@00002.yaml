@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0011_00002:
+      source_id: O02@0011@00002
+      mass_kg: 0.15
+      com_m:
+      - -0.00013264761398573932
+      - 9.152893138425223e-05
+      - -0.007293223425471889
+      inertia_kg_m2:
+      - - 0.00024672605350254995
+        - 4.980179182419416e-08
+        - -2.845601106313169e-07
+      - - 4.980179182419416e-08
+        - 0.00024631882205081314
+        - 4.6410648119252803e-07
+      - - -2.845601106313169e-07
+        - 4.6410648119252803e-07
+        - 0.00010256870507312523
+      provenance: benchmark_nominal
+      basis: Nominal mass for conical flask, distributed uniformly over the repaired
+        mesh surface.
+      source_mesh_sha256: 810c56b9dfad0c4d327b8006223882a88b60bc6249611ad92eb18cc164439e51

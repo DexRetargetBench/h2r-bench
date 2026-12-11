@@ -18,11 +18,11 @@ SCORING_FILES = ("metrics.py", "specification.py", "scoring.py", "recording.py")
 # Report, comparison and dashboard headings. Saved reports keep the labels they were written with.
 METRIC_GROUPS = {
     "Success": {
-        # Object rates first: the task is judged by the objects, the hand rates add the human hand.
-        "object_mean_success_rate_pct": "SR-Obj-Mean (%) ↑",
-        "success_rate_pct": "SR-Obj-Max (%) ↑",
+        # The rates that also require the human hand first, then the object-only rates; task average before every frame.
         "mean_success_rate_pct": "SR-Mean (%) ↑",
         "max_success_rate_pct": "SR-Max (%) ↑",
+        "object_mean_success_rate_pct": "SR-Obj-Mean (%) ↑",
+        "success_rate_pct": "SR-Obj-Max (%) ↑",
     },
     "Object Tracking": {
         "add_auc_10_all_pct": "AUC10-All (%) ↑",
@@ -297,10 +297,10 @@ def render_markdown(report):
              f"Aggregation: `{report['aggregation_policy']}`. Mean ± sample standard deviation across evaluation seeds.",
              "Training seeds remain separate. Overall uses the full declared set, aggregating cases within each "
              "evaluation seed before averaging seeds; it is not the arithmetic mean of the sequence rows.", "",
-             "The success rates and AUC10-All include every expected trajectory. SR-Obj-Mean needs each object "
-             "error averaged over the task within its thresholds and SR-Obj-Max needs every frame within looser ones; "
-             "SR-Mean adds each hand's averaged distances from the human hand and SR-Max the same distances at every "
-             "frame. AUC10-SR and the object tracking errors use SR-Obj-Max-successful "
+             "The success rates and AUC10-All include every expected trajectory. SR-Mean needs SR-Obj-Mean and "
+             "each hand's distances from the human hand averaged over the task within thresholds; SR-Max needs "
+             "SR-Obj-Max and the same distances at every frame. SR-Obj-Mean needs each object error averaged over the "
+             "task within its thresholds and SR-Obj-Max every frame within looser ones. AUC10-SR and the object tracking errors use SR-Obj-Max-successful "
              "trajectories. Human Hand Fidelity and Action Quality use complete rollouts, successful or not. Missing "
              "frames contribute zero to AUC with the full reference denominator.",
              "Fingertip, wrist position and wrist orientation vs human: mean distance of the robot hand from the "

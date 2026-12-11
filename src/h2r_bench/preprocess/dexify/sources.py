@@ -79,7 +79,7 @@ def sequence_key(dataset, source):
             "DexCanvas": lambda: source["trajectory"], "HOI4D": lambda: source["sequence"]}[dataset]()
 
 
-def load(dataset, source, root, mano_dir):
+def load(dataset, source, root, mano_dir, options=None):
     """The whole source sequence of a clip, both hands (see the module docstring)."""
     mano_dir = Path(mano_dir)
     if dataset == "TACO":
@@ -101,7 +101,7 @@ def load(dataset, source, root, mano_dir):
     elif dataset == "DexCanvas":
         return _dexcanvas(root, source, mano_dir)
     elif dataset == "HOI4D":
-        return _hoi4d(root, source, mano_dir)
+        return _hoi4d(root, source, mano_dir, (options or {}).get("rest_fixing"))
     else:
         raise ValueError(f"No source reader for Dexify dataset {dataset}")
     names = reference["object_geometry"]["part_order"]
@@ -201,18 +201,16 @@ def _dexcanvas(root, source, mano_dir):
             "objects": {raw["category"]: (raw["object_pos"], rotation)}}
 
 
-def _hoi4d(root, source, mano_dir):
-    """A sequence in its capture world (`dataset.read_raw`), with every gap of the hand fits interpolated."""
-    from ..hoi4d.dataset import FRAMES, SOURCE_HZ, read_raw, world_hand
-    from ..hot3d.dataset import fill_hand
+def _hoi4d(root, source, mano_dir, rest_fixing=None):
+    """A sequence in its capture world (`dataset.world_sequence`), between its first and last hand fit."""
+    from ..hoi4d.dataset import FRAMES, SOURCE_HZ, object_points, read_raw, world_sequence
 
     raw = read_raw(root, source["sequence"])
-    present = raw["present"]
-    first, last = np.flatnonzero(present)[[0, -1]]
-    frames = np.arange(first, last + 1)
-    quat, wrist = world_hand(raw, mano_dir, frames)
-    fill_hand(quat, wrist, present[frames])
+    settings = rest_fixing or {"enabled": False}
+    span, quat, wrist, pos, rot, _ = world_sequence(raw, mano_dir, object_points(root, source["source_id"]), settings)
     joints = np.full((FRAMES, 21, 3), np.nan)
-    joints[frames] = common.decode(mano_dir, "right", quat, wrist, raw["shapes"][0])["joints_m"]
+    joints[span] = common.decode(mano_dir, "right", quat, wrist, raw["shapes"][0])["joints_m"]
+    object_pos, object_quat = np.full((FRAMES, 3), np.nan), np.tile([1.0, 0, 0, 0], (FRAMES, 1))
+    object_pos[span], object_quat[span] = pos, rot
     return {"times": np.arange(FRAMES) / SOURCE_HZ, "frames": np.arange(FRAMES), "joints": {"right": joints},
-            "present": {"right": present}, "objects": {source["source_id"]: (raw["object_pos"], raw["object_quat"])}}
+            "present": {"right": raw["present"]}, "objects": {source["source_id"]: (object_pos, object_quat)}}

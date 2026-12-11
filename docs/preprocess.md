@@ -53,7 +53,7 @@ The configuration is in `suites/<version>/preprocess/`:
 | `<dataset>/sequences/<profile>.yaml` | One sequence: window, table, supports, object physics, evidence |
 | `<dataset>/objects/` | Reusable nominal physics per object (all datasets except ARCTIC) |
 | `<dataset>/sequences.yaml` | The `included` sequences |
-| `<dataset>/segments/` | A segment list of automatically selected segments, with the rules in `<dataset>/segments.yaml` (HOT3D, in development) |
+| `<dataset>/segments/` | A segment list: automatically selected HOT3D segments (rules in `hot3d/segments.yaml`), or the windows of Dexify's clips (settings in `dexify/list.yaml`); in development |
 
 Each layer writes only its differences from the one above it. Only `included` sequences can be preprocessed (except OakInk2 `profile=source`), and the `included` sequences of the five datasets form the default suite. In a sequence YAML, `task.hand_sides` lists the hands that take part (a non-participating hand is not scored), `scene.table` gives the table top in dataset coordinates (the scene is then shifted to the common table height), and `object_scales` scales objects uniformly. When a sequence is first added, an agent fills in its YAML from the recording and short tests and records the reasoning under `evidence`; the dataset pages say what each dataset needs.
 
@@ -61,7 +61,7 @@ Each layer writes only its differences from the one above it. Only `included` se
 
 Every package carries quality, support, collision and readiness reports. Each output frame of each object gets two labels, pose reliability and velocity reliability, from residuals against its neighbors. Hands are not labeled. Frames are never deleted or filled in, and the metrics do not skip unreliable frames; a method may use the labels for its own input processing.
 
-Objects that support the interaction objects at the first and last frame are kept as fixed background bodies. Optional checks (switches in `processing_defaults.yaml`, overridable per dataset or sequence): object-object penetration on every output frame (`collision_check.enabled`, on for TACO and DexterHand), hands-free rest checks (`support.rest_checks_enabled`), and smoothing (`smoothing.enabled`, on for OakInk2).
+Objects that support the interaction objects at the first and last frame are kept as fixed background bodies, unless a version sets `support.detection: configured`: then only the authored table and supports carry the objects. Optional checks (switches in `processing_defaults.yaml`, overridable per dataset or sequence): object-object penetration on every output frame (`collision_check.enabled`, on for TACO and DexterHand), hands-free rest checks (`support.rest_checks_enabled`), and smoothing (`smoothing.enabled`, on for OakInk2).
 
 A package can become a task only when `readiness.json` has `ready=true`. Admission is blocked by an unresolved endpoint support, a failed FK or scene check, a penetration or rest failure when those checks are on, or smoothing on an object with a hinge. Quality labels are warnings only. `ready=true` covers only the enabled checks; it does not mean a robot can complete the task.
 

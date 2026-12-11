@@ -62,3 +62,44 @@ def test_scene_serializes_explicit_ccd_settings(demo_config, enabled):
     assert model.opt.timestep == settings["timestep_s"]
     for bit in (mujoco.mjtDisableBit.mjDSBL_NATIVECCD, mujoco.mjtDisableBit.mjDSBL_MULTICCD):
         assert bool(model.opt.disableflags & bit) is not enabled
+
+
+def test_cylinder_table_and_supports_reach_the_scene_and_environment(demo_config, monkeypatch):
+    import mujoco
+    from h2r_bench.preprocess import pipeline
+    from h2r_bench.preprocess.bundle import load_bundle
+    from h2r_bench.preprocess.pipeline import preprocess_human_demo
+
+    monkeypatch.setattr(pipeline, "check_keys", lambda config: None)  # the fixture's version has no table shape
+
+    table = demo_config["scene"]["table"]
+    table.update(shape="cylinder", radius_m=.12, size_xy_m=None)
+    demo_config["scene"]["supports"] = {"disk": {
+        "shape": "cylinder", "pos_m": [.5, 0, table["height_m"] + .2], "quat_wxyz": [1, 0, 0, 0],
+        "radius_m": .04, "length_m": .01, "basis": "test disk"}}
+    prepared = load_bundle(preprocess_human_demo(demo_config))
+    model = mujoco.MjModel.from_xml_path(str(prepared.path / "scene.xml"))
+    assert model.geom("table").type[0] == model.geom("support_disk").type[0] == mujoco.mjtGeom.mjGEOM_CYLINDER
+    np.testing.assert_allclose(model.geom("table").size[:2], [.12, table["thickness_m"] / 2])
+    np.testing.assert_allclose(model.geom("support_disk").size[:2], [.04, .005])
+    environment = prepared.scene["environment"]
+    assert environment["table"]["shape"] == "cylinder" and environment["table"]["radius_m"] == .12
+    assert environment["table"]["length_m"] == table["thickness_m"] and "size_m" not in environment["table"]
+    assert environment["support_disk"]["shape"] == "cylinder" and environment["support_disk"]["length_m"] == .01
+
+
+def test_a_cylinder_table_takes_a_radius_not_a_size(demo_config):
+    from h2r_bench.preprocess.scene import validate_settings
+
+    settings = demo_config["scene"]
+    settings["table"].update(shape="cylinder", radius_m=.1)
+    with pytest.raises(ValueError, match="radius_m, not size_xy_m"):
+        validate_settings(settings)
+    settings["table"].update(size_xy_m=None, radius_m=None)
+    with pytest.raises(ValueError, match="table radius"):
+        validate_settings(settings)
+    settings["table"].update(radius_m=.1)
+    settings["supports"] = {"disk": {"shape": "cylinder", "pos_m": [0, 0, 0], "quat_wxyz": [1, 0, 0, 0],
+                                     "size_m": [.1, .1, .1], "basis": "box fields on a cylinder"}}
+    with pytest.raises(ValueError, match="radius_m and length_m"):
+        validate_settings(settings)

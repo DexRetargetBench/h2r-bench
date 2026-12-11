@@ -66,7 +66,7 @@ All datasets use the convention `h2r-mano-v1`, recorded in `reference.json.mano`
 | `interaction_objects` | Manipulated objects: each has a `root` (part, MJCF body and joint), `parts` (part name to MJCF body) and `joints` |
 | `scoring_parts` | Scored parts, a subset of `part_order` |
 | `parts`, `resources` | Mass, center of mass and inertia of each part; its visual and collision meshes |
-| `environment` | Static environment: always a `table`, plus any extra supports, fixed meshes and the floor |
+| `environment` | Static environment: always a `table`, plus any extra supports, fixed meshes and the floor; a table or support is a `box` (`size_m`) or a `cylinder` along its local z (`radius_m`, `length_m`) |
 | `settings` | Gravity, contact parameters, solver options and the nominal step `timestep_s` |
 
 An object joint record gives a hinge's parts, axis, limits and passive dynamics, its `mjcf_name` and its `reference_key` in `reference.npz`. MJCF names are `object_<part>` for part bodies, `object_<root>_free` for free roots and `object_<joint>` for object joints. `scene.xml` is a runnable MuJoCo scene with only the objects and the environment.

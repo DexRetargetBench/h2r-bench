@@ -180,12 +180,12 @@ def _dexcanvas(root, source, mano_dir):
     """One trajectory in DexCanvas's world (`dataset.read_trajectory`)."""
     from scipy.spatial.transform import Rotation
 
-    from ..dexcanvas.dataset import SOURCE_HZ, mano, read_trajectory
+    from ..dexcanvas.dataset import mano, read_trajectory
 
     raw = read_trajectory(root, source["trajectory"])
     if raw["category"] != source["source_id"]:
         raise ValueError(f"DexCanvas trajectory {source['trajectory']} holds {raw['category']}")
-    times = np.arange(len(raw["times"])) / SOURCE_HZ
+    times = np.arange(len(raw["times"])) / raw["rate_hz"]
     rotation = Rotation.from_rotvec(raw["object_rotation"]).as_quat(scalar_first=True)
     return {"times": times, "frames": np.arange(len(times)),
             "joints": {"right": common.decode(mano_dir, "right", mano(raw), raw["wrist"], raw["shape"])["joints_m"]},

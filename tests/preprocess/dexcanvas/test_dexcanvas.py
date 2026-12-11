@@ -12,14 +12,14 @@ pq = pytest.importorskip("pyarrow.parquet")
 from h2r_bench.preprocess.dexcanvas import dataset
 
 
-def write_shard(root, frames=6):
-    times = (np.arange(frames) / 200).tolist()
+def write_shard(root, frames=6, rate=200.0):
+    times = (np.arange(frames) / rate).tolist()
     hand_rotation = np.tile([0.0, 0.0, 0.3], (frames, 1))
     pose = np.zeros((frames, 48))
     pose[:, 5] = 0.2  # first finger joint about z
     rows = []
     for index in (1, 2):
-        rows.append({"trajectory_id": f"traj_{index:08d}", "frame_rate_hz": 200.0, "timestamps_s": times,
+        rows.append({"trajectory_id": f"traj_{index:08d}", "frame_rate_hz": rate, "timestamps_s": times,
                      "hands": [{"side": "right", "mano_shape": [0.0] * 10,
                                 "global_position_world_m": [[0.1, 0.2, 0.3 + 0.01 * i] for i in range(frames)],
                                 "global_rotation_world_rotvec_rad": hand_rotation.tolist(),
@@ -51,3 +51,10 @@ def test_a_trajectory_must_be_in_its_row_group(tmp_path):
     write_shard(tmp_path)
     with pytest.raises(ValueError, match="not in the manifest"):
         dataset.locate(tmp_path, "traj_00000003")
+
+
+def test_a_trajectory_keeps_its_own_clock(tmp_path):
+    write_shard(tmp_path, rate=120.0)
+    reference, arrays = dataset.read_sequence(tmp_path, {"trajectory": "traj_00000001", "start": 0, "end": 3})
+    assert reference["source_hz"] == 120.0
+    np.testing.assert_allclose(arrays["time_s"], np.arange(3) / 120)

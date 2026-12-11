@@ -117,7 +117,9 @@ The full rules are in [docs/evaluation/protocol.md](docs/evaluation/protocol.md)
 
 ## 📊 Metrics
 
-- **Tracking Accuracy**: whether the objects follow the reference (success rate, ADD-AUC, tracking errors).
+- **Success**: whether the task succeeded, judged on the objects alone or together with the hands' distance from the human hand, at every frame or on task averages.
+- **Object Tracking**: how closely the objects follow the reference (ADD-AUC, tracking errors).
+- **Human Hand Fidelity**: how far the robot hand is from the human hand (fingertips, wrist position and orientation); a reference, not ranked.
 - **Action Quality**: how the robot moves and touches (wrist and finger smoothness, contact chattering, contact force fluctuation).
 - **Efficiency**: build time (preparation and training) per second of human demonstration.
 

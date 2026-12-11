@@ -100,7 +100,9 @@ h2r-bench summarize-evaluations --batch "$BATCH"
 
 ## 📊 指标
 
-- **Tracking Accuracy**：物体是否跟随参考（成功率、ADD-AUC、跟踪误差）。
+- **Success**：任务是否成功，可只看物体，也可同时要求机械手接近人手；分逐帧判定与全程平均判定两种。
+- **Object Tracking**：物体跟随参考的精度（ADD-AUC、跟踪误差）。
+- **Human Hand Fidelity**：机械手与人手的距离（指尖、手腕位置与朝向）；仅作参考，不参与排名。
 - **Action Quality**：机器人如何运动和接触（腕部与手指的平滑性、接触抖动、接触力波动）。
 - **Efficiency**：每秒人手示范所需的构建时间（准备与训练）。
 

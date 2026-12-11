@@ -10,14 +10,20 @@ from .conditions import METHOD_SIM
 
 
 FORMAT = "h2r-summary-v2"
-# Action Quality is summarized over every complete rollout, failed or not; AUC10-All over every expected trajectory.
+# Action Quality and Human Hand Fidelity are summarized over every complete rollout, failed or not; the success
+# rates and AUC10-All over every expected trajectory.
 AGGREGATION_POLICY = "auc_all_and_success_v2"
 # The scoring code a result was computed with; results scored by different code are never pooled or compared.
 SCORING_FILES = ("metrics.py", "specification.py", "scoring.py", "recording.py")
 # Report, comparison and dashboard headings. Saved reports keep the labels they were written with.
 METRIC_GROUPS = {
-    "Tracking Accuracy": {
-        "success_rate_pct": "SR (%) ↑",
+    "Success": {
+        "success_rate_pct": "SR-Obj-Max (%) ↑",
+        "object_mean_success_rate_pct": "SR-Obj-Mean (%) ↑",
+        "max_success_rate_pct": "SR-Max (%) ↑",
+        "mean_success_rate_pct": "SR-Mean (%) ↑",
+    },
+    "Object Tracking": {
         "add_auc_10_all_pct": "AUC10-All (%) ↑",
         "add_auc_10_success_pct": "AUC10-SR (%) ↑",
         "object_position_error_cm": "Object position (cm) ↓",
@@ -25,6 +31,11 @@ METRIC_GROUPS = {
         "articulation_joint_error_deg": "Articulation (deg) ↓",
         "surface_position_error_cm": "Surface position (cm) ↓",
         "surface_velocity_error_m_s": "Surface velocity (m/s) ↓",
+    },
+    "Human Hand Fidelity": {
+        "human_fingertip_error_cm": "Fingertip vs human (cm)",
+        "human_wrist_position_error_cm": "Wrist position vs human (cm)",
+        "human_wrist_orientation_error_deg": "Wrist orientation vs human (deg)",
     },
     "Action Quality": {
         "wrist_translation_acceleration_m_s2": "Wrist translation acceleration (m/s²) ↓",
@@ -285,9 +296,15 @@ def render_markdown(report):
              f"Aggregation: `{report['aggregation_policy']}`. Mean ± sample standard deviation across evaluation seeds.",
              "Training seeds remain separate. Overall uses the full declared set, aggregating cases within each "
              "evaluation seed before averaging seeds; it is not the arithmetic mean of the sequence rows.", "",
-             "SR and AUC10-All include every expected trajectory. AUC10-SR and the tracking errors use SR-successful "
-             "trajectories. The Action Quality metrics use complete rollouts, successful or not. Missing frames "
-             "contribute zero to AUC with the full reference denominator.",
+             "The success rates and AUC10-All include every expected trajectory. SR-Obj-Max needs every frame "
+             "within its object thresholds and SR-Max adds each hand's distances from the human hand at every frame; "
+             "SR-Obj-Mean needs each object error averaged over the task within tighter thresholds and SR-Mean adds "
+             "each hand's averaged distances. AUC10-SR and the object tracking errors use SR-Obj-Max-successful "
+             "trajectories. Human Hand Fidelity and Action Quality use complete rollouts, successful or not. Missing "
+             "frames contribute zero to AUC with the full reference denominator.",
+             "Fingertip, wrist position and wrist orientation vs human: mean distance of the robot hand from the "
+             "demonstrated MANO hand under the bench's correspondence, over all frames and hands; a reference with no "
+             "better direction, since a method may rightly deviate from the human hand.",
              "Hand keypoint acceleration and jerk: RMS acceleration and jerk of the world positions of each hand's "
              "keypoints (wrist frame and points along every finger), from the task model at the recorded joint "
              "positions.",

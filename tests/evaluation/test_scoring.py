@@ -811,14 +811,14 @@ def test_keypoint_motion_uses_the_task_model_at_recorded_joints(scoring_case):
     _, spec, run, arrays, _ = scoring_case
     scorer = Scorer(spec)
     # The synthetic robot has no keypoint map: its specification binds none and the metric stays empty.
-    assert scorer.spec["keypoints"] is None and scorer.keypoints(np.zeros((2, 1))) == {}
+    assert scorer.spec["keypoints"] is None and scorer.hand_kinematics(np.zeros((2, 1))) == ({}, {})
     unbound, _ = scorer.episode(run, 11)
     assert unbound["metrics"][KEYPOINT_JERK]["status"] == "unavailable"
     assert unbound["metrics"][KEYPOINT_ACCELERATION]["status"] == "unavailable"
     scorer.spec["keypoints"] = {"hands": {"right": ["tip"]}}
     scorer.spec["hands"]["right"]["wrist_frame_in_body"] = [0, 0, .5, 1, 0, 0, 0]
     # The wrist frame first, then the tip 0.1 m from the hinge about z of a wrist at x = 1.
-    np.testing.assert_allclose(scorer.keypoints(np.array([[0.], [np.pi / 2]]))["right"],
+    np.testing.assert_allclose(scorer.hand_kinematics(np.array([[0.], [np.pi / 2]]))[0]["right"],
                                [[[1, 0, .5], [1.1, 0, 0]], [[1, 0, .5], [1, .1, 0]]], atol=1e-12)
     scorer.spec["hands"]["right"]["wrist_frame_in_body"] = [0, 0, 0, 1, 0, 0, 0]
     r, _ = scorer.episode(run, 11)
@@ -881,3 +881,42 @@ def test_keypoint_map_is_checked_on_the_task_model(tmp_path, monkeypatch):
                                ({"index": []}, "body patterns")):
         with pytest.raises(ValueError, match=message):
             mapped(keypoints)
+
+
+def test_distances_from_the_human_hand_use_the_correspondence_at_recorded_joints(scoring_case, tmp_path, monkeypatch,
+                                                                                 synthetic_task):
+    from h2r_bench.evaluation.correspondence import HandCorrespondence
+
+    _, spec, run, arrays, cfg = scoring_case
+    # The synthetic robot's hand model has no correspondence: the metrics are unavailable, not zero.
+    unbound, _ = Scorer(spec).episode(run, 11)
+    assert load_spec(spec)[1]["human_hands"] is None
+    assert unbound["metrics"]["human_fingertip_error_cm"]["status"] == "unavailable"
+    # MANO axes turned 90 degrees about z; every fingertip at the robot's tip body, 0.1 m from the hinge.
+    axes = np.array([[0., -1, 0], [1, 0, 0], [0, 0, 1]])
+    correspondence = HandCorrespondence({"right": axes}, (0, 1, 2, 3, 4), (("tip", np.zeros(3)),) * 5, "fixture", "0")
+    monkeypatch.setattr(specification_module, "load_correspondence", lambda hand: correspondence)
+    # The synthetic demo's MANO hand rests at the origin, unrotated, with every vertex there.
+    bound = prepare_spec(seal_case(synthetic_task, tmp_path / "bound-task"), tmp_path / "bound-spec", cfg)
+    scorer = Scorer(bound)
+    assert scorer.spec["human_hands"]["hands"]["right"]["fingertips"][0] == {"body": "tip", "xyz": [0, 0, 0]}
+    assert scorer.spec["protocol_id"] == load_spec(spec)[1]["protocol_id"]
+    r, _ = scorer.episode(run, 11)
+    angle = (np.arange(5) / 30)**3
+    tip = np.column_stack((1 + .1 * np.cos(angle), .1 * np.sin(angle), np.zeros(5)))
+    m = r["metrics"]
+    assert m["human_wrist_position_error_cm"]["value"] == pytest.approx(100)
+    assert m["human_wrist_orientation_error_deg"]["value"] == pytest.approx(90)
+    assert m["human_fingertip_error_cm"]["value"] == pytest.approx(100 * np.linalg.norm(tip, axis=1).mean())
+    assert m["human_fingertip_error_cm"]["direction"] == "none"
+    assert m["human_fingertip_error_cm"]["hands"]["right"]["value"] == m["human_fingertip_error_cm"]["value"]
+    # An early-terminated rollout has no full-trajectory distance.
+    np.savez(run / "seed-11/physical.npz", **{k: v[:9] for k, v in arrays.items()})
+    write_json(run / "seed-11/result.json", {"reason": "object_deviation", "complete": False,
+                                             "last_valid_tick": 8, "last_recorded_tick": 8})
+    manifest = json.loads((run / "run.json").read_text())
+    manifest["episodes"]["seed-11"] = json.loads((run / "seed-11/result.json").read_text())
+    write_json(run / "run.json", manifest)
+    short, _ = scorer.episode(run, 11)
+    assert short["metrics"]["human_wrist_position_error_cm"]["status"] == "incomplete_or_invalid"
+    assert short["metrics"]["human_wrist_position_error_cm"]["value"] is None

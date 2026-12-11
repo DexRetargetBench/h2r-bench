@@ -4,20 +4,42 @@ Commands for running and rescoring are in the [evaluation workflow](README.md); 
 
 ## Metric overview
 
-The metrics fall into three groups. Reports, cross-batch comparisons and the results dashboard all show these three groups (`reporting.METRIC_GROUPS`). In the Direction column, ↑ / ↓ means higher / lower is better. A metric marked "context" has no better or worse direction: it only helps to read the other metrics of its group and is not ranked. Within an evaluation seed the cases are averaged with equal weight, and reports give the mean ± sample standard deviation over evaluation seeds; the dashboard's summary rows are aggregated the same way. The exact formulas, the failure handling and the aggregation are in the code: `metrics.py` (per-trajectory metrics) and `aggregate.py` (set aggregation) in `src/h2r_bench/evaluation/`.
+The metrics fall into five groups. Reports, cross-batch comparisons and the results dashboard all show these groups (`reporting.METRIC_GROUPS`). In the Direction column, ↑ / ↓ means higher / lower is better. A metric marked "context" has no better or worse direction: it only helps to read the other metrics of its group and is not ranked. Within an evaluation seed the cases are averaged with equal weight, and reports give the mean ± sample standard deviation over evaluation seeds; the dashboard's summary rows are aggregated the same way. The exact formulas, the failure handling and the aggregation are in the code: `metrics.py` (per-trajectory metrics) and `aggregate.py` (set aggregation) in `src/h2r_bench/evaluation/`.
 
-### Tracking Accuracy: do the objects follow the reference
+### Success: did the task succeed
+
+All four count every declared trajectory; a rollout that is not complete and valid fails. The object rates judge only the objects; SR-Max and SR-Mean also require the robot hands to stay near the human hand (see Human Hand Fidelity) and are unavailable without a hand correspondence. The thresholds are in `conf/evaluation/metrics/default.yaml`.
+
+| Metric | Field | Unit | Direction | Definition |
+| --- | --- | --- | --- | --- |
+| SR-Obj-Max | `success_rate_pct` | % | ↑ | At every frame, each object's mean surface-point distance (a hinged object counts as one object), each part's orientation error and each hinge's angle error are within the thresholds of `success` |
+| SR-Obj-Mean | `object_mean_success_rate_pct` | % | ↑ | The same object errors, each averaged over the whole task, are within the tighter thresholds of `object_mean_success`; a brief excursion can pass |
+| SR-Max | `max_success_rate_pct` | % | ↑ | SR-Obj-Max, and at every frame each hand's fingertip (averaged over the fingertips), wrist position and wrist orientation distances from the human hand are within the thresholds of `max_success` |
+| SR-Mean | `mean_success_rate_pct` | % | ↑ | SR-Obj-Mean, and the same hand distances, each averaged over the task, are within the thresholds of `mean_success` |
+
+### Object Tracking: how closely the objects follow the reference
+
+"Successful" means SR-Obj-Max.
 
 | Metric | Field | Unit | Direction | Definition | Trajectories |
 | --- | --- | --- | --- | --- | --- |
-| SR | `success_rate_pct` | % | ↑ | The rollout is complete and valid and, at every frame, each object's mean surface-point distance is ≤ 5 cm (a hinged object counts as one object), each part's orientation error is ≤ 30° and each hinge's angle error is ≤ 30° | All declared |
 | AUC10-All | `add_auc_10_all_pct` | % | ↑ | Area under the ADD accuracy curve up to 10 cm: the mean over frames of `max(1 − d / 10 cm, 0)`, where `d` is the mean distance of the surface points of all scored parts; invalid or missing frames count as 0 | All declared |
-| AUC10-SR | `add_auc_10_success_pct` | % | ↑ | Same | Successful |
+| AUC10-SR | `add_auc_10_success_pct` | % | ↑ | Same | Successful (SR-Obj-Max) |
 | Surface position error | `surface_position_error_cm` | cm | ↓ | Distance of corresponding surface points to the reference, averaged over frames, parts and points | Successful |
 | Surface velocity error | `surface_velocity_error_m_s` | m/s | ↓ | Norm of the difference between the velocity of corresponding surface points and the reference velocity, averaged over frames, parts and points | Successful |
 | Object position error | `object_position_error_cm` | cm | ↓ | Distance of each part's body origin to the reference, averaged over frames and parts; an auxiliary metric that depends on where the part frame's origin is | Successful |
 | Object orientation error | `object_orientation_error_deg` | ° | ↓ | Rotation angle of each part relative to the reference, averaged over frames and parts | Successful |
 | Articulation error | `articulation_joint_error_deg` | ° | ↓ | Absolute hinge angle error, averaged over frames and hinges; not applicable when the task has no object joint | Successful |
+
+### Human Hand Fidelity: how far the robot hand is from the human hand
+
+Averaged over complete rollouts, successful or not, like Action Quality. They use the bench's correspondence in `conf/evaluation/hands/<hand>/correspondence.yaml` ([robots](../robots.md)); a hand model without one leaves them unavailable. They are a reference: a method may rightly move differently from the human hand, so they are not ranked.
+
+| Metric | Field | Unit | Direction | Definition |
+| --- | --- | --- | --- | --- |
+| Fingertip vs human | `human_fingertip_error_cm` | cm | context | Distance of each robot fingertip from the corresponding fingertip of the demonstrated MANO hand, averaged over frames and fingertips, hands weighted equally |
+| Wrist position vs human | `human_wrist_position_error_cm` | cm | context | Distance of the wrist measurement frame from the MANO wrist, averaged over frames, hands weighted equally |
+| Wrist orientation vs human | `human_wrist_orientation_error_deg` | ° | context | Rotation angle between the wrist measurement frame (mapped to MANO axes) and the MANO wrist, averaged over frames, hands weighted equally |
 
 ### Action Quality: how the robot moves and touches
 

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: wood_organizer
+      mass_kg: 0.5
+      com_m:
+      - -3.8526185580139204e-05
+      - 0.045778538025946544
+      - -0.0005888627118203862
+      inertia_kg_m2:
+      - - 0.0015004950836100936
+        - 1.52913549604603e-07
+        - -7.808951034023833e-06
+      - - 1.52913549604603e-07
+        - 0.0012635782080457109
+        - -5.700856580060157e-06
+      - - -7.808951034023833e-06
+        - -5.700856580060157e-06
+        - 0.0014907509601467428
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_wood_organizer (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 054d6df99d60304c2b25966a37c1e1b65e6919f3b31060b199ae8277f0292428

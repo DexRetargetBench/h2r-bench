@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: white_soap_dish
+      mass_kg: 0.1486
+      com_m:
+      - -0.17904175898082705
+      - -0.0027838447956020098
+      - -0.0012096767016277982
+      inertia_kg_m2:
+      - - 0.00013208005858247887
+        - -4.1538100674790954e-05
+        - -2.9764355170529206e-05
+      - - -4.1538100674790954e-05
+        - 0.00022063250575131478
+        - 6.118548734390223e-06
+      - - -2.9764355170529206e-05
+        - 6.118548734390223e-06
+        - 0.0003320767249435027
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_white_soap_dish (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 17f55307fac3a05221d5d8cb5cbfd898d780cfe7af7400b2db86c04423b736a4

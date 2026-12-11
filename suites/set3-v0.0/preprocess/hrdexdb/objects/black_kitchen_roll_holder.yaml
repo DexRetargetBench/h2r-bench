@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: black_kitchen_roll_holder
+      mass_kg: 0.2684
+      com_m:
+      - -0.037345619015932724
+      - 0.009199566460546248
+      - 0.05885015899067739
+      inertia_kg_m2:
+      - - 0.0015175840687421654
+        - 0.00012562539181936493
+        - 0.0007606414459114525
+      - - 0.00012562539181936493
+        - 0.001968638864810844
+        - -0.00018936515304913848
+      - - 0.0007606414459114525
+        - -0.00018936515304913848
+        - 0.0008020859208690527
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_black_kitchen_roll_holder (sanbens/Dexify@ed0f452); COM and inertia of
+        that mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 0d12746e773c1d3e35b182b799b31abafb623b3c13584908af344feddb2991a5

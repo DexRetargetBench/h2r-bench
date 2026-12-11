@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: potato_masher
+      mass_kg: 0.1434
+      com_m:
+      - 0.0021701766457552893
+      - -0.0008974365520739795
+      - -0.003341420890473562
+      inertia_kg_m2:
+      - - 0.0011944148860074265
+        - 0.00014041543850931424
+        - 0.0006935724055065015
+      - - 0.00014041543850931424
+        - 0.0016242351048440266
+        - -0.00020443353073956093
+      - - 0.0006935724055065015
+        - -0.00020443353073956093
+        - 0.0005426881091635003
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_potato_masher (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: e88d58ff2c04ac601fe9ab09fe82e24518bb6d00c926381c59f62d7657f9a179

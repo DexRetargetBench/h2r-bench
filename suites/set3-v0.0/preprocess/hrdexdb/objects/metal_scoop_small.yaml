@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: metal_scoop_small
+      mass_kg: 0.0315
+      com_m:
+      - -0.012543938353231024
+      - -0.00430938586959063
+      - -0.00010121634840160695
+      inertia_kg_m2:
+      - - 1.652136512035041e-05
+        - -6.966712746210527e-06
+        - -5.120528457376577e-06
+      - - -6.966712746210527e-06
+        - 2.774566500220004e-05
+        - 6.32958708000356e-07
+      - - -5.120528457376577e-06
+        - 6.32958708000356e-07
+        - 3.613436955444746e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_metal_scoop_small (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: cc4cf59e3c69dfa8f19246dbc4626cbec33b7016dd13f3a8165450ae16c8f5e2

@@ -14,19 +14,21 @@ Each task follows Dexify's form: one object, which alone is scored, and the hand
 clip's first Dexify support disk (a cylinder under the object's start); its other disks are cylinder supports.
 Object masses are Dexify's simulation masses; robot `vw_free_sharpa_wave`, scene physics as in [v0.4](v0.4.md).
 Each [segment list](../../suites/set3-v0.0/preprocess/) records every clip, its match and the reason for an
-exclusion. Teleoperated clips and EgoHOR (no public source data) are not used.
+exclusion. Teleoperated clips and EgoHOR (no public source data) are not used. DexCanvas trajectories are rollouts of
+a physics simulation that reproduces motion capture.
 
 ## Build
 
 Set `H2R_TACO_ROOT`, `H2R_OAKINK2_ROOT`, `H2R_HOT3D_ROOT` and `H2R_MANO_ROOT` as described in
-[required data](v0.1.md#required-data).
+[required data](v0.1.md#required-data), and `H2R_HRDEXDB_ROOT` and `H2R_DEXCANVAS_ROOT` as on the
+[HRDexDB](../datasets/hrdexdb.md) and [DexCanvas](../datasets/dexcanvas.md) pages.
 
 ```bash
 h2r-bench prepare-suite suite_version=set3-v0.0
 ```
 
 To regenerate a segment list, download the Dexify release at the pinned revision (`H2R_DEXIFY_ROOT`) and run, per
-dataset (`TACO`, `OakInk2`, `HOT3D`):
+dataset (`TACO`, `OakInk2`, `HOT3D`, `HRDexDB`, `DexCanvas`):
 
 ```bash
 python -m h2r_bench.preprocess.dexify.segment_list --suite-version set3-v0.0 --dataset TACO

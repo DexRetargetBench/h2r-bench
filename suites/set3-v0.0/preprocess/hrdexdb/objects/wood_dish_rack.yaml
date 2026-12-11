@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: wood_dish_rack
+      mass_kg: 0.3302
+      com_m:
+      - 0.0005452797789888827
+      - 0.046987958773050155
+      - -0.06520118409528579
+      inertia_kg_m2:
+      - - 0.0020938079392180697
+        - -0.00010486909778132976
+        - 1.1206269625018774e-05
+      - - -0.00010486909778132976
+        - 0.002011640380356027
+        - -0.00088134241690677
+      - - 1.1206269625018774e-05
+        - -0.00088134241690677
+        - 0.001736034952139589
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_wood_dish_rack (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 97e242b7281d673cfdb1c8d4d8067d88764d3b1cf7fbbfde05c2913b2d49c64b

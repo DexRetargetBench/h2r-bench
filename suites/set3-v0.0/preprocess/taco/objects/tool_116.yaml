@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: tool_116
+      mass_kg: 0.5
+      com_m:
+      - 0.0441039815639706
+      - -0.000938984303327642
+      - 0.0028879296671010953
+      inertia_kg_m2:
+      - - 0.0011985920421966427
+        - 2.5095405460499213e-05
+        - -7.50471444397254e-05
+      - - 2.5095405460499213e-05
+        - 0.0008846469540750675
+        - 6.0907349285818596e-05
+      - - -7.50471444397254e-05
+        - 6.0907349285818596e-05
+        - 0.0018659389505971333
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of taco_116 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread uniformly
+        over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 068e204b913b9839d0c996a79fc9d946c8aa28ab3d6485e904196a39bdaf195a

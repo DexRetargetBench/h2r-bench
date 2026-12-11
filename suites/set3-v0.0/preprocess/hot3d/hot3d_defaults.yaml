@@ -1,0 +1,35 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: hot3d
+profile: null
+object_profile: null
+subject: null
+sequence: null
+reference_only: false
+segment: null  # a segment of the list (preprocess/hot3d/segments/segments.jsonl); see dexify/segment_list.py
+input:
+  hot3d_root: ${oc.env:H2R_HOT3D_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+physical: null
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Dexify's simulation mass of each object over the bench's collision geometry; not measured dynamics.
+selection:  # the source window of a segment (preprocess/hot3d/segments/segments.jsonl)
+  variant: null
+  clip_id: null
+  recording: null
+  device: null
+  native_range: []
+  timestamp_bounds_ns: []
+  source_to_benchmark: []
+  source_checksums:
+    metadata.json: null
+    mano_hand_pose_trajectory.jsonl: null
+    dynamic_objects.csv: null
+    headset_trajectory.csv: null
+  crop_reason: null

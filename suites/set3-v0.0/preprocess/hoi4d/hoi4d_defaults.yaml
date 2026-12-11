@@ -1,0 +1,25 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: hoi4d
+profile: null
+object_profile: null
+sequence: null  # ZY<subject>/H/C/N/S/s/T path of the sequence
+source_to_benchmark: null  # 4x4 capture world (first camera frame) -> task frame; not aligned with gravity
+reference_only: false
+segment: null
+input:
+  hoi4d_root: ${oc.env:H2R_HOI4D_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+physical: null  # each segment of the list names its object
+task:
+  hand_sides: [right]
+collision_check:
+  enabled: true
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Dexify's simulation mass of each object over the bench's collision geometry; not measured dynamics.

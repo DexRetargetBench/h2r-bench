@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: ToyCar_021
+      mass_kg: 0.1396
+      com_m:
+      - -0.001515054908770846
+      - -0.001192388786942311
+      - -0.00410978028635051
+      inertia_kg_m2:
+      - - 5.45416642357573e-05
+        - 8.361152386846431e-08
+        - 5.7843222565911935e-06
+      - - 8.361152386846431e-08
+        - 0.000104223397613602
+        - 1.7938790844416912e-07
+      - - 5.7843222565911935e-06
+        - 1.7938790844416912e-07
+        - 9.638304984671904e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hoi4d_ToyCar_021 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 22f06103b1f023616e0ecaf2c417fd190df87d320602f2c60fd45427919f824f

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: Bottle_018
+      mass_kg: 0.5
+      com_m:
+      - -0.00030286211457942824
+      - -0.005636292651302562
+      - -0.033003753986089485
+      inertia_kg_m2:
+      - - 0.0018574077555548573
+        - 6.333644405351748e-06
+        - -9.613134144825362e-06
+      - - 6.333644405351748e-06
+        - 0.0018555883382776553
+        - -2.263771378001299e-05
+      - - -9.613134144825362e-06
+        - -2.263771378001299e-05
+        - 0.0009778280489278698
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hoi4d_Bottle_018 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d9c15469fac32098faf64053656968a660bc0d11ae11437af733ea1c1491f4e5

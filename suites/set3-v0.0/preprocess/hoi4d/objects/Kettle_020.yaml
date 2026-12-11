@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: Kettle_020
+      mass_kg: 0.5
+      com_m:
+      - -0.017314217247845275
+      - -0.0007966916550366968
+      - -0.010336683073982438
+      inertia_kg_m2:
+      - - 0.002775009096662634
+        - 3.990662668334887e-06
+        - -0.00010928765474705796
+      - - 3.990662668334887e-06
+        - 0.0030797442067811544
+        - 5.9093953290194775e-06
+      - - -0.00010928765474705796
+        - 5.9093953290194775e-06
+        - 0.0016019069814293117
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hoi4d_Kettle_020 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 934fdc57330650a92515603c01ae2eff9844bf5495f3875657245e73b724378a

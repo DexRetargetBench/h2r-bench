@@ -5,6 +5,13 @@ demonstration: human               # the human clips; teleoperated clips are not
 max_hand_rms_m: 0.001              # a clip is found when its hand joints and the source's agree this well ...
 max_object_rms_m: 0.001            # ... and its object follows the source object this well
 max_object_rotation_deg: 1.0
+min_separation: 2.0                # ... and the best other window fits at least this many times worse
 max_tilt_deg: 0.5                  # Dexify's up axis and the dataset's must agree: the table is level in both
-max_interpolated_gap_s: 0.5        # HOT3D: longer missing source data within a window excludes the clip
+max_interpolated_gap_s: 0.5        # HOT3D, HOI4D: longer missing source data within a window excludes the clip
 validation: {max_fk_position_m: 0.01, max_fk_rotation_deg: 1.0, max_table_penetration_m: 0.01}
+datasets:  # per-dataset settings that differ from the above
+  HOI4D:   # Dexify places HOI4D's camera frames with its own trajectory, ~1 cm off the official 3Dseg/output.log
+    max_hand_rms_m: 0.03
+    max_object_rms_m: 0.03
+    max_object_rotation_deg: 60.0  # bowls and bottles turn freely about their axis in the annotations
+    anchor_disks_to_object: true   # a disk keeps its offset from the object's start (first disk) or end (others)

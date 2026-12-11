@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: Mug_013
+      mass_kg: 0.2377
+      com_m:
+      - -0.010779731353464418
+      - -0.00022304568011120325
+      - -0.006809816564166724
+      inertia_kg_m2:
+      - - 0.0002716312424582768
+        - 3.1901643380658564e-06
+        - -8.735739281629409e-06
+      - - 3.1901643380658564e-06
+        - 0.00032840538660047205
+        - 5.124634290555959e-07
+      - - -8.735739281629409e-06
+        - 5.124634290555959e-07
+        - 0.00030107665951354274
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hoi4d_Mug_013 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 99cc41cc9c2079bf2bc755150c4901d31e7a6042be7ed077a07c6f6cfcf2322f

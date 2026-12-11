@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: Bowl_047
+      mass_kg: 0.5
+      com_m:
+      - 0.00017420815833809025
+      - -0.0006415432920576496
+      - -0.0005808793765199619
+      inertia_kg_m2:
+      - - 0.0011131911142436381
+        - 1.5940767807821635e-05
+        - 7.063489530414414e-06
+      - - 1.5940767807821635e-05
+        - 0.0011172657343882979
+        - 7.2691226992946504e-06
+      - - 7.063489530414414e-06
+        - 7.2691226992946504e-06
+        - 0.001799521926812792
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hoi4d_Bowl_047 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 94b51372936ece28162edda523b566d2568e28f4d587916e673aa6e62894929e

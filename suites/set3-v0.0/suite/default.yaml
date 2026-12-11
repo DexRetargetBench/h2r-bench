@@ -7,3 +7,4 @@ datasets:
   hot3d: segments
   hrdexdb: segments
   dexcanvas: segments
+  hoi4d: segments

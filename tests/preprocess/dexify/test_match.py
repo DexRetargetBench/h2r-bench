@@ -51,3 +51,17 @@ def test_dexify_disks_become_the_table_and_cylinder_supports():
     assert np.isclose(table["height_m"], .05) and table["radius_m"] == .04 and table["shape"] == "cylinder"
     np.testing.assert_allclose(supports["disk_1"]["pos_m"], [.2, 0, .245], atol=1e-12)
     assert supports["disk_1"]["length_m"] == .01
+
+
+def test_convex_inertia_spreads_the_mass_over_the_pieces_and_skips_flat_ones():
+    import trimesh
+
+    from h2r_bench.preprocess.dexify.segment_list import convex_inertia
+
+    a, b = trimesh.creation.box([.1, .1, .1]), trimesh.creation.box([.1, .1, .1])
+    b.apply_translation([.1, 0, 0])
+    flat = trimesh.Trimesh([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]], [[0, 1, 2], [1, 3, 2]])
+    com, inertia = convex_inertia([a, b, flat], 2.0)
+    whole = trimesh.creation.box([.2, .1, .1])
+    np.testing.assert_allclose(com, [.05, 0, 0], atol=1e-12)
+    np.testing.assert_allclose(inertia, whole.moment_inertia * 2.0 / whole.volume, atol=1e-12)

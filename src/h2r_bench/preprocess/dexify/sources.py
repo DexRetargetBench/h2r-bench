@@ -24,7 +24,7 @@ def parse(row):
     """The source of a clip as configuration fields of the bench's reader, plus its source object id."""
     dataset, clip, object_id = row["dataset"], row["clip_id"], row["object_id"]
     if dataset == "TACO":
-        found = re.fullmatch(r"taco_([a-z_]+?)__([a-z_]+?)__([a-z_]+)_(\d{8}_\d{3})(?:__([lr])obj)?", clip)
+        found = re.fullmatch(r"taco_([a-z_-]+?)__([a-z_-]+?)__([a-z_-]+)_(\d{8}_\d{3})(?:__([lr])obj)?", clip)
         if not found or not re.fullmatch(r"taco_\d{3}", object_id):
             raise ValueError(f"Unexpected TACO clip id: {clip}")
         action, tool, target, sequence, holder = found.groups()

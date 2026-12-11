@@ -8,14 +8,14 @@ The metrics fall into five groups. Reports, cross-batch comparisons and the resu
 
 ### Success: did the task succeed
 
-All four count every declared trajectory; a rollout that is not complete and valid fails. The object rates judge only the objects; SR-Max and SR-Mean also require the robot hands to stay near the human hand (see Human Hand Fidelity) and are unavailable without a hand correspondence. The thresholds are in `conf/evaluation/metrics/default.yaml`.
+All four count every declared trajectory; a rollout that is not complete and valid fails. The object rates come first and judge only the objects; SR-Mean and SR-Max also require the robot hands to stay near the human hand (see Human Hand Fidelity) and are unavailable without a hand correspondence. The thresholds are in `conf/evaluation/metrics/default.yaml`.
 
 | Metric | Field | Unit | Direction | Definition |
 | --- | --- | --- | --- | --- |
-| SR-Obj-Max | `success_rate_pct` | % | ↑ | At every frame, each object's mean surface-point distance (a hinged object counts as one object), each part's orientation error and each hinge's angle error are within the thresholds of `success` |
-| SR-Obj-Mean | `object_mean_success_rate_pct` | % | ↑ | The same object errors, each averaged over the whole task, are within the tighter thresholds of `object_mean_success`; a brief excursion can pass |
-| SR-Max | `max_success_rate_pct` | % | ↑ | SR-Obj-Max, and at every frame each hand's fingertip (averaged over the fingertips), wrist position and wrist orientation distances from the human hand are within the thresholds of `max_success` |
-| SR-Mean | `mean_success_rate_pct` | % | ↑ | SR-Obj-Mean, and the same hand distances, each averaged over the task, are within the thresholds of `mean_success` |
+| SR-Obj-Mean | `object_mean_success_rate_pct` | % | ↑ | Each object's mean surface-point distance (a hinged object counts as one object), each part's orientation error and each hinge's angle error, each averaged over the whole task, are within the thresholds of `object_mean_success`; a brief excursion can pass |
+| SR-Obj-Max | `success_rate_pct` | % | ↑ | The same object errors are within the looser thresholds of `success` at every frame |
+| SR-Mean | `mean_success_rate_pct` | % | ↑ | SR-Obj-Mean, and each hand's fingertip (averaged over the fingertips), wrist position and wrist orientation distances from the human hand, each averaged over the task, are within the thresholds of `mean_success` |
+| SR-Max | `max_success_rate_pct` | % | ↑ | SR-Obj-Max, and the same hand distances are within the thresholds of `max_success` at every frame |
 
 ### Object Tracking: how closely the objects follow the reference
 

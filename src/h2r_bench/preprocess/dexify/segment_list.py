@@ -107,6 +107,10 @@ def fragment(dataset, row, source, stream, source_id, start, end, table, support
         config.update(seq_key=source["seq_key"])
         if source["scale"] != 1.0:
             config["object_scales"] = {source_id: source["scale"]}
+    elif dataset == "HRDexDB":
+        config.update(object_name=source["object_name"], sequence=source["sequence"])
+    elif dataset == "DexCanvas":
+        config.update(trajectory=source["trajectory"])
     elif dataset == "HOT3D":
         config.update(sequence=clip, subject=source["recording"].split("_")[0])
         config["physical"]["excluded_source_ids"] = []  # the segment reader reads only the task object
@@ -206,14 +210,17 @@ def _author_sequence(job):
                     or scored[source_id]["object_rotation_max_deg"] > settings["max_object_rotation_deg"]):
                 record["reason"] = "unmatched"
                 continue
-            if record["match"]["tilt_deg"] > settings["max_tilt_deg"]:
+            registered = dataset in sources.REGISTERED  # the task frame is Dexify's frame
+            if not registered and record["match"]["tilt_deg"] > settings["max_tilt_deg"]:
                 record["reason"] = "tilted: Dexify's up axis differs from the dataset's"
                 continue
             first, stop = window(stream["times"], found["start_s"], found["duration_s"])
             start, end = int(stream["frames"][first]), int(stream["frames"][stop - 1]) + 1
             disks = release.support_disks(dexify_root, row["dataset"], row["clip_id"])
-            table, supports = scene(disks, transform, row["clip_id"])
+            table, supports = scene(disks, np.eye(4) if registered else transform, row["clip_id"])
             config = fragment(dataset, row, source, stream, source_id, start, end, table, supports, settings)
+            if registered:
+                config["source_to_benchmark"] = transform.tolist()
             if dataset == "HOT3D":
                 limit = int(round(settings["max_interpolated_gap_s"] * 30.0))
                 reason = hot3d_segment(config, stream, source, source_id, start, end, sides, limit, checksums)
@@ -230,7 +237,9 @@ def convex_inertia(pieces, mass):
     """COM (3,) and inertia about it (3, 3) of `mass` spread uniformly over the volume of convex pieces."""
     volume, first, second = 0.0, np.zeros(3), np.zeros((3, 3))
     for piece in pieces:
-        if not piece.volume > 1e-12:  # a flat piece carries no volume
+        with np.errstate(invalid="ignore", divide="ignore"):  # trimesh divides by a flat piece's zero volume
+            flat = not piece.volume > 1e-12
+        if flat:  # a flat piece carries no volume
             continue
         v, c = piece.volume, piece.center_mass
         volume += v

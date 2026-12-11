@@ -17,10 +17,11 @@ from h2r_io import mano as common
 from ..quality import VALIDITY_DEFAULTS
 
 # Dexify dataset name -> bench dataset adapter.
-DATASETS = {"TACO": "taco", "OakInk2": "oakink2", "HOT3D": "hot3d", "HRDexDB": "hrdexdb", "DexCanvas": "dexcanvas"}
+DATASETS = {"TACO": "taco", "OakInk2": "oakink2", "HOT3D": "hot3d", "HRDexDB": "hrdexdb", "DexCanvas": "dexcanvas",
+            "HOI4D": "hoi4d"}
 # Datasets whose recording frame is not aligned with gravity: a segment takes the matched transform as its
 # source_to_benchmark, so that its task frame is Dexify's.
-REGISTERED = {"HRDexDB"}
+REGISTERED = {"HRDexDB", "HOI4D"}
 
 
 def parse(row):
@@ -51,6 +52,12 @@ def parse(row):
         if not found or object_id != f"dc_{found.group(1)}":
             raise ValueError(f"Unexpected DexCanvas clip id: {clip}")
         return {"trajectory": found.group(2), "source_id": found.group(1)}
+    if dataset == "HOI4D":
+        found = re.fullmatch(r"(ZY\d{11})_(H\d+)_(C\d+)_(N\d+)_(S\d+)_(s\d+)_(T\d+)", clip)
+        named = re.fullmatch(r"hoi4d_([A-Za-z]+)_(\d{3})", object_id)
+        if not found or not named:
+            raise ValueError(f"Unexpected HOI4D clip id: {clip}")
+        return {"sequence": "/".join(found.groups()), "source_id": f"{named.group(1)}_{named.group(2)}"}
     if dataset == "HRDexDB":
         found = re.fullmatch(r"hrh_hrdex_([a-z0-9_]+)_(\d+)", clip)
         if not found or object_id != f"hrh_{found.group(1)}":
@@ -69,7 +76,7 @@ def sequence_key(dataset, source):
     return {"TACO": lambda: (source["triplet"], source["sequence"]), "OakInk2": lambda: source["seq_key"],
             "HOT3D": lambda: source["recording"],
             "HRDexDB": lambda: (source["object_name"], source["sequence"]),
-            "DexCanvas": lambda: source["trajectory"]}[dataset]()
+            "DexCanvas": lambda: source["trajectory"], "HOI4D": lambda: source["sequence"]}[dataset]()
 
 
 def load(dataset, source, root, mano_dir):
@@ -93,6 +100,8 @@ def load(dataset, source, root, mano_dir):
         return _hrdexdb(root, source, mano_dir)
     elif dataset == "DexCanvas":
         return _dexcanvas(root, source, mano_dir)
+    elif dataset == "HOI4D":
+        return _hoi4d(root, source, mano_dir)
     else:
         raise ValueError(f"No source reader for Dexify dataset {dataset}")
     names = reference["object_geometry"]["part_order"]
@@ -190,3 +199,20 @@ def _dexcanvas(root, source, mano_dir):
     return {"times": times, "frames": np.arange(len(times)),
             "joints": {"right": common.decode(mano_dir, "right", mano(raw), raw["wrist"], raw["shape"])["joints_m"]},
             "objects": {raw["category"]: (raw["object_pos"], rotation)}}
+
+
+def _hoi4d(root, source, mano_dir):
+    """A sequence in its capture world (`dataset.read_raw`), with every gap of the hand fits interpolated."""
+    from ..hoi4d.dataset import FRAMES, SOURCE_HZ, read_raw, world_hand
+    from ..hot3d.dataset import fill_hand
+
+    raw = read_raw(root, source["sequence"])
+    present = raw["present"]
+    first, last = np.flatnonzero(present)[[0, -1]]
+    frames = np.arange(first, last + 1)
+    quat, wrist = world_hand(raw, mano_dir, frames)
+    fill_hand(quat, wrist, present[frames])
+    joints = np.full((FRAMES, 21, 3), np.nan)
+    joints[frames] = common.decode(mano_dir, "right", quat, wrist, raw["shapes"][0])["joints_m"]
+    return {"times": np.arange(FRAMES) / SOURCE_HZ, "frames": np.arange(FRAMES), "joints": {"right": joints},
+            "present": {"right": present}, "objects": {source["source_id"]: (raw["object_pos"], raw["object_quat"])}}

@@ -30,6 +30,7 @@ COMMANDS = [
     ("Robots, tasks and suites", [
         ("prepare-robot", "Prepare the package of one robot of a suite version", "robots.model"),
         ("view-robot", "Drag the joints of a robot package in the browser", None),
+        ("view-hand-correspondence", "Show the MANO wrist and fingertip correspondence on a robot in the browser", None),
         ("prepare-task", "Assemble one demo and one robot package into a standalone task", None),
         ("prepare-suite", "Build every demo, robot and task of a suite version", "suite"),
         ("list-suite", "Print the cases of a suite in order: case_id, task directory", None),
@@ -203,15 +204,18 @@ def main():
     results.add_argument("--view-config", type=Path,
                          help="Optional method display names and order (default: conf/evaluation/results_view.yaml "
                               "of this checkout); ignored when the file is absent")
-    robot_view = parsers["view-robot"]
-    source = robot_view.add_mutually_exclusive_group(required=True)
-    source.add_argument("--package", type=Path, help="Robot package or task directory")
-    source.add_argument("--suite-version", help="Suite version whose robot is prepared temporarily")
-    robot_view.add_argument("--robot", help="Robot of --suite-version (default: the prepare-robot default)")
-    robot_view.add_argument("--hands", nargs="+", choices=("left", "right"),
-                            help="Hands of a temporarily prepared robot (default: both)")
-    robot_view.add_argument("--host", default="127.0.0.1")
-    robot_view.add_argument("--port", type=int, default=11112)
+    for name, port in (("view-robot", 11112), ("view-hand-correspondence", 11113)):
+        robot_view = parsers[name]
+        source = robot_view.add_mutually_exclusive_group(required=True)
+        source.add_argument("--package", type=Path, help="Robot package or task directory")
+        source.add_argument("--suite-version", help="Suite version whose robot is prepared temporarily")
+        robot_view.add_argument("--robot", help="Robot of --suite-version (default: the prepare-robot default)")
+        robot_view.add_argument("--hands", nargs="+", choices=("left", "right"),
+                                help="Hands of a temporarily prepared robot (default: both)")
+        robot_view.add_argument("--host", default="127.0.0.1")
+        robot_view.add_argument("--port", type=int, default=port)
+    parsers["view-hand-correspondence"].add_argument(
+        "--mano-root", type=Path, help="Directory with MANO_LEFT.pkl and MANO_RIGHT.pkl (default: $H2R_MANO_ROOT)")
     check = parsers["check-suite"]
     check.add_argument("suite", type=Path, help="A suite directory built with prepare-suite")
     freeze = parsers["freeze-suite-version"]
@@ -379,18 +383,23 @@ def main():
         elif args.command == "view-evaluation":
             from .evaluation.visualization.viser import serve
             serve(args.run, args.task, seed=args.seed, host=args.host, port=args.port)
-        elif args.command == "view-robot":
+        elif args.command in ("view-robot", "view-hand-correspondence"):
             if args.package is not None and (args.robot is not None or args.hands is not None):
                 parser.error("--robot and --hands apply only to a robot prepared from --suite-version")
             from .config import suite_version_directory
-            from .robots.viewer import serve
             if args.suite_version is not None:
                 try:
                     suite_version_directory(args.suite_version)
                 except ValueError as error:
                     parser.error(str(error).replace("suite_version=<version>", "--suite-version"))
-            serve(args.package, suite_version=args.suite_version, robot=args.robot, hands=args.hands,
-                  host=args.host, port=args.port)
+            options = dict(suite_version=args.suite_version, robot=args.robot, hands=args.hands, host=args.host,
+                           port=args.port)
+            if args.command == "view-robot":
+                from .robots.viewer import serve
+                serve(args.package, **options)
+            else:
+                from .robots.correspondence_viewer import serve
+                serve(args.package, mano_root=args.mano_root, **options)
         elif args.command == "prepare-task":
             from .evaluation.task import prepare_task
             print(prepare_task(args.demo, args.robot, args.output))

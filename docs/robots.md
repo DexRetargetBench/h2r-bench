@@ -58,4 +58,8 @@ h2r-bench view-robot --suite-version v0.4                     # prepares a tempo
 h2r-bench view-robot --package /path/to/robot-or-task --port 11112
 ```
 
-The finger partition and hand keypoints used by some [metrics](evaluation/metrics.md) are not part of the robot package; they are defined per hand in `conf/evaluation/hands/<hand>/`.
+The finger partition and hand keypoints used by some [metrics](evaluation/metrics.md) are not part of the robot package; they are defined per hand in `conf/evaluation/hands/<hand>/`. So is the bench's correspondence between the demo's MANO hand and the robot hand (`correspondence.yaml`): the MANO wrist matches the wrist measurement frame up to an axis alignment, and each fingertip is a MANO vertex and a point on the robot's pad. It serves evaluations that compare robot and human hands; methods still use their own correspondence. `view-hand-correspondence` takes the same options as `view-robot`, plus the MANO model directory, and shows a flat MANO hand on each robot wrist with paired fingertips; the human hand can be hidden or shifted up:
+
+```bash
+h2r-bench view-hand-correspondence --suite-version v0.4 --mano-root /path/to/mano   # or set H2R_MANO_ROOT
+```

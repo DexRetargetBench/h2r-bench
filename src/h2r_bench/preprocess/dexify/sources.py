@@ -17,7 +17,10 @@ from h2r_io import mano as common
 from ..quality import VALIDITY_DEFAULTS
 
 # Dexify dataset name -> bench dataset adapter.
-DATASETS = {"TACO": "taco", "OakInk2": "oakink2", "HOT3D": "hot3d"}
+DATASETS = {"TACO": "taco", "OakInk2": "oakink2", "HOT3D": "hot3d", "HRDexDB": "hrdexdb", "DexCanvas": "dexcanvas"}
+# Datasets whose recording frame is not aligned with gravity: a segment takes the matched transform as its
+# source_to_benchmark, so that its task frame is Dexify's.
+REGISTERED = {"HRDexDB"}
 
 
 def parse(row):
@@ -43,6 +46,16 @@ def parse(row):
         if not found or not re.fullmatch(r"hot3d_\d+", object_id):
             raise ValueError(f"Unexpected HOT3D clip id: {clip}")
         return {"recording": found.group(1), "source_id": object_id.split("_", 1)[1]}
+    if dataset == "DexCanvas":
+        found = re.fullmatch(r"dc_dc_([a-z0-9]+)_(traj_\d{8})", clip)
+        if not found or object_id != f"dc_{found.group(1)}":
+            raise ValueError(f"Unexpected DexCanvas clip id: {clip}")
+        return {"trajectory": found.group(2), "source_id": found.group(1)}
+    if dataset == "HRDexDB":
+        found = re.fullmatch(r"hrh_hrdex_([a-z0-9_]+)_(\d+)", clip)
+        if not found or object_id != f"hrh_{found.group(1)}":
+            raise ValueError(f"Unexpected HRDexDB clip id: {clip}")
+        return {"object_name": found.group(1), "sequence": found.group(2), "source_id": found.group(1)}
     raise ValueError(f"No source reader for Dexify dataset {dataset}")
 
 
@@ -54,7 +67,9 @@ def _joints(mano_dir, arrays, sides):
 def sequence_key(dataset, source):
     """The source sequence a clip lies in; clips of one sequence are matched against one load."""
     return {"TACO": lambda: (source["triplet"], source["sequence"]), "OakInk2": lambda: source["seq_key"],
-            "HOT3D": lambda: source["recording"]}[dataset]()
+            "HOT3D": lambda: source["recording"],
+            "HRDexDB": lambda: (source["object_name"], source["sequence"]),
+            "DexCanvas": lambda: source["trajectory"]}[dataset]()
 
 
 def load(dataset, source, root, mano_dir):
@@ -74,6 +89,10 @@ def load(dataset, source, root, mano_dir):
         times = np.arange(reference["source_frame_count"]) / SOURCE_HZ
     elif dataset == "HOT3D":
         return _hot3d(root, source, mano_dir)
+    elif dataset == "HRDexDB":
+        return _hrdexdb(root, source, mano_dir)
+    elif dataset == "DexCanvas":
+        return _dexcanvas(root, source, mano_dir)
     else:
         raise ValueError(f"No source reader for Dexify dataset {dataset}")
     names = reference["object_geometry"]["part_order"]
@@ -138,3 +157,36 @@ def _hot3d(root, source, mano_dir):
     return {"times": np.arange(len(frames)) / 30.0, "frames": frames, "joints": joints, "objects": poses,
             "present": present, "device": device, "stamps": stamps,
             "names": dict(zip(uids, meta.get("object_names", uids)))}
+
+
+def _hrdexdb(root, source, mano_dir):
+    """A human sequence in its capture frame (`dataset.read_raw`)."""
+    from scipy.spatial.transform import Rotation
+
+    from ..hrdexdb.dataset import SOURCE_HZ, read_raw
+    from ..mano import to_common
+
+    raw = read_raw(root, source["object_name"], source["sequence"])
+    quat, trans = to_common(mano_dir, "right", raw["quat"], raw["trans"], raw["shapes"][0], translation="smplx")
+    poses = raw["objects"]
+    rotation = Rotation.from_matrix(poses[:, :3, :3]).as_quat(scalar_first=True)
+    times = np.arange(len(trans)) / SOURCE_HZ
+    return {"times": times, "frames": np.arange(len(trans)),
+            "joints": {"right": common.decode(mano_dir, "right", quat, trans, raw["shapes"][0])["joints_m"]},
+            "objects": {source["source_id"]: (poses[:, :3, 3], rotation)}}
+
+
+def _dexcanvas(root, source, mano_dir):
+    """One trajectory in DexCanvas's world (`dataset.read_trajectory`)."""
+    from scipy.spatial.transform import Rotation
+
+    from ..dexcanvas.dataset import SOURCE_HZ, mano, read_trajectory
+
+    raw = read_trajectory(root, source["trajectory"])
+    if raw["category"] != source["source_id"]:
+        raise ValueError(f"DexCanvas trajectory {source['trajectory']} holds {raw['category']}")
+    times = np.arange(len(raw["times"])) / SOURCE_HZ
+    rotation = Rotation.from_rotvec(raw["object_rotation"]).as_quat(scalar_first=True)
+    return {"times": times, "frames": np.arange(len(times)),
+            "joints": {"right": common.decode(mano_dir, "right", mano(raw), raw["wrist"], raw["shape"])["joints_m"]},
+            "objects": {raw["category"]: (raw["object_pos"], rotation)}}

@@ -55,3 +55,21 @@ def test_missing_frames_are_rejected(tmp_path):
     write_sequence(tmp_path, missing=(2,))
     with pytest.raises(ValueError, match="not contiguous"):
         dataset.read_sequence(tmp_path, config(np.eye(4).tolist()), tmp_path)
+
+
+def test_an_unsupported_source_appearance_is_drawn_untextured(tmp_path):
+    import trimesh
+
+    from h2r_bench.preprocess.hrdexdb import assets
+
+    folder = tmp_path / "assets" / "mesh_v2" / "cup"
+    folder.mkdir(parents=True)
+    source = folder / "cup.obj"
+    source.write_text("mtllib missing.mtl\nusemtl a\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nvt 0 0\nvt 1 0\nvt 0 1\n"
+                      "f 1/1 2/2 3/3\nf 1/1 2/2 4/3\n")
+    assert "missing.mtl" in assets.unsupported_appearance(source)
+    assert assets.extra_inputs(tmp_path, {"cup": source}) == {}
+    target = tmp_path / "cup_visual.obj"
+    assets.export_visual(source, trimesh.creation.box(), target)
+    info = json.loads(target.with_suffix(".appearance.json").read_text())
+    assert info["status"] == "untextured" and "missing.mtl" in info["reason"]

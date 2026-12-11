@@ -16,6 +16,7 @@ Install the bench with the `preprocess` extra (see the [README](../README.md)), 
 | `H2R_DEXTERHAND_ROOT` | [DexterHand](datasets/dexterhand.md) |
 | `H2R_HRDEXDB_ROOT` | [HRDexDB](datasets/hrdexdb.md) (human sequences) |
 | `H2R_DEXCANVAS_ROOT` | [DexCanvas](datasets/dexcanvas.md) |
+| `H2R_HOI4D_ROOT` | [HOI4D](datasets/hoi4d.md) (rigid objects) |
 
 TACO, OakInk2 and DexterHand can be fetched with [one command](datasets/download.md). For MANO, register on the [MANO website](https://mano.is.tue.mpg.de/), accept the license and download `mano_v1_2.zip`; the SMPL-X body model is not needed:
 
@@ -38,7 +39,7 @@ h2r-bench preprocess-human-demo suite_version=v0.4 dataset=arctic profile=s01-bo
 h2r-bench preprocess-human-demo suite_version=v0.4 dataset=taco batch=true
 ```
 
-`dataset` is `arctic`, `oakink2`, `hot3d`, `taco`, `dexterhand`, `hrdexdb` or `dexcanvas`. Give either `profile` or `batch=true`. Further arguments are Hydra overrides; `start`/`end` crop the window (zero-based source indices, end exclusive), and appending `--cfg job --resolve` prints the composed configuration without reading data. The command prints the package directory, `runs/preprocess/demos/<dataset>/<profile>/<key>/` by default. Suites are described in [suites](suites/README.md).
+`dataset` is `arctic`, `oakink2`, `hot3d`, `taco`, `dexterhand`, `hrdexdb`, `dexcanvas` or `hoi4d`. Give either `profile` or `batch=true`. Further arguments are Hydra overrides; `start`/`end` crop the window (zero-based source indices, end exclusive), and appending `--cfg job --resolve` prints the composed configuration without reading data. The command prints the package directory, `runs/preprocess/demos/<dataset>/<profile>/<key>/` by default. Suites are described in [suites](suites/README.md).
 
 A package is identified by its content: changing the window, frequency, physics or processing settings gives a new package, and an existing package is reused, never overwritten. The first collision decomposition of a mesh can take several minutes; it is cached in `runs/cache/collision/`.
 

@@ -20,15 +20,15 @@ a physics simulation that reproduces motion capture.
 ## Build
 
 Set `H2R_TACO_ROOT`, `H2R_OAKINK2_ROOT`, `H2R_HOT3D_ROOT` and `H2R_MANO_ROOT` as described in
-[required data](v0.1.md#required-data), and `H2R_HRDEXDB_ROOT` and `H2R_DEXCANVAS_ROOT` as on the
-[HRDexDB](../datasets/hrdexdb.md) and [DexCanvas](../datasets/dexcanvas.md) pages.
+[required data](v0.1.md#required-data), and `H2R_HRDEXDB_ROOT`, `H2R_DEXCANVAS_ROOT` and `H2R_HOI4D_ROOT` as on the
+[HRDexDB](../datasets/hrdexdb.md), [DexCanvas](../datasets/dexcanvas.md) and [HOI4D](../datasets/hoi4d.md) pages.
 
 ```bash
 h2r-bench prepare-suite suite_version=set3-v0.0
 ```
 
 To regenerate a segment list, download the Dexify release at the pinned revision (`H2R_DEXIFY_ROOT`) and run, per
-dataset (`TACO`, `OakInk2`, `HOT3D`, `HRDexDB`, `DexCanvas`):
+dataset (`TACO`, `OakInk2`, `HOT3D`, `HRDexDB`, `DexCanvas`, `HOI4D`):
 
 ```bash
 python -m h2r_bench.preprocess.dexify.segment_list --suite-version set3-v0.0 --dataset TACO

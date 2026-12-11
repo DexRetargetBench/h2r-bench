@@ -54,12 +54,17 @@ def tilt_deg(transform):
     return float(np.degrees(np.arccos(np.clip(transform[2, 2], -1.0, 1.0))))
 
 
-def scene(disks, transform, clip):
-    """The table and the supports in the dataset frame from Dexify's disks (x, y, top z, radius, thickness)."""
+def scene(disks, transform, clip, shifts=None):
+    """The table and the supports in the dataset frame from Dexify's disks (x, y, top z, radius, thickness).
+
+    `shifts` (first disk, other disks), in the dataset frame, move the disks after the transform.
+    """
     inverse = np.linalg.inv(transform)
     entries = []
-    for x, y, top, radius, thickness in disks:
+    for i, (x, y, top, radius, thickness) in enumerate(disks):
         center = inverse[:3, :3] @ [x, y, top - thickness / 2] + inverse[:3, 3]
+        if shifts is not None:
+            center = center + shifts[0 if i == 0 else 1]
         entries.append((center, float(radius), float(thickness)))
     (center, radius, thickness), others = entries[0], entries[1:]
     table = {"shape": "cylinder", "center_xy_m": center[:2].tolist(), "radius_m": radius,
@@ -111,6 +116,8 @@ def fragment(dataset, row, source, stream, source_id, start, end, table, support
         config.update(object_name=source["object_name"], sequence=source["sequence"])
     elif dataset == "DexCanvas":
         config.update(trajectory=source["trajectory"])
+    elif dataset == "HOI4D":
+        config.update(sequence=source["sequence"])
     elif dataset == "HOT3D":
         config.update(sequence=clip, subject=source["recording"].split("_")[0])
         config["physical"]["excluded_source_ids"] = []  # the segment reader reads only the task object
@@ -160,6 +167,7 @@ def _author_sequence(job):
 
     torch.set_num_threads(1)
     dataset, rows, dexify_root, source_root, mano_dir, settings = job
+    settings = {**settings, **settings.get("datasets", {}).get(dataset, {})}  # per-dataset tolerances
     records = []
     try:
         source = sources.parse(rows[0])
@@ -205,7 +213,8 @@ def _author_sequence(job):
             record["match"] = {**found, "still_frames": [lead, trail], "transform": transform.tolist(),
                                "tilt_deg": tilt_deg(transform),
                                "source_id": source_id, **(scored[source_id] if source_id else {})}
-            if (found["rms_m"] > settings["max_hand_rms_m"] or source_id is None
+            separated = found["second_rms_m"] is None or found["second_rms_m"] >= settings["min_separation"] * found["rms_m"]
+            if (not separated or found["rms_m"] > settings["max_hand_rms_m"] or source_id is None
                     or scored[source_id]["object_rms_m"] > settings["max_object_rms_m"]
                     or scored[source_id]["object_rotation_max_deg"] > settings["max_object_rotation_deg"]):
                 record["reason"] = "unmatched"
@@ -217,7 +226,16 @@ def _author_sequence(job):
             first, stop = window(stream["times"], found["start_s"], found["duration_s"])
             start, end = int(stream["frames"][first]), int(stream["frames"][stop - 1]) + 1
             disks = release.support_disks(dexify_root, row["dataset"], row["clip_id"])
-            table, supports = scene(disks, np.eye(4) if registered else transform, row["clip_id"])
+            shifts = None
+            if settings.get("anchor_disks_to_object"):  # keep each disk where Dexify has it relative to the object
+                pos = stream["objects"][source_id][0]
+                ends = match.interpolate(stream["times"], pos, np.array([found["start_s"],
+                                                                         found["start_s"] + found["duration_s"]]))
+                ours = ends @ transform[:3, :3].T + transform[:3, 3]  # in Dexify's frame
+                shifts = [ours[0] - reference["object_pos"][0], ours[1] - reference["object_pos"][-1]]
+                if not registered:
+                    shifts = [transform[:3, :3].T @ s for s in shifts]
+            table, supports = scene(disks, np.eye(4) if registered else transform, row["clip_id"], shifts)
             config = fragment(dataset, row, source, stream, source_id, start, end, table, supports, settings)
             if registered:
                 config["source_to_benchmark"] = transform.tolist()
@@ -227,6 +245,17 @@ def _author_sequence(job):
                 if reason:
                     record["reason"] = reason
                     continue
+            if dataset == "HOI4D":
+                from ..hoi4d.dataset import SOURCE_HZ
+                from ..hot3d.dataset import gaps
+
+                ok = stream["present"]["right"][start:end]
+                limit = int(round(settings["max_interpolated_gap_s"] * SOURCE_HZ))
+                spans = [[start + a, start + b] for a, b in gaps(ok)]
+                if not ok[0] or not ok[-1] or any(b - a > limit for a, b in spans):
+                    record["reason"] = f"missing_data: the right hand misses a window end or more than {limit} frames"
+                    continue
+                config["segment"].update(interpolated={"right": spans} if spans else {}, max_interpolated_frames=limit)
             record.update(status="candidate", config=config)
         except Exception as error:  # recorded, so that one clip cannot stop the list
             record["reason"] = f"authoring_error: {type(error).__name__}: {error}"

@@ -17,7 +17,7 @@ suites/<version>/preprocess/<name>/ directory in the versions that use it, and i
 from importlib import import_module
 from pathlib import Path
 
-NAMES = ("arctic", "oakink2", "hot3d", "taco", "dexterhand", "hrdexdb", "dexcanvas")
+NAMES = ("arctic", "oakink2", "hot3d", "taco", "dexterhand", "hrdexdb", "dexcanvas", "hoi4d")
 MANO_FILES = ("MANO_LEFT.pkl", "MANO_RIGHT.pkl")
 
 

@@ -23,3 +23,8 @@ evidence:
   shared:
     source: benchmark_nominal
     note: Dexify's simulation mass of each object over the bench's collision geometry; not measured dynamics.
+rest_fixing:  # hold the annotated object still where no hand touches it (preprocess/hoi4d/dataset.py)
+  enabled: true
+  contact_distance_m: 0.03  # a hand joint closer than this to the object's surface touches it
+  min_rest_s: 0.2           # a rest lasts at least this long
+  ramp_s: 0.2               # the correction fades in and out over this time around a rest

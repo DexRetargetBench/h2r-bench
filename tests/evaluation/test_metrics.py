@@ -7,9 +7,11 @@ from scipy.spatial.transform import Rotation
 
 from h2r_bench.evaluation.aggregate import (ACTION_QUALITY, across_seeds, paired_motion, summarize_metrics,
                                             summarize_trajectories)
-from h2r_bench.evaluation.metrics import (ACCELERATION, CCR, CONTACT, JERK, KEYPOINT_ACCELERATION, KEYPOINT_JERK, UNITS,
-                                         contact_metrics, contact_states, evaluate, metric, prepare_reference,
-                                         unavailable_contact, wrist_derivatives)
+from h2r_bench.evaluation.metrics import (ACCELERATION, CCR, CONTACT, HUMAN_HAND, JERK, KEYPOINT_ACCELERATION,
+                                         KEYPOINT_JERK, SUCCESS_RATES, UNITS, contact_metrics, contact_states, evaluate,
+                                         human_hand_errors, human_hand_scores, metric,
+                                         prepare_reference, unavailable_contact,
+                                         wrist_derivatives)
 from h2r_bench.evaluation.specification import compose_config, sample_surface, validate_config
 
 
@@ -381,13 +383,13 @@ def test_dual_auc_and_other_quality_with_complete_failures_partial_and_missing_t
         assert summary[name]["value"] == pytest.approx(208)
         assert summary[name]["hands"]["right"]["value"] == pytest.approx(208)
     for name in summary:
-        if name in {"success_rate_pct", "add_auc_10_all_pct"}:
+        if name in {*SUCCESS_RATES, "add_auc_10_all_pct"}:
             continue
         m = summary[name]
         # Rows scored without a force trace or hand keypoints have no such metrics; they stay unavailable, not zero.
-        if name in ACTION_QUALITY:
+        if name in ACTION_QUALITY or name in HUMAN_HAND:
             assert m["population"] == "complete_rollout"
-            valid = 0 if name in CONTACT or name in {KEYPOINT_ACCELERATION, KEYPOINT_JERK} else 3
+            valid = 0 if name in CONTACT or name in HUMAN_HAND or name in {KEYPOINT_ACCELERATION, KEYPOINT_JERK} else 3
             assert (m["n_expected"], m["n_excluded_failed"], m["n_excluded_incomplete"], m["n_eligible"],
                     m["n_valid"], m["n_invalid"]) == (5, 0, 2, 3, valid, 3 - valid)
         else:
@@ -422,7 +424,11 @@ def test_no_success_has_no_quality_mean_and_does_not_zero_fill_other_seeds(cfg):
     failure = score(cfg, p, wrists={"right": poses(5, 1)[:, 0]})[0]
     failed = summarize_metrics([failure])
     for name, m in failed.items():
-        if name in {"success_rate_pct", "add_auc_10_all_pct", "articulation_joint_error_deg"} or name in ACTION_QUALITY:
+        if name in {*SUCCESS_RATES, "add_auc_10_all_pct", "articulation_joint_error_deg"} or name in ACTION_QUALITY:
+            continue
+        if name in HUMAN_HAND:
+            # Measured on complete rollouts, successful or not; this row has no correspondence.
+            assert m["population"] == "complete_rollout" and m["n_excluded_failed"] == 0 and m["status"] == "unavailable"
             continue
         assert m["value"] is None and m["status"] == "no_successful_trajectories"
         assert m["n_excluded_failed"] == 1 and m["n_eligible"] == m["n_valid"] == m["n_invalid"] == 0
@@ -649,3 +655,148 @@ def test_contact_pairing_needs_a_value_from_every_method():
     assert seed["metrics"][CCR[200]]["missing_contact_cases"] == ["d"]
     assert seed["metrics"]["contact_coverage_pct"]["n_paired"] == 1
     assert paired["summary"][CCR[200]]["a"]["mean"] is None
+
+
+def distances(human, t, continuous):
+    return human_hand_scores(human_hand_errors(human, continuous), t, continuous)
+
+
+def test_distances_from_the_human_hand_average_frames_then_hands():
+    t = 4
+    identity = np.tile(np.eye(3), (t, 1, 1))
+    unit = np.tile([1., 0, 0, 0], (t, 1))
+    tips = np.zeros((t, 5, 3))
+    # Left: wrist 3 cm off, 2 cm fingertip error at every tip, and the same orientation.
+    # Right: wrist on the reference, fingertips 0 and 4 cm apart in alternate frames, turned 30 degrees about x.
+    turned = np.tile(Rotation.from_euler("x", 30, degrees=True).as_matrix(), (t, 1, 1))
+    right_tips = tips.copy()
+    right_tips[::2, :, 1] = .04
+    human = {"left": {"robot": (np.tile([.03, 0, 0], (t, 1)), identity, tips + [0, 0, .02]),
+                      "reference": (np.zeros((t, 3)), unit, tips), "mano_axes": np.eye(3)},
+             "right": {"robot": (np.zeros((t, 3)), turned, right_tips),
+                       "reference": (np.zeros((t, 3)), unit, tips), "mano_axes": np.eye(3)}}
+    scores = distances(human, t, True)
+    tip, position, orientation = (scores[name] for name in HUMAN_HAND)
+    assert tip["hands"]["left"]["value"] == pytest.approx(2) and tip["hands"]["right"]["value"] == pytest.approx(2)
+    assert tip["value"] == pytest.approx(2) and position["value"] == pytest.approx(1.5)
+    assert orientation["value"] == pytest.approx(15) and orientation["unit"] == "degree"
+    assert {s["direction"] for s in scores.values()} == {"none"}
+    # The wrist axes map the MANO frame into the robot wrist frame before the comparison.
+    back = {**human["right"], "mano_axes": Rotation.from_euler("x", -30, degrees=True).as_matrix()}
+    assert distances({"right": back}, t, True)[HUMAN_HAND[2]]["value"] == pytest.approx(0, abs=1e-6)
+    # A hand without robot frames, an incomplete rollout or no correspondence leaves no value.
+    assert distances({**human, "right": {**human["right"], "robot": None}}, t, True)[HUMAN_HAND[0]]["value"] is None
+    assert distances(human, t, False)[HUMAN_HAND[0]]["status"] == "incomplete_or_invalid"
+    assert distances({}, t, True)[HUMAN_HAND[0]]["status"] == "unavailable"
+
+
+def test_object_mean_success_averages_each_error_over_the_task_against_tighter_thresholds(cfg):
+    assert cfg["object_mean_success"] == {"position_metric": "object_surface_mean", "position_threshold_m": .025,
+                                          "orientation_threshold_deg": 15.0, "joint_threshold_deg": 15.0}
+    # One frame 6 cm off fails SR-Obj-Max; averaged over five frames it is 1.2 cm and passes SR-Obj-Mean.
+    p = poses()
+    p[-1, 0, 0] = .06
+    r = score(cfg, p)
+    assert not r[0]["success"] and r[0]["object_mean_success"]
+    assert value(r, "success_rate_pct") == 0 and value(r, "object_mean_success_rate_pct") == 100
+    # A constant 3 cm passes SR-Obj-Max at every frame but its mean exceeds 2.5 cm; each object is judged on its own.
+    p = poses(5, 3)
+    p[:, 2, 0] = .03
+    r = score(cfg, p, objects=[[0, 1], [2]])
+    assert r[0]["success"] and not r[0]["object_mean_success"]
+    p[:, 2, 0], p[:, 1, 0] = 0, .03  # Averaged with its unmoved hinged partner: 1.5 cm.
+    assert score(cfg, p, objects=[[0, 1], [2]])[0]["object_mean_success"]
+    # Orientation and hinge angle: a constant 20 degrees passes SR-Obj-Max (30) and fails SR-Obj-Mean (15).
+    p = poses(5, 1)
+    p[:, 0, 3:] = Rotation.from_rotvec([0, 0, np.deg2rad(20)]).as_quat(scalar_first=True)
+    assert [score(cfg, p)[0][k] for k in ("success", "object_mean_success")] == [True, False]
+    joints = np.full((5, 1), np.deg2rad(20))
+    assert [score(cfg, joints=joints)[0][k] for k in ("success", "object_mean_success")] == [True, False]
+    joints[:2] = 0  # Mean 12 degrees.
+    assert score(cfg, joints=joints)[0]["object_mean_success"]
+    # An incomplete rollout fails; a specification sealed without the rules leaves both mean rates unavailable.
+    assert value(score(cfg, complete=False), "object_mean_success_rate_pct") == 0
+    old = {k: v for k, v in cfg.items() if k not in ("max_success", "object_mean_success", "mean_success")}
+    validate_config(old)
+    r = score(old)
+    assert r[0]["object_mean_success"] is None and r[0]["mean_success"] is None
+    assert r[0]["metrics"]["object_mean_success_rate_pct"]["status"] == "unavailable"
+    with pytest.raises(ValueError, match="needs object_mean_success"):
+        validate_config({**old, "mean_success": cfg["mean_success"]})
+    summary = summarize_metrics([score(cfg, p)[0], score(cfg)[0]])["object_mean_success_rate_pct"]
+    assert summary["value"] == 50 and summary["population"] == "all_expected" and summary["direction"] == "higher"
+
+
+def hand(t=5, tip=0.0, wrist=0.0, degrees=0.0):
+    """A robot hand whose fingertips, wrist position and wrist rotation are off the human hand by fixed amounts."""
+    turned = np.tile(Rotation.from_euler("z", degrees, degrees=True).as_matrix(), (t, 1, 1))
+    return {"robot": (np.tile([wrist, 0, 0], (t, 1)), turned, np.tile([0, tip, 0], (t, 5, 1))),
+            "reference": (np.zeros((t, 3)), np.tile([1., 0, 0, 0], (t, 1)), np.zeros((t, 5, 3))), "mano_axes": np.eye(3)}
+
+
+def test_mean_success_adds_each_hands_averaged_distances_from_the_human_hand(cfg):
+    assert cfg["mean_success"] == {"fingertip_threshold_m": .05, "wrist_position_threshold_m": .1,
+                                   "wrist_orientation_threshold_deg": 45.0}
+    within = {"left": hand(tip=.04, wrist=.09, degrees=40), "right": hand()}
+    r = score(cfg, human=within)
+    assert r[0]["object_mean_success"] and r[0]["mean_success"] and value(r, "mean_success_rate_pct") == 100
+    # Each hand on its own: one hand past any threshold fails, even when the mean over hands is within it.
+    for change in (dict(tip=.06), dict(wrist=.11), dict(degrees=46)):
+        r = score(cfg, human={**within, "left": hand(**change)})
+        assert not r[0]["mean_success"] and r[0]["object_mean_success"], change
+    # The thresholds come from the configuration.
+    looser = {**cfg, "mean_success": {**cfg["mean_success"], "fingertip_threshold_m": .07}}
+    assert score(looser, human={**within, "left": hand(tip=.06)})[0]["mean_success"]
+    # It needs SR-Obj-Mean: an object 3 cm off on average fails both.
+    p = poses()
+    p[:, 0, 0] = .03
+    r = score(cfg, p, human=within)
+    assert r[0]["success"] and not r[0]["object_mean_success"] and not r[0]["mean_success"]
+    # An incomplete rollout fails; without a hand correspondence the rate is unavailable.
+    assert value(score(cfg, complete=False, human=within), "mean_success_rate_pct") == 0
+    r = score(cfg)
+    assert r[0]["mean_success"] is None and r[0]["metrics"]["mean_success_rate_pct"]["status"] == "unavailable"
+
+
+def test_max_success_adds_each_hands_distances_at_every_frame(cfg):
+    assert cfg["max_success"] == {"fingertip_threshold_m": .1, "wrist_position_threshold_m": .2,
+                                  "wrist_orientation_threshold_deg": 90.0}
+    within = {"left": hand(tip=.09, wrist=.19, degrees=85), "right": hand()}
+    r = score(cfg, human=within)
+    assert r[0]["success"] and r[0]["max_success"] and value(r, "max_success_rate_pct") == 100
+    # One frame of one hand past a threshold fails, though its mean over the task is far within it.
+    for index in range(3):
+        late = hand()
+        frames = list(late["robot"])
+        if index == 0:
+            frames[2] = frames[2].copy(); frames[2][-1] = [0, .11, 0]
+        elif index == 1:
+            frames[0] = frames[0].copy(); frames[0][-1] = [.21, 0, 0]
+        else:
+            frames[1] = frames[1].copy(); frames[1][-1] = Rotation.from_euler("z", 91, degrees=True).as_matrix()
+        r = score(cfg, human={"left": hand(), "right": {**late, "robot": tuple(frames)}})
+        assert not r[0]["max_success"] and r[0]["success"], index
+        assert r[0]["mean_success"]  # The task average is within SR-Mean.
+    # It needs SR-Obj-Max: one frame of the object 6 cm off fails both.
+    p = poses()
+    p[-1, 0, 0] = .06
+    r = score(cfg, p, human=within)
+    assert not r[0]["success"] and not r[0]["max_success"]
+    # The thresholds come from the configuration; without a hand correspondence the rate is unavailable.
+    stricter = {**cfg, "max_success": {**cfg["max_success"], "wrist_orientation_threshold_deg": 80.0}}
+    assert not score(stricter, human=within)[0]["max_success"]
+    r = score(cfg)
+    assert r[0]["max_success"] is None and r[0]["metrics"]["max_success_rate_pct"]["status"] == "unavailable"
+    assert value(score(cfg, complete=False, human=within), "max_success_rate_pct") == 0
+
+
+def test_success_rules_are_validated(cfg):
+    for change, message in ((lambda c: c.pop("success"), "Unknown or missing"),
+                            (lambda c: c["max_success"].pop("fingertip_threshold_m"), "Unknown or missing"),
+                            (lambda c: c["mean_success"].__setitem__("wrist_position_threshold_m", -1), "nonnegative"),
+                            (lambda c: c["object_mean_success"].__setitem__("position_metric", "surface_mean"),
+                             "object_mean_success.position_metric")):
+        bad = copy.deepcopy(cfg)
+        change(bad)
+        with pytest.raises(ValueError, match=message):
+            validate_config(bad)

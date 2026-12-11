@@ -16,7 +16,7 @@ from .conditions import condition_metadata
 from .contacts import FINGER_FORCES, FINGER_FORCES_FILE
 from .metrics import contact_metrics, evaluate, pose_valid, prepare_reference, unavailable_contact
 from .recording import FLOAT32_CLOCK, FORMAT, physics_time_grid, read_physical
-from .specification import load_spec, prepare_spec
+from .specification import HUMAN_REFERENCE, load_spec, prepare_spec
 from .task import load_task
 
 
@@ -42,39 +42,59 @@ class Scorer:
         self._prepared_reference = None
         self._kinematics = None
 
-    def keypoints(self, robot):
-        """World positions [T,K,3] of each hand's keypoints at robot joint positions [T,J].
+    def hand_kinematics(self, robot):
+        """Hand keypoints and frames at robot joint positions [T,J]: (keypoints, frames).
 
-        Forward kinematics of the task model at the recorded joints; no physics is stepped. The first
-        keypoint is the wrist measurement frame, the others the origins of the specification's bodies.
-        Empty for a specification or robot without keypoints.
+        Forward kinematics of the task model at the recorded joints; no physics is stepped. keypoints maps a hand
+        to world positions [T,K,3]: the wrist measurement frame, then the origins of the specification's bodies;
+        empty without keypoints. frames maps a hand to its wrist measurement frame (positions [T,3], rotations
+        [T,3,3]) and the correspondence's fingertip points [T,5,3]; empty without a hand correspondence.
         """
-        binding = self.spec.get("keypoints")
-        if binding is None:
-            return {}
+        keypoint_binding, human = self.spec.get("keypoints"), self.spec.get("human_hands")
+        bodies = (keypoint_binding or {}).get("hands", {})
+        tips = (human or {}).get("hands", {})
+        if not bodies and not tips:
+            return {}, {}
         if self._kinematics is None:
             import mujoco
+            from scipy.spatial.transform import Rotation
 
             try:
                 model = mujoco.MjModel.from_xml_path(str(self.task_path / self.task["scene"]))
                 address = joint_addresses(model, self.task["semantics"])[0]
-                hands = {side: (model.body(self.spec["hands"][side]["wrist_body"]).id,
-                                np.asarray(self.spec["hands"][side]["wrist_frame_in_body"][:3], dtype=float),
-                                [model.body(name).id for name in bodies])
-                         for side, bodies in binding["hands"].items()}
+                hands = {}
+                for side in sorted({*bodies, *tips}):
+                    local = np.asarray(self.spec["hands"][side]["wrist_frame_in_body"], dtype=float)
+                    hands[side] = {
+                        "wrist": model.body(self.spec["hands"][side]["wrist_body"]).id, "offset": local[:3],
+                        "rotation": Rotation.from_quat(local[3:], scalar_first=True).as_matrix(),
+                        "keypoints": [model.body(name).id for name in bodies[side]] if side in bodies else None,
+                        "tips": [model.body(t["body"]).id for t in tips[side]["fingertips"]] if side in tips else None,
+                        "tip_points": np.array([t["xyz"] for t in tips[side]["fingertips"]]) if side in tips else None}
             except (ValueError, KeyError) as error:
                 # A task model that cannot be read is a scoring failure, never an invalid recording.
                 raise RuntimeError(f"Cannot bind the hand keypoints to the task model: {error}") from error
             self._kinematics = (mujoco, model, mujoco.MjData(model), address, hands)
         mujoco, model, data, address, hands = self._kinematics
-        positions = {side: np.empty((len(robot), 1 + len(bodies), 3)) for side, (_, _, bodies) in hands.items()}
+        t = len(robot)
+        keypoints = {side: np.empty((t, 1 + len(h["keypoints"]), 3)) for side, h in hands.items()
+                     if h["keypoints"] is not None}
+        frames = {side: (np.empty((t, 3)), np.empty((t, 3, 3)), np.empty((t, len(h["tips"]), 3)))
+                  for side, h in hands.items() if h["tips"] is not None}
         for i, q in enumerate(robot):
             data.qpos[address] = q
             mujoco.mj_kinematics(model, data)
-            for side, (wrist, offset, bodies) in hands.items():
-                positions[side][i, 0] = data.xpos[wrist] + data.xmat[wrist].reshape(3, 3) @ offset
-                positions[side][i, 1:] = data.xpos[bodies]
-        return positions
+            for side, h in hands.items():
+                frame = data.xmat[h["wrist"]].reshape(3, 3)
+                position = data.xpos[h["wrist"]] + frame @ h["offset"]
+                if h["keypoints"] is not None:
+                    keypoints[side][i, 0] = position
+                    keypoints[side][i, 1:] = data.xpos[h["keypoints"]]
+                if h["tips"] is not None:
+                    frames[side][0][i], frames[side][1][i] = position, frame @ h["rotation"]
+                    frames[side][2][i] = data.xpos[h["tips"]] + np.einsum(
+                        "kij,kj->ki", data.xmat[h["tips"]].reshape(-1, 3, 3), h["tip_points"])
+        return keypoints, frames
 
     def run_metadata(self, run_path):
         path = Path(run_path) / "run.json"
@@ -265,10 +285,13 @@ class Scorer:
                 else:
                     wrist_source[side] = "unverified_recorded_frame"
         # Only a complete record has every joint position of the metric grid.
-        keypoints = self.keypoints(sample(robot)) if complete else {}
+        keypoints, hand_frames = self.hand_kinematics(sample(robot)) if complete else ({}, {})
+        human = {side: {"robot": hand_frames.get(side), "mano_axes": hand["mano_axes_in_wrist_frame"],
+                        "reference": tuple(self.reference[f"human_{side}_{name}"] for name in HUMAN_REFERENCE)}
+                 for side, hand in (spec.get("human_hands") or {}).get("hands", {}).items()}
         report, frames = evaluate(sample(poses), self.reference["poses"], sample(joint), self.reference["joints"],
                                   self.points, dt=1 / spec["parameters"]["eval_hz"], config=spec["parameters"],
-                                  complete=complete, wrists=wrists, fingers=fingers, keypoints=keypoints,
+                                  complete=complete, wrists=wrists, fingers=fingers, keypoints=keypoints, human=human,
                                   prepared_reference=self._prepared_reference, objects=self.objects)
         contact, contact_details = self.contact(directory, run, complete)
         report["metrics"].update(contact)

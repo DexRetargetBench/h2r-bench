@@ -10,7 +10,7 @@ import numpy as np
 
 from .execution_config import validate_training_seed
 from .layout import bench_source, utc_now
-from .metrics import ACCELERATION, CONTACT, JERK, UNITS, metric
+from .metrics import ACCELERATION, CONTACT, HUMAN_HAND, JERK, SUCCESS_RATES, UNITS, metric
 from .reporting import (AGGREGATION_POLICY, FORMAT, METRIC_GROUPS, checkpoint_metadata, file_sha256,
                         read_evaluation_set, seed_name, sequence_label, write_report)
 from .resources import build_resources, efficiency, group_resources, online_resources, read_build_record, sequence_resources
@@ -23,16 +23,20 @@ from .conditions import BACKENDS, CONDITION_FIELDS, METHOD_SIM, condition_metada
 # (`resources.efficiency`), and the deferred per-trajectory placeholder is not summarized.
 SUMMARY_METRICS = {name: name for name in UNITS if name not in {"add_auc_10_pct", "synthesis_time_ratio"}}
 SUMMARY_METRICS.update(add_auc_10_all_pct="add_auc_10_pct", add_auc_10_success_pct="add_auc_10_pct")
-# Action Quality describes how the robot moved, so it reads every trajectory that ran the whole task, whether or
-# not it tracked the object; a trajectory cut short (terminated, crashed, rejected at initialization) has no
-# measurement over the task. The remaining quality metrics describe tracking that succeeded.
+# Action Quality and Human Hand Fidelity describe how the robot moved, so they read every trajectory that ran the
+# whole task, whether or not it tracked the object; a trajectory cut short (terminated, crashed, rejected at
+# initialization) has no measurement over the task. The remaining quality metrics describe tracking that succeeded.
 ACTION_QUALITY = frozenset(METRIC_GROUPS["Action Quality"])
-assert ACTION_QUALITY <= set(SUMMARY_METRICS)
-SUCCESS_ONLY = frozenset(SUMMARY_METRICS) - {"success_rate_pct", "add_auc_10_all_pct"} - ACTION_QUALITY
+COMPLETE_ROLLOUT = ACTION_QUALITY | frozenset(METRIC_GROUPS["Human Hand Fidelity"])
+assert COMPLETE_ROLLOUT - ACTION_QUALITY == set(HUMAN_HAND)
+assert COMPLETE_ROLLOUT <= set(SUMMARY_METRICS)
+SUCCESS_ONLY = frozenset(SUMMARY_METRICS) - {*SUCCESS_RATES, "add_auc_10_all_pct"} - COMPLETE_ROLLOUT
+# Metrics measured per hand; their summaries also keep each hand's mean.
+PER_HAND = frozenset({*ACCELERATION, *JERK, *HUMAN_HAND})
 
 
 def population(name):
-    return "sr_success" if name in SUCCESS_ONLY else "complete_rollout" if name in ACTION_QUALITY else "all_expected"
+    return "sr_success" if name in SUCCESS_ONLY else "complete_rollout" if name in COMPLETE_ROLLOUT else "all_expected"
 
 
 def selected(name, row):
@@ -81,7 +85,7 @@ def summarize_metrics(rows, names=SUMMARY_METRICS):
         if name in CONTACT:
             # Of the invalid values: measured trajectories without any contact, and unavailable traces.
             result[name].update(n_no_contact=no_contact, n_unavailable=len(values) - na - len(valid) - no_contact)
-        if name in ACCELERATION or name in JERK:
+        if name in PER_HAND:
             sides = sorted({s for v in recorded for s in v.get("hands", {})})
             result[name]["hands"] = {}
             for side in sides:
@@ -119,7 +123,7 @@ def across_seeds(per_seed):
                                                                   for s in eligible) else "incomplete_coverage"),
                         "per_seed_counts": [{"seed": s["seed"], **{k: v for k, v in s["metrics"][name].items() if k.startswith("n_")}}
                                             for s in per_seed]}
-        if name in ACCELERATION or name in JERK:
+        if name in PER_HAND:
             sides = sorted({side for s in per_seed for side in s["metrics"][name].get("hands", {})})
             result[name]["hands"] = {}
             for side in sides:

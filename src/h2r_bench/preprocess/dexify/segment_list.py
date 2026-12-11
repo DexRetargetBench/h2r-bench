@@ -171,7 +171,7 @@ def _author_sequence(job):
     records = []
     try:
         source = sources.parse(rows[0])
-        stream = sources.load(dataset, source, source_root, mano_dir)
+        stream = sources.load(dataset, source, source_root, mano_dir, settings.get("source_options"))
     except Exception as error:  # recorded, so that one sequence cannot stop the list
         return [{"profile": r["clip_id"], "status": "excluded", "reason": f"source_error: {type(error).__name__}: "
                  f"{error}", "match": None, "config": None} for r in rows]
@@ -361,6 +361,10 @@ def author_list(version, dataset, dexify_root, source_root, mano_dir, output_dir
     if settings["revision"] != release.REVISION:
         raise ValueError("The version lists another Dexify revision than this code reads")
     adapter_name = sources.DATASETS[dataset]
+    defaults = OmegaConf.to_container(compose_config(version, [f"+{adapter_name}@_global_={adapter_name}_defaults"]),
+                                      resolve=False)
+    if "rest_fixing" in defaults:  # the source is matched as the reader will build it
+        settings["source_options"] = {"rest_fixing": defaults["rest_fixing"]}
     rows = [r for r in release.metadata(dexify_root) if r["dataset"] == dataset
             and r["demonstration"] == settings["demonstration"]]
     if clips is not None:

@@ -5,6 +5,11 @@ camera-to-world transform, the world being the first camera frame, which is not 
 moves hand and object into that world and then by the configured `source_to_benchmark`. The hand is fitted on a
 subset of frames; a segment lists the spans it interpolates (`segment.interpolated`), each at most
 `segment.max_interpolated_frames` long. MANO: 48 axis-angle values with a flat mean, smplx-style translation.
+
+The object poses are annotated frame by frame, so an object at rest wobbles in the world by millimetres. With
+`rest_fixing.enabled`, every frame in which no hand joint is near the object, for at least `min_rest_s`, is moved
+as a whole (hand and object) so that the object keeps its rest pose (median position, mean rotation of that rest);
+the correction fades out over `ramp_s` around each rest. The corrections are recorded with the reference.
 """
 
 import json
@@ -90,6 +95,83 @@ def world_hand(raw, mano_dir, frames):
     return quat, np.einsum("nij,nj->ni", cameras[:, :3, :3], trans) + cameras[:, :3, 3]
 
 
+def rest_corrections(object_pos, object_quat, joints, points, settings):
+    """Per-frame rigid corrections (N, 4, 4) that hold the object at its rest poses, and the rests [start, end)."""
+    count = len(object_pos)
+    corrections = np.tile(np.eye(4), (count, 1, 1))
+    if not settings["enabled"]:
+        return corrections, []
+    rotation = Rotation.from_quat(object_quat, scalar_first=True)
+    surface = np.stack([rotation[i].apply(points) + object_pos[i] for i in range(count)])  # (N, P, 3)
+    distance = np.array([np.linalg.norm(joints[i][:, None] - surface[i][None], axis=-1).min() for i in range(count)])
+    untouched = distance > settings["contact_distance_m"]
+    minimum = max(1, int(round(settings["min_rest_s"] * SOURCE_HZ)))
+    rests = [(a, b) for a, b in _runs(untouched) if b - a >= minimum]
+    ramp = int(round(settings["ramp_s"] * SOURCE_HZ))
+    weight = np.zeros(count)
+    target = np.full(count, -1)
+    for k, (a, b) in enumerate(rests):
+        for i in range(max(0, a - ramp), min(count, b + ramp)):
+            w = 1.0 if a <= i < b else 1.0 - (a - i if i < a else i - b + 1) / (ramp + 1)
+            if w > weight[i]:
+                weight[i], target[i] = w, k
+    for k, (a, b) in enumerate(rests):
+        rest_pos = np.median(object_pos[a:b], axis=0)
+        rest_rot = rotation[a:b].mean()
+        for i in np.flatnonzero(target == k):
+            turn = rest_rot * rotation[i].inv()
+            full = np.eye(4)
+            full[:3, :3] = turn.as_matrix()
+            full[:3, 3] = rest_pos - turn.apply(object_pos[i])
+            # The fraction `weight` of the full correction.
+            partial = np.eye(4)
+            partial[:3, :3] = Rotation.from_rotvec(turn.as_rotvec() * weight[i]).as_matrix()
+            partial[:3, 3] = full[:3, 3] * weight[i]
+            corrections[i] = partial
+    return corrections, rests
+
+
+def _runs(mask):
+    edges = np.flatnonzero(np.diff(np.r_[0, np.asarray(mask, bool).astype(np.int8), 0]))
+    return [(int(a), int(b)) for a, b in zip(edges[::2], edges[1::2])]
+
+
+def world_sequence(raw, mano_dir, points, settings):
+    """Hand and object in the capture world over the frames between the first and last hand fit, rests held.
+
+    Returns frames, hand rotations (N, 16, 4), wrist positions, object positions and rotations, and a record of
+    the rest corrections.
+    """
+    from h2r_io import mano as common
+
+    present = raw["present"]
+    first, last = np.flatnonzero(present)[[0, -1]]
+    frames = np.arange(first, last + 1)
+    quat, wrist = world_hand(raw, mano_dir, frames)
+    fill_hand(quat, wrist, present[frames])
+    joints = common.decode(mano_dir, "right", quat, wrist, raw["shapes"][0])["joints_m"]
+    pos, rot = raw["object_pos"][frames], raw["object_quat"][frames]
+    corrections, rests = rest_corrections(pos, rot, joints, points, settings)
+    turn = Rotation.from_matrix(corrections[:, :3, :3])
+    quat[:, 0] = (turn * Rotation.from_quat(quat[:, 0], scalar_first=True)).as_quat(scalar_first=True)
+    wrist = np.einsum("nij,nj->ni", corrections[:, :3, :3], wrist) + corrections[:, :3, 3]
+    pos = np.einsum("nij,nj->ni", corrections[:, :3, :3], pos) + corrections[:, :3, 3]
+    rot = (turn * Rotation.from_quat(rot, scalar_first=True)).as_quat(scalar_first=True)
+    shift = np.linalg.norm(corrections[:, :3, 3], axis=1)
+    angle = np.degrees(turn.magnitude())
+    record = {"settings": dict(settings), "rests": [[int(first + a), int(first + b)] for a, b in rests],
+              "max_translation_m": float(shift.max()), "max_rotation_deg": float(angle.max())}
+    return frames, quat, wrist, pos, rot, record
+
+
+def object_points(root, source_id, count=3000):
+    """Points of the object's mesh (its vertices, evenly thinned) for the hand distance of `rest_corrections`."""
+    from .assets import load_mesh, mesh_path
+
+    vertices = np.asarray(load_mesh(mesh_path(root, source_id)).vertices)
+    return vertices[np.linspace(0, len(vertices) - 1, min(count, len(vertices))).astype(int)]
+
+
 def read_sequence(root, config, mano_dir):
     raw = read_raw(root, config["sequence"])
     start, end = frame_window(config["start"], config["end"], FRAMES)
@@ -102,9 +184,11 @@ def read_sequence(root, config, mano_dir):
     shapes = raw["shapes"]
     if not np.allclose(shapes, shapes[0], rtol=0, atol=config["quality"]["validity"]["mano_shape_atol"]):
         raise ValueError("Time-varying MANO shape is not supported")
-    frames = np.arange(start, end)
-    quat, wrist = world_hand(raw, mano_dir, frames)
-    fill_hand(quat, wrist, ok)
+    source_id = config["object_profile"][0]
+    span, quat, wrist, pos, rot, fixing = world_sequence(raw, mano_dir, object_points(root, source_id),
+                                                         config["rest_fixing"])
+    window = slice(start - span[0], end - span[0])
+    quat, wrist, pos, rot = quat[window], wrist[window], pos[window], rot[window]
     transform = np.asarray(config["source_to_benchmark"], dtype=float)
     if (transform.shape != (4, 4) or not np.allclose(transform[3], [0, 0, 0, 1])
             or not np.allclose(transform[:3, :3].T @ transform[:3, :3], np.eye(3), atol=1e-8)
@@ -112,11 +196,10 @@ def read_sequence(root, config, mano_dir):
         raise ValueError("Invalid source-to-benchmark rigid transform")
     turn = Rotation.from_matrix(transform[:3, :3])
     quat[:, 0] = (turn * Rotation.from_quat(quat[:, 0], scalar_first=True)).as_quat(scalar_first=True)
-    source_id = config["object_profile"][0]
+    frames = np.arange(start, end)
     arrays = {"source_frame": frames, "source_time_s": frames / SOURCE_HZ, "time_s": (frames - start) / SOURCE_HZ,
-              "part_pos_m": (raw["object_pos"][frames] @ transform[:3, :3].T + transform[:3, 3])[:, None],
-              "part_quat_wxyz": (turn * Rotation.from_quat(raw["object_quat"][frames], scalar_first=True))
-              .as_quat(scalar_first=True)[:, None],
+              "part_pos_m": (pos @ transform[:3, :3].T + transform[:3, 3])[:, None],
+              "part_quat_wxyz": (turn * Rotation.from_quat(rot, scalar_first=True)).as_quat(scalar_first=True)[:, None],
               "right_mano_quat": quat, "right_mano_trans": wrist @ transform[:3, :3].T + transform[:3, 3],
               "right_mano_shape": shapes[0]}
     reference = {"format": "h2r-hoi4d-source-v1", "dataset": "hoi4d", "subject": config["sequence"].split("/")[0],
@@ -128,6 +211,7 @@ def read_sequence(root, config, mano_dir):
                                  "benchmark_up": "+z", "source_to_benchmark": transform.tolist(),
                                  "benchmark_to_source": np.linalg.inv(transform).tolist(),
                                  "source_frame": "first camera frame; per-frame camera poses from 3Dseg/output.log"},
+                 "rest_fixing": fixing,
                  "mano": mano_metadata(sides=["right"], source="48 axis-angle values with a flat mean, smplx-style "
                                                                 "translation, in each frame's camera frame"),
                  "object_geometry": {"part_order": [source_id], "source_ids": {source_id: source_id},

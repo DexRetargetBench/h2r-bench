@@ -14,7 +14,8 @@ UNITS = {
     "object_position_error_cm": "cm", "object_orientation_error_deg": "degree",
     "articulation_joint_error_deg": "degree", "surface_position_error_cm": "cm",
     "surface_velocity_error_m_s": "m/s", "add_auc_10_pct": "%",
-    "success_rate_pct": "%", "wrist_translation_jerk_m_s3": "m/s^3",
+    "success_rate_pct": "%", "max_success_rate_pct": "%", "object_mean_success_rate_pct": "%",
+    "mean_success_rate_pct": "%", "wrist_translation_jerk_m_s3": "m/s^3",
     "wrist_rotation_jerk_rad_s3": "rad/s^3", "finger_joint_jerk_rad_s3": "rad/s^3",
     "hand_keypoint_jerk_m_s3": "m/s^3",
     "wrist_translation_acceleration_m_s2": "m/s^2",
@@ -22,7 +23,8 @@ UNITS = {
     "hand_keypoint_acceleration_m_s2": "m/s^2",
     "contact_chattering_rate_200ms": "1/(finger*s)",
     "contact_coverage_pct": "%", "contact_force_fluctuation_per_s": "1/s", "grip_force_to_weight": "1",
-    "synthesis_time_ratio": "s/s",
+    "human_fingertip_error_cm": "cm", "human_wrist_position_error_cm": "cm",
+    "human_wrist_orientation_error_deg": "degree", "synthesis_time_ratio": "s/s",
 }
 # One Cartesian acceleration and jerk of the whole hand, from the world positions of its keypoints (wrist frame
 # and finger points).
@@ -35,9 +37,17 @@ JERK = ("wrist_translation_jerk_m_s3", "wrist_rotation_jerk_rad_s3", "finger_joi
 CCR = {200: "contact_chattering_rate_200ms"}
 # Contact metrics from the per-finger force trace; coverage and grip force give the others their context.
 CONTACT = (*CCR.values(), "contact_coverage_pct", "contact_force_fluctuation_per_s", "grip_force_to_weight")
-# Coverage and grip force describe how much contact there was; they are neither better nor worse.
-DIRECTIONS = {"add_auc_10_pct": "higher", "success_rate_pct": "higher", "contact_coverage_pct": "none",
-              "grip_force_to_weight": "none"}
+# Distances of the robot hand from the human hand under the bench's correspondence (fingertips, wrist position, wrist
+# orientation), and the configuration keys of their thresholds in the hand success rules.
+HUMAN_HAND = ("human_fingertip_error_cm", "human_wrist_position_error_cm", "human_wrist_orientation_error_deg")
+HAND_THRESHOLDS = ("fingertip_threshold_m", "wrist_position_threshold_m", "wrist_orientation_threshold_deg")
+# The success rates: at every frame SR-Obj-Max (`success_rate_pct`, objects) and SR-Max (objects and hands); over task
+# averages SR-Obj-Mean (objects) and SR-Mean (objects and hands).
+SUCCESS_RATES = ("success_rate_pct", "max_success_rate_pct", "object_mean_success_rate_pct", "mean_success_rate_pct")
+# Coverage and grip force describe how much contact there was, and a method may rightly deviate from the human hand:
+# these are neither better nor worse.
+DIRECTIONS = {"add_auc_10_pct": "higher", **{name: "higher" for name in SUCCESS_RATES},
+              "contact_coverage_pct": "none", "grip_force_to_weight": "none", **{name: "none" for name in HUMAN_HAND}}
 
 
 def metric(name, value=None, status="valid", **counts):
@@ -143,6 +153,80 @@ def hand_motion_scores(wrists, fingers, keypoints, t, dt, atol, continuous):
             scores[name] = metric(name, value, "valid" if value is not None else missing_status,
                                   n_samples=samples, n_hands=len(hands), hands=per_hand[name])
     return scores
+
+
+def human_hand_errors(human, continuous):
+    """Per-frame distances of each robot hand from the human hand under the bench's correspondence.
+
+    human maps a hand to {"robot": (wrist positions [T,3], wrist rotations [T,3,3], fingertips [T,5,3]) or None,
+    "reference": (MANO wrist positions [T,3], MANO wrist quaternions wxyz [T,4], MANO fingertips [T,5,3]),
+    "mano_axes": (3,3) MANO wrist axes in the wrist measurement frame}. Returns, per hand, the fingertip distance
+    averaged over the fingertips (m), the wrist distance (m) and the wrist rotation angle (degrees), each [T]; None
+    for a hand that was not measured or a rollout that is not complete.
+    """
+    errors = {}
+    for side, hand in sorted(human.items()):
+        errors[side] = None
+        if continuous and hand["robot"] is not None:
+            position, rotation, tips = (np.asarray(x, dtype=float) for x in hand["robot"])
+            reference_position, reference_quaternion, reference_tips = (np.asarray(x, dtype=float)
+                                                                        for x in hand["reference"])
+            mano = rotation @ np.asarray(hand["mano_axes"], dtype=float)
+            relative = Rotation.from_matrix(matrices(reference_quaternion).transpose(0, 2, 1) @ mano)
+            errors[side] = (np.linalg.norm(tips - reference_tips, axis=-1).mean(axis=-1),
+                            np.linalg.norm(position - reference_position, axis=-1),
+                            np.degrees(relative.magnitude()))
+    return errors
+
+
+def human_hand_scores(errors, t, continuous):
+    """Mean distances of each robot hand from the human hand over all frames (human_hand_errors), averaged over
+    hands. Without a correspondence (no hands) the metrics are unavailable."""
+    per_hand = {name: {} for name in HUMAN_HAND}
+    status = "incomplete_or_invalid" if not continuous else "unavailable"
+    for side, frames in errors.items():
+        for name, scale, values in zip(HUMAN_HAND, (100, 100, 1), frames or (None,) * 3):
+            value = None if values is None else scale * values.mean()
+            per_hand[name][side] = metric(name, value, "valid" if value is not None else status, n_frames=t)
+    scores = {}
+    for name in HUMAN_HAND:
+        values = [v["value"] for v in per_hand[name].values()]
+        value = np.mean(values) if values and None not in values else None
+        scores[name] = metric(name, value, "valid" if value is not None else status, n_frames=t,
+                              n_hands=len(values), hands=per_hand[name])
+    return scores
+
+
+def hands_within(errors, rule, statistic):
+    """Whether every hand's fingertip, wrist position and wrist orientation errors, reduced over time by statistic
+    (np.max or np.mean), are within a rule's thresholds."""
+    return all(frames is not None and all(statistic(values) <= rule[key] for values, key in zip(frames, HAND_THRESHOLDS))
+               for frames in errors.values())
+
+
+def extra_success(config, continuous, success, object_errors, errors):
+    """SR-Max, SR-Obj-Mean and SR-Mean of one trajectory: True, False, or None when unavailable.
+
+    object_errors are the per-frame errors judged by SR-Obj-Max (each object's surface distance [T,O], each part's
+    rotation [T,B] and each hinge's angle [T,J]); errors are the hands' distances from the human hand
+    (human_hand_errors). A rule missing from the configuration (a specification sealed before it), or a robot hand
+    without a correspondence for the hand rules, leaves the rate unavailable.
+    """
+    rules = {name: config.get(name) for name in ("max_success", "object_mean_success", "mean_success")}
+    object_mean = None
+    if rules["object_mean_success"] is not None:
+        rule = rules["object_mean_success"]
+        if rule["position_metric"] != "object_surface_mean":
+            raise ValueError(f"Unsupported object_mean_success.position_metric: {rule['position_metric']}")
+        limits = (rule["position_threshold_m"], np.deg2rad(rule["orientation_threshold_deg"]),
+                  np.deg2rad(rule["joint_threshold_deg"]))
+        object_mean = bool(continuous and all((e.mean(axis=0) <= limit).all() for e, limit in zip(object_errors, limits)))
+    hand_max = hand_mean = None
+    if errors and rules["max_success"] is not None:
+        hand_max = bool(success and hands_within(errors, rules["max_success"], np.max))
+    if errors and rules["mean_success"] is not None and object_mean is not None:
+        hand_mean = bool(object_mean and hands_within(errors, rules["mean_success"], np.mean))
+    return hand_max, object_mean, hand_mean
 
 
 def contact_states(forces, force_on, force_off):
@@ -272,7 +356,7 @@ def unavailable_contact(status, reason=None, **counts):
 
 
 def evaluate(poses, reference, joints, reference_joints, points, *, dt, config,
-             complete, objects, wrists=None, fingers=None, keypoints=None, prepared_reference=None):
+             complete, objects, wrists=None, fingers=None, keypoints=None, human=None, prepared_reference=None):
     """Return per-trajectory metrics and frame arrays; missing poses may be NaN.
 
     poses/reference: [T,B,7], joints: [T,J], points: [B,K,3]. objects lists, per object (a free
@@ -280,6 +364,7 @@ def evaluate(poses, reference, joints, reference_joints, points, *, dt, config,
     part once, and position success is judged per object. wrists and
     fingers contain every expected hand, mapping to arrays or None if unavailable;
     keypoints maps the hands that have them to world positions [T,K,3].
+    human holds the robot and human hands under the bench's correspondence (human_hand_errors); empty without one.
     complete describes the full physical recording, not just the sampled grid.
     prepared_reference reuses the arrays returned by prepare_reference.
     """
@@ -349,6 +434,9 @@ def evaluate(poses, reference, joints, reference_joints, points, *, dt, config,
               ("joint", ejoint, np.deg2rad(thresholds["joint_threshold_deg"])))
     passes = np.logical_and.reduce([(error <= limit).all(axis=1) for _, error, limit in checks])
     success = bool(continuous and passes.all())
+    errors = human_hand_errors(human or {}, continuous)
+    max_success, object_mean_success, mean_success = extra_success(config, continuous, success, (object_d, erot, ejoint),
+                                                                   errors)
     scores = {}
     for name, values, scale in (
         ("object_position_error_cm", epos, 100),
@@ -366,7 +454,12 @@ def evaluate(poses, reference, joints, reference_joints, points, *, dt, config,
     scores["add_auc_10_pct"] = metric("add_auc_10_pct", 100 * auc.mean(), n_frames=t,
                                      n_valid_frames=int(frame_valid.sum()))
     scores["success_rate_pct"] = metric("success_rate_pct", 100 * success, n_frames=t)
+    for name, passed in (("max_success_rate_pct", max_success), ("object_mean_success_rate_pct", object_mean_success),
+                         ("mean_success_rate_pct", mean_success)):
+        scores[name] = (metric(name, status="unavailable", n_frames=t) if passed is None
+                        else metric(name, 100 * passed, n_frames=t))
     scores.update(hand_motion_scores(wrists or {}, fingers or {}, keypoints or {}, t, dt, atol, continuous))
+    scores.update(human_hand_scores(errors, t, continuous))
     scores["synthesis_time_ratio"] = metric("synthesis_time_ratio", status="deferred")
     violation = None
     bad = np.flatnonzero(~passes)
@@ -383,5 +476,6 @@ def evaluate(poses, reference, joints, reference_joints, points, *, dt, config,
               "surface_error_m": d, "part_surface_error_m": part_d, "surface_velocity_error_m_s": velocity_error,
               "auc_contribution": auc, "object_valid": valid, "tracking_pass": passes,
               "object_surface_error_m": object_d}
-    return {"metrics": scores, "success": success, "complete_valid_rollout": continuous,
+    return {"metrics": scores, "success": success, "max_success": max_success, "object_mean_success": object_mean_success,
+            "mean_success": mean_success, "complete_valid_rollout": continuous,
             "first_violation": violation, "auc_valid_frames": int(frame_valid.sum()), "n_frames": t}, frames

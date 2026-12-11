@@ -36,8 +36,10 @@ from . import match, release, sources
 
 
 def rules(version):
-    """The authoring settings of a version: `preprocess/dexify/list.yaml`."""
-    return yaml.safe_load((preprocess_directory(version) / "dexify" / "list.yaml").read_text())
+    """The authoring settings of a version (`preprocess/dexify/list.yaml`) and its Dexify revision (`source.json`)."""
+    directory = preprocess_directory(version) / "dexify"
+    settings = yaml.safe_load((directory / "list.yaml").read_text())
+    return {**settings, "revision": json.loads((directory / "source.json").read_text())["revision"]}
 
 
 def window(times, start_s, duration_s, tolerance_s=1e-4):
@@ -228,6 +230,8 @@ def convex_inertia(pieces, mass):
     """COM (3,) and inertia about it (3, 3) of `mass` spread uniformly over the volume of convex pieces."""
     volume, first, second = 0.0, np.zeros(3), np.zeros((3, 3))
     for piece in pieces:
+        if not piece.volume > 1e-12:  # a flat piece carries no volume
+            continue
         v, c = piece.volume, piece.center_mass
         volume += v
         first += v * c
@@ -323,14 +327,19 @@ def author_list(version, dataset, dexify_root, source_root, mano_dir, output_dir
             and r["demonstration"] == settings["demonstration"]]
     if clips is not None:
         rows = [r for r in rows if r["clip_id"] in set(clips)]
-    groups = defaultdict(list)
+    groups, unparsed = defaultdict(list), []
     for row in rows:
-        groups[sources.sequence_key(dataset, sources.parse(row))].append(row)
+        try:
+            groups[sources.sequence_key(dataset, sources.parse(row))].append(row)
+        except ValueError as error:
+            unparsed.append({"profile": row["clip_id"], "status": "excluded", "reason": f"unknown_source: {error}",
+                             "match": None, "config": None})
     jobs = [(dataset, group, str(dexify_root), str(source_root), str(mano_dir), settings)
             for _, group in sorted(groups.items(), key=lambda item: str(item[0]))]
     context = multiprocessing.get_context("spawn")
     with ProcessPoolExecutor(max(1, min(workers, len(jobs))), mp_context=context) as pool:
-        records = sorted((r for rs in pool.map(_author_sequence, jobs) for r in rs), key=lambda r: r["profile"])
+        records = sorted([*unparsed, *(r for rs in pool.map(_author_sequence, jobs) for r in rs)],
+                         key=lambda r: r["profile"])
     overrides = [f"input.{adapter_name}_root={source_root}", f"input.mano_root={mano_dir}", *overrides]
     cache = next((o.split("=", 1)[1] for o in overrides if o.startswith("collision_cache=")),
                  compose_config(version).collision_cache)

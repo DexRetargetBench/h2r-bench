@@ -6,6 +6,7 @@ Versions are named `set<N>-v<major>.<minor>`: the number of the task set, which 
 
 | Version | Status | `suite_id` | Differences and features |
 | --- | --- | --- | --- |
+| [set3-v0.0](set3-v0.0.md) | Released 2026-12-12, tag `suite/set3-v0.0` | `b2014703…` | 10,037 human clips of the Dexify list (TACO, OakInk2, HOT3D, HRDexDB, DexCanvas), rebuilt from the source data; one object per task, cylinder table and supports |
 | [v0.4](v0.4.md) | Released 2026-12-07, tag `suite/v0.4`; current | `06935051…` | v0.2 with MuJoCo default contact friction `[1.0, 0.005, 0.0001]` for objects and robot, ARCTIC waffle iron `s04-waffleiron_use_02` and a stiffer phone hinge (friction loss 0.1); the first version whose ids are the same on every machine |
 | [v0.2](v0.2.md) | Released 2026-12-06, tag `suite/v0.2` | `197443ec…` | v0.1 with finger targets clipped to the joint ranges of the robot model |
 | [v0.1](v0.1.md) | Released 2026-12-04, tag `suite/v0.1` | `fcb932dd…` | First release: 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand; robot `vw_free_sharpa_wave`; finger targets beyond the joint ranges executed as given |

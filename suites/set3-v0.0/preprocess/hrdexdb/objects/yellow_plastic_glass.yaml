@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: yellow_plastic_glass
+      mass_kg: 0.0371
+      com_m:
+      - 0.0033299677427669253
+      - -0.000970156354136686
+      - -0.005567000562046453
+      inertia_kg_m2:
+      - - 2.7900714981569928e-05
+        - 1.6672107532009925e-06
+        - 1.1022096563969564e-05
+      - - 1.6672107532009925e-06
+        - 3.4457452120176766e-05
+        - -2.6579168218423903e-06
+      - - 1.1022096563969564e-05
+        - -2.6579168218423903e-06
+        - 1.7148431763675725e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_yellow_plastic_glass (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: bb093a3ade5edf201edd0e8455eae40510e26222c57bd7f3ee7824fac156a706

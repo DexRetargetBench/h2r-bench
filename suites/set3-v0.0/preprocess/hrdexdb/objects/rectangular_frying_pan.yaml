@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: rectangular_frying_pan
+      mass_kg: 0.4587
+      com_m:
+      - -0.0017661142209035047
+      - -0.0016173775250309095
+      - -0.015441086754684292
+      inertia_kg_m2:
+      - - 0.0025309283988180333
+        - -0.0005572189433578207
+        - -0.001427832786052664
+      - - -0.0005572189433578207
+        - 0.004118784086594633
+        - -0.000906016540685111
+      - - -0.001427832786052664
+        - -0.000906016540685111
+        - 0.00258253990399439
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_rectangular_frying_pan (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 5ed5c2061d5261c364a7fbe975798edb27cfd53c207b499c30e8267b6bd5c337

@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: white_wood_handle_watering_can
+      mass_kg: 0.5
+      com_m:
+      - 0.005817945640283689
+      - -0.02726962543640344
+      - 0.011167081805391258
+      inertia_kg_m2:
+      - - 0.005068915842325413
+        - 4.587608789987669e-05
+        - -0.00011261637701903243
+      - - 4.587608789987669e-05
+        - 0.0019266364970086317
+        - 0.0007047531822272256
+      - - -0.00011261637701903243
+        - 0.0007047531822272256
+        - 0.003928461651697456
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_white_wood_handle_watering_can (sanbens/Dexify@ed0f452); COM and inertia
+        of that mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not
+        measured.
+      source_mesh_sha256: 532c28b76d3b5c8b2aa7b823a252c6612ffc5eb59087e4930e1f0f11408d96b5

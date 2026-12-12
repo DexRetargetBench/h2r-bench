@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: saucepan
+      mass_kg: 0.5
+      com_m:
+      - -0.021094993259232097
+      - 0.0007436684961486272
+      - 0.011779424915774704
+      inertia_kg_m2:
+      - - 0.001961030751999028
+        - 0.0003056774869277654
+        - 0.00012121899191443608
+      - - 0.0003056774869277654
+        - 0.0025738261722684282
+        - -0.0002469500601541223
+      - - 0.00012121899191443608
+        - -0.0002469500601541223
+        - 0.0029618540493004213
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_saucepan (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: c9ba087eec913aaaef0dbae179f88a9b524501604b1cb4778a8caa64407e8fac

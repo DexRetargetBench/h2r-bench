@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: cylinder1
+      mass_kg: 0.4993
+      com_m:
+      - 0.0005008293749858382
+      - -0.00256027976390619
+      - 0.002469840763718066
+      inertia_kg_m2:
+      - - 0.0008636806385286311
+        - -2.9985920416248564e-06
+        - 2.295959756274201e-05
+      - - -2.9985920416248564e-06
+        - 0.000877986378196668
+        - -7.896316989069512e-06
+      - - 2.295959756274201e-05
+        - -7.896316989069512e-06
+        - 0.0002648231746052629
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_cylinder1 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d2dc9e325f9b0303e2554222762b0d58df1e3582254b9881e326c33ca3d75b00

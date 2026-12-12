@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: pastel_blue_cup
+      mass_kg: 0.0612
+      com_m:
+      - -0.04701512812881734
+      - 0.035463638451336384
+      - -0.000333139591037884
+      inertia_kg_m2:
+      - - 6.442596392022041e-05
+        - -1.318675776892136e-06
+        - -1.0844109881773728e-07
+      - - -1.318675776892136e-06
+        - 5.575594291412597e-05
+        - 4.339453410020505e-07
+      - - -1.0844109881773728e-07
+        - 4.339453410020505e-07
+        - 6.481146986555033e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_pastel_blue_cup (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: e3c6ea8f92f0fe02383045e4eff8c56d6b390faccfec792afd6cea481de5bd40

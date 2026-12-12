@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: scissor
+      mass_kg: 0.0506
+      com_m:
+      - 0.0003150266373065858
+      - 8.846963830433721e-05
+      - 0.0016734190274011601
+      inertia_kg_m2:
+      - - 8.54305244065393e-05
+        - -4.5437043016609445e-06
+        - -7.031697023858685e-06
+      - - -4.5437043016609445e-06
+        - 0.00010206431066786268
+        - -5.328632276369562e-06
+      - - -7.031697023858685e-06
+        - -5.328632276369562e-06
+        - 2.070914767348463e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_scissor (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 663759809bed3ad7d7e29637c6af72ded8ac2ffaf359ccc0fc31be297f4729b6

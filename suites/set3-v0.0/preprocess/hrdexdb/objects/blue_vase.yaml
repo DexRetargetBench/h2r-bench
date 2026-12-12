@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: blue_vase
+      mass_kg: 0.3412
+      com_m:
+      - -0.007342748267455623
+      - 0.000778301844478441
+      - 0.01503448623842401
+      inertia_kg_m2:
+      - - 0.0009852370507608648
+        - 0.00012998230632321438
+        - 0.00024966852755384917
+      - - 0.00012998230632321438
+        - 0.0010680264668936751
+        - -2.8457883605349026e-06
+      - - 0.00024966852755384917
+        - -2.8457883605349026e-06
+        - 0.0007417399860524663
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_blue_vase (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: ff41c1477f0044650084b3fbd7873d429c125ab7685e173b0e00d37346431c53

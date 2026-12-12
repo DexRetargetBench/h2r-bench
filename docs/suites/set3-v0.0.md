@@ -1,7 +1,7 @@
 # Suite set3-v0.0
 
-In development, not released. Directory: [`suites/set3-v0.0/`](../../suites/set3-v0.0/). How versions work is in
-[suite versions](README.md).
+Released: tag `suite/set3-v0.0`, `suite_id` `b20147039537566ec53b8337b0f8f2b2fd72c78d9c7b9fcd79a79b81af90382e`.
+Directory: [`suites/set3-v0.0/`](../../suites/set3-v0.0/). How versions work is in [suite versions](README.md).
 
 ## Content
 
@@ -28,9 +28,13 @@ Set `H2R_TACO_ROOT`, `H2R_OAKINK2_ROOT`, `H2R_HOT3D_ROOT` and `H2R_MANO_ROOT` as
 
 ```bash
 h2r-bench prepare-suite suite_version=set3-v0.0
+h2r-bench check-suite runs/suites/<YYMMDD-HHMM>-h2r_suite_set3-v0.0   # compare with suites/set3-v0.0/release.json
 ```
 
-To author a segment list again, download the Dexify release at that revision, set `H2R_DEXIFY_ROOT` to it and run,
+Build from the tag `suite/set3-v0.0` in the locked environment; `check-suite` tells whether you hold the released
+tasks.
+
+To author a segment list again (for a new version), download the Dexify release at that revision, set `H2R_DEXIFY_ROOT` to it and run,
 for `TACO`, `OakInk2`, `HOT3D`, `HRDexDB` or `DexCanvas`:
 
 ```bash

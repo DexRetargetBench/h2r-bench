@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from scipy.spatial.transform import Rotation
 
 from h2r_bench.preprocess.dexify.match import match, object_errors
@@ -54,7 +55,7 @@ def test_dexify_disks_become_the_table_and_cylinder_supports():
 
 
 def test_convex_inertia_spreads_the_mass_over_the_pieces_and_skips_flat_ones():
-    import trimesh
+    trimesh = pytest.importorskip("trimesh")
 
     from h2r_bench.preprocess.dexify.segment_list import convex_inertia
 

@@ -29,6 +29,8 @@ the bench only needs a controller process that speaks a small socket protocol.
 - **Demo**: a preprocessed demonstration: hand and object reference, object meshes, physics scene.
 - **Robot**: a packaged robot: dexterous hands, what carries them, and how each joint is commanded ([docs/robots.md](docs/robots.md)).
 - **Task**: one demo and one robot assembled into one physics model, sealed with a `task_id`; the same for every method.
+- **Task set / suite version**: a group of demonstrations chosen by one rule, released in versions
+  (`suites/<version>/`); each version builds one suite.
 - **Suite / case**: the ordered list of tasks every method receives. Each entry is a case: a named slot
   `<dataset>/<sequence>/<robot>` holding one task. Results are compared by case; the `task_id` confirms that the task is the same.
 
@@ -48,7 +50,7 @@ The `video` extra adds MP4 export.
 ## 🚀 Quickstart
 
 Evaluate the example controller on the example task. Everything it needs is in this repository: a preprocessed TACO
-demonstration in `examples/demos/` and the robot of suite v0.4.
+demonstration in `examples/demos/` and the robot of suite version v0.4.
 
 **1. Task.** Create an evaluation batch, prepare the robot and assemble the task:
 
@@ -90,7 +92,7 @@ h2r-bench summarize-evaluations --batch "$BATCH"
 The example controller never touches the object, so the task fails (SR 0%); AUC10-All is still about 60% because
 the untouched object stays near its reference for much of the clip. Your method replaces step 2. The report is in
 `$BATCH/reports/<timestamp>/results.md`. A rerun needs a new batch. Building tasks from the raw datasets is covered
-in [docs/suites/v0.4.md](docs/suites/v0.4.md), evaluating a whole suite in
+in [docs/suites/](docs/suites/README.md), evaluating a whole suite in
 [docs/evaluation/README.md](docs/evaluation/README.md).
 
 ## 🔌 Plug in your method
@@ -135,26 +137,22 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 Releases and the dashboard are described in [docs/evaluation/README.md](docs/evaluation/README.md), videos in
 [docs/evaluation/video.md](docs/evaluation/video.md).
 
-## 🏷️ Suite versions
+## 🧩 Task sets
 
-Everything that decides task content (sequences, their settings, scene physics, robots) belongs to one suite
-version, the directory `suites/<version>/`. Every command that builds demos, robots or suites names its version
-(`suite_version=v0.4`). The current version is `v0.4`; `v0.1` and `v0.2` stay available. `set3-v0.0` is a large
-second task set: 10,037 human clips of the Dexify list, one object per task.
-New versions are named by task set, `set<N>-v<major>.<minor>`; `v0.1` to `v0.4` are the versions of set1.
-Versions and their differences are listed in [docs/suites/](docs/suites/README.md).
+| Task set | Latest version | Tasks | Datasets |
+| --- | --- | --- | --- |
+| [Set 1: 50 diverse and challenging tasks](docs/suites/set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
+| [Set 3: Dexify's large-scale tasks](docs/suites/set3.md) | `set3-v0.0` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
-## 💾 Full datasets
-
-Suite `v0.4` has 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand. You build it from the raw datasets;
-the data it needs, how to build it and how to check it against the release are in
-[docs/suites/v0.4.md](docs/suites/v0.4.md).
+You build a suite from the raw datasets; each set's page lists the data it needs, how to build it and how to check
+it against the release. Every command that builds demos, robots or suites names its version
+(`suite_version=v0.4`). Versions and their naming are described in [docs/suites/](docs/suites/README.md).
 
 ## 🎯 Scope
 
 - **Evaluation modes**: `sim` on MuJoCo (CPU) or MJWarp (GPU), `sim-dr` on request, and `method-sim`, the method's
   own simulator rollout reported alongside.
-- **Robots**: `vw_free_sharpa_wave` in suite v0.4, two Sharpa Wave hands on free-floating virtual wrists.
+- **Robots**: `vw_free_sharpa_wave` in every task set, two Sharpa Wave hands on free-floating virtual wrists.
 
 ## 📚 Related work
 

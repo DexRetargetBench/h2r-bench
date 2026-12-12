@@ -25,6 +25,7 @@ bench 负责任务和评估。你的算法、训练和依赖都留在自己的�
 - **Demo**：预处理后的示范，包括手与物体参考、物体网格和物理场景。
 - **Robot**：打包好的机器人，包括灵巧手、承载它们的部分以及每个关节的控制方式（[docs/robots.md](docs/robots.md)）。
 - **Task**：一个 demo 和一个 robot 装配成的单一物理模型，以 `task_id` 封存；对每个方法都相同。
+- **Task set / suite 版本**：按同一条规则选出的一组示范，分版本发布（`suites/<version>/`）；每个版本构建一个 suite。
 - **Suite / case**：每个方法都收到的有序 task 列表。其中每一项是一个 case：名为 `<dataset>/<sequence>/<robot>` 的槽位，装着一个 task。结果按 case 对比，`task_id` 用来确认是同一个 task。
 
 ## 📦 安装
@@ -42,7 +43,7 @@ h2r-bench --help
 
 ## 🚀 快速开始
 
-在示例 task 上评估示例控制器。所需的一切都在仓库里：`examples/demos/` 中一段预处理好的 TACO 示范，以及 suite v0.4 的机器人。
+在示例 task 上评估示例控制器。所需的一切都在仓库里：`examples/demos/` 中一段预处理好的 TACO 示范，以及 suite 版本 v0.4 的机器人。
 
 **1. Task。** 创建评估 batch，准备机器人并装配 task：
 
@@ -79,7 +80,7 @@ wait
 h2r-bench summarize-evaluations --batch "$BATCH"
 ```
 
-示例控制器从不接触物体，所以 task 失败（SR 0%）；AUC10-All 仍约为 60%，因为没被碰到的物体在片段的大部分时间里停在参考附近。你的方法替换的是第 2 步。报告位于 `$BATCH/reports/<timestamp>/results.md`。重跑需要新的 batch。从原始数据集构建 task 见 [docs/suites/v0.4.md](docs/suites/v0.4.md)，评估整个 suite 见 [docs/evaluation/README.md](docs/evaluation/README.md)。
+示例控制器从不接触物体，所以 task 失败（SR 0%）；AUC10-All 仍约为 60%，因为没被碰到的物体在片段的大部分时间里停在参考附近。你的方法替换的是第 2 步。报告位于 `$BATCH/reports/<timestamp>/results.md`。重跑需要新的 batch。从原始数据集构建 task 见 [docs/suites/](docs/suites/README.md)，评估整个 suite 见 [docs/evaluation/README.md](docs/evaluation/README.md)。
 
 ## 🔌 接入你的方法
 
@@ -117,18 +118,19 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 
 发布与看板见 [docs/evaluation/README.md](docs/evaluation/README.md)，视频见 [docs/evaluation/video.md](docs/evaluation/video.md)。
 
-## 🏷️ Suite 版本
+## 🧩 Task set
 
-决定 task 内容的一切（序列及其设置、场景物理、机器人）都属于一个 suite 版本，即目录 `suites/<version>/`。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。当前版本是 `v0.4`，`v0.1` 和 `v0.2` 仍可使用。`set3-v0.0` 是另一个大规模任务集：Dexify 清单中的 10,037 段人手片段，每个 task 一个物体。新版本按任务集命名，即 `set<N>-v<主>.<次>`；`v0.1` 到 `v0.4` 是 set1 的版本。各版本及其区别见 [docs/suites/](docs/suites/README.md)。
+| Task set | 最新版本 | Task 数 | 数据集 |
+| --- | --- | --- | --- |
+| [Set 1：50 个多样且有挑战性的任务](docs/suites/set1.md) | `v0.4`（排行榜） | 50 | ARCTIC、OakInk2、HOT3D、TACO、DexterHand |
+| [Set 3：Dexify 的大规模任务](docs/suites/set3.md) | `set3-v0.0` | 10,037 | DexCanvas、TACO、HOT3D、OakInk2、HRDexDB |
 
-## 💾 完整数据集
-
-Suite `v0.4` 有 50 个 task，ARCTIC、OakInk2、HOT3D、TACO 和 DexterHand 各 10 个。需要从原始数据集自行构建；所需数据、构建方法以及如何与发布记录核对见 [docs/suites/v0.4.md](docs/suites/v0.4.md)。
+Suite 需要从原始数据集自行构建；每个 set 的页面列出所需数据、构建方法以及如何与发布记录核对。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。版本及其命名见 [docs/suites/](docs/suites/README.md)。
 
 ## 🎯 范围
 
 - **评估模式**：在 MuJoCo（CPU）或 MJWarp（GPU）上运行 `sim`，按需运行 `sim-dr`，以及并列报告方法自己 simulator 中 rollout 的 `method-sim`。
-- **机器人**：suite v0.4 中的 `vw_free_sharpa_wave`，两只 Sharpa Wave 手，各装在一个自由浮动的虚拟腕上。
+- **机器人**：所有 task set 都使用 `vw_free_sharpa_wave`，两只 Sharpa Wave 手，各装在一个自由浮动的虚拟腕上。
 
 ## 📚 相关工作
 

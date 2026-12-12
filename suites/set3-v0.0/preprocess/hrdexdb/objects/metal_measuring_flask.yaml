@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: metal_measuring_flask
+      mass_kg: 0.2875
+      com_m:
+      - -0.007415430934514838
+      - -0.010003080368648696
+      - 0.013578420649463597
+      inertia_kg_m2:
+      - - 0.0008850713564417588
+        - 9.789217095384972e-06
+        - 6.80739494173839e-05
+      - - 9.789217095384972e-06
+        - 0.0009791993708151182
+        - 6.327176027467919e-05
+      - - 6.80739494173839e-05
+        - 6.327176027467919e-05
+        - 0.0009503117600175464
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_metal_measuring_flask (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 503f1466bdcc65ed68b5cfa70b8eac4ae88ae2d5814d7ba41033c12667bf1c35

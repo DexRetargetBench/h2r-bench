@@ -25,7 +25,15 @@ def validate_settings(settings: dict) -> None:
             raise ValueError(f"scene.{key} must be a positive integer")
     table = settings["table"]
     vector(table["center_xy_m"], 2, "table center")
-    size = vector(table["size_xy_m"], 2, "table size")
+    shape = table.get("shape", "box")  # versions before the cylinder table have no shape field
+    if shape == "box":
+        size = vector(table["size_xy_m"], 2, "table size")
+    elif shape == "cylinder":
+        if table.get("size_xy_m") is not None:
+            raise ValueError("A cylinder table has radius_m, not size_xy_m")
+        size = vector([table["radius_m"]], 1, "table radius")
+    else:
+        raise ValueError(f"Unknown table shape: {shape}")
     if np.any(size <= 0) or not np.isfinite(table["thickness_m"]) or table["thickness_m"] <= 0:
         raise ValueError("Table dimensions must be positive")
     if table["height_m"] is None or not np.isfinite(table["height_m"]):
@@ -51,10 +59,19 @@ def validate_settings(settings: dict) -> None:
     for name, support in settings.get("supports", {}).items():
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name) or name == "table":
             raise ValueError("Support names must be simple identifiers other than table")
-        if set(support) != {"pos_m", "quat_wxyz", "size_m", "basis"} or not support["basis"]:
-            raise ValueError("Each support needs pos_m, quat_wxyz, full size_m and basis")
+        if support.get("shape", "box") == "box":
+            fields, size = {"pos_m", "quat_wxyz", "size_m", "basis"}, ("size_m", 3)
+        elif support["shape"] == "cylinder":  # axis along the local z axis
+            fields, size = {"shape", "pos_m", "quat_wxyz", "radius_m", "length_m", "basis"}, None
+        else:
+            raise ValueError(f"Unknown support shape: {support['shape']}")
+        if set(support) - {"shape"} != fields - {"shape"} or not support["basis"]:
+            raise ValueError("Each support needs pos_m, quat_wxyz, basis and full size_m (a box) "
+                             "or radius_m and length_m (a cylinder)")
         vector(support["pos_m"], 3, "support position")
-        if np.any(vector(support["size_m"], 3, "support size") <= 0):
+        dimensions = (vector(support["size_m"], 3, "support size") if size else
+                      vector([support["radius_m"], support["length_m"]], 2, "support cylinder"))
+        if np.any(dimensions <= 0):
             raise ValueError("Support dimensions must be positive")
         if not np.isclose(np.linalg.norm(vector(support["quat_wxyz"], 4, "support rotation")), 1, atol=1e-8):
             raise ValueError("Support quaternion must be normalized")
@@ -81,17 +98,21 @@ def scene_xml(settings):
     assets = ET.SubElement(root, "asset")
     world = ET.SubElement(root, "worldbody")
     table = settings["table"]
-    ET.SubElement(world, "geom", name="table", type="box", group="3",
+    cylinder = table.get("shape", "box") == "cylinder"
+    ET.SubElement(world, "geom", name="table", type="cylinder" if cylinder else "box", group="3",
                   pos=numbers([*table["center_xy_m"], table["height_m"] - table["thickness_m"] / 2]),
-                  size=numbers(np.array([*table["size_xy_m"], table["thickness_m"]]) / 2),
+                  size=numbers([table["radius_m"], table["thickness_m"] / 2] if cylinder else
+                               np.array([*table["size_xy_m"], table["thickness_m"]]) / 2),
                   rgba="0.55 0.48 0.40 1")
     if settings.get("floor"):  # Infinite ground plane at z=0, below the placed table.
         ET.SubElement(world, "geom", name="floor", type="plane", group="3", size="0 0 1", pos="0 0 0",
                       rgba="0.62 0.62 0.60 1")
     for name, support in settings.get("supports", {}).items():
-        ET.SubElement(world, "geom", name=f"support_{name}", type="box", group="3",
+        cylinder = support.get("shape", "box") == "cylinder"
+        ET.SubElement(world, "geom", name=f"support_{name}", type="cylinder" if cylinder else "box", group="3",
                       pos=numbers(support["pos_m"]), quat=numbers(support["quat_wxyz"]),
-                      size=numbers(np.asarray(support["size_m"])/2), rgba="0.55 0.48 0.40 1")
+                      size=numbers([support["radius_m"], support["length_m"] / 2] if cylinder else
+                                   np.asarray(support["size_m"])/2), rgba="0.55 0.48 0.40 1")
     return root, assets, world
 
 

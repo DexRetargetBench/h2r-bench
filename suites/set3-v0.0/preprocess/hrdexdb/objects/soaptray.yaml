@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: soaptray
+      mass_kg: 0.1384
+      com_m:
+      - 0.0031334199295744328
+      - 0.0012514542942294647
+      - -0.00012776263071618307
+      inertia_kg_m2:
+      - - 0.00010515171121053526
+        - 1.055895645946079e-07
+        - -5.559000230514984e-07
+      - - 1.055895645946079e-07
+        - 0.0003540477193626323
+        - -1.5758540076657224e-07
+      - - -5.559000230514984e-07
+        - -1.5758540076657224e-07
+        - 0.00026191718760587476
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_soaptray (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: a3274409c31e4fb845d05e6af5d556dcb86e0a3f81583c6460b1fe0d15c10d3c

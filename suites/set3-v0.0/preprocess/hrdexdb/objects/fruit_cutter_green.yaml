@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: fruit_cutter_green
+      mass_kg: 0.094
+      com_m:
+      - -0.0002923282648936309
+      - 0.040998409141784625
+      - -0.00012832415133905446
+      inertia_kg_m2:
+      - - 9.845397585688082e-05
+        - 2.612603563963061e-07
+        - -1.035142419405021e-06
+      - - 2.612603563963061e-07
+        - 0.0002962407891096399
+        - -3.6727241124326097e-07
+      - - -1.035142419405021e-06
+        - -3.6727241124326097e-07
+        - 0.00020699412000042678
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_fruit_cutter_green (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 97507a178334c4aea13e016469b149bef74333111c59f127f2efafc73ce62770

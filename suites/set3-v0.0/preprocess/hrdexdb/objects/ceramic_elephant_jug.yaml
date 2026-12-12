@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: ceramic_elephant_jug
+      mass_kg: 0.3156
+      com_m:
+      - 0.010623101586450946
+      - 0.0016393837672644491
+      - 0.003527299344567144
+      inertia_kg_m2:
+      - - 0.001068925251337307
+        - -3.3610088227124986e-05
+        - -0.000138296321518741
+      - - -3.3610088227124986e-05
+        - 0.0011672447118695555
+        - -3.3699368939437225e-05
+      - - -0.000138296321518741
+        - -3.3699368939437225e-05
+        - 0.0004965106100612494
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_ceramic_elephant_jug (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d00106ed1cc5ba080ac91d71972b1f2df1882645956786e48280b4fcb5480b58

@@ -1,7 +1,7 @@
 # Leaderboard submissions
 
 The [project page](https://dexretargetbench.github.io/#leaderboard) lists results on the physics of the bench:
-suite v0.4, `sim`, MuJoCo, evaluation seeds 0-9. Neither open code nor a publication is required. Each entry
+[set 1](../suites/set1.md) version `v0.4`, `sim`, MuJoCo, evaluation seeds 0-9. Neither open code nor a publication is required. Each entry
 shows how far the maintainers have verified it:
 
 | Tier | Requires | Verifies |
@@ -17,7 +17,7 @@ whose checkpoint hash matches.
 ## Submitting
 
 Run the bench from a commit of the public repository with a clean working tree; each rollout records the commit.
-Declare all 50 cases in `sim` with your build records, run them, and summarize (see
+Declare all cases of the suite in `sim` with your build records, run them, and summarize (see
 [a whole suite](README.md#a-whole-suite)). Then:
 
 ```bash
@@ -51,7 +51,7 @@ re-scores every episode and compares it with your reports.
 3. For Bench-evaluated, also provide a controller image; for Training-reproduced, also the build code. Both may be
    shared privately.
 
-Fewer than 50 cases can be listed with their case count, without a rank.
+An entry with fewer cases is listed with its case count, without a rank.
 
 ## Controller image
 

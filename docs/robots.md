@@ -4,7 +4,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 
 | Robot | Version | Arm | Hand | Per hand |
 | --- | --- | --- | --- | --- |
-| `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
+| `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
 
 ## Joint groups and control modes
 

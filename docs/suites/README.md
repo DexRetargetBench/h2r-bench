@@ -1,15 +1,18 @@
-# Suite versions
+# Task sets and suite versions
 
-A suite version is a directory `suites/<version>/` that holds every input that determines the content of a task: the selected sequences and their settings, the scene physics, the robot configurations and the robot model files. Each version builds one official suite: one task set, in one of its versions. Versions coexist; a new version does not retire an old one.
+A **task set** is a group of human demonstrations chosen by one rule. A **suite version** is a directory
+`suites/<version>/` that holds every input that determines the content of one set's tasks: the selected sequences
+and their settings, the scene physics, the robot configurations and the robot model files. Each version builds one
+official suite. Versions coexist; a new version does not retire an old one.
 
-Versions are named `set<N>-v<major>.<minor>`: the number of the task set, which is its identity and is never reused, and the version of that set. Task sets are independent; each may have its own scene physics. `v0.1`, `v0.2` and `v0.4` are the versions of set1 (the 50 selected tasks) from before this naming and keep their names. A suite's `title` describes it and may change at any time; it is not part of the suite identity. Which updates are major or minor is the maintainers' call; as a guide, a change to what the set is (selection rules, robot, task protocol, coverage) raises the major version and a correction within it (single sequences, physics parameters, fixes) the minor one. Whether two results are comparable is decided per task by `task_id`.
-
-| Version | Status | `suite_id` | Differences and features |
+| Task set | Latest version | Tasks | Datasets |
 | --- | --- | --- | --- |
-| [set3-v0.0](set3-v0.0.md) | Released 2026-12-12, tag `suite/set3-v0.0` | `b2014703…` | 10,037 human clips of the Dexify list (TACO, OakInk2, HOT3D, HRDexDB, DexCanvas), rebuilt from the source data; one object per task, cylinder table and supports |
-| [v0.4](v0.4.md) | Released 2026-12-07, tag `suite/v0.4`; current | `06935051…` | v0.2 with MuJoCo default contact friction `[1.0, 0.005, 0.0001]` for objects and robot, ARCTIC waffle iron `s04-waffleiron_use_02` and a stiffer phone hinge (friction loss 0.1); the first version whose ids are the same on every machine |
-| [v0.2](v0.2.md) | Released 2026-12-06, tag `suite/v0.2` | `197443ec…` | v0.1 with finger targets clipped to the joint ranges of the robot model |
-| [v0.1](v0.1.md) | Released 2026-12-04, tag `suite/v0.1` | `fcb932dd…` | First release: 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand; robot `vw_free_sharpa_wave`; finger targets beyond the joint ranges executed as given |
+| [Set 1: 50 diverse and challenging tasks](set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
+| [Set 3: Dexify's large-scale tasks](set3.md) | `set3-v0.0` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
+
+Each set's page lists its versions, the data to download and how to build it.
+
+Versions are named `set<N>-v<major>.<minor>`: the number of the task set, which is its identity and is never reused, and the version of that set. Task sets are independent; each may have its own scene physics. `v0.1`, `v0.2` and `v0.4` are versions of set 1 from before this naming and keep their names. A suite's `title` describes it and may change at any time; it is not part of the suite identity. Which updates are major or minor is the maintainers' call; as a guide, a change to what the set is (selection rules, robot, task protocol, coverage) raises the major version and a correction within it (single sequences, physics parameters, fixes) the minor one. Whether two results are comparable is decided per task by `task_id`.
 
 ## Layout
 
@@ -64,7 +67,7 @@ Ask the maintainers before creating a version; they choose the set number and th
 1. Commit the version directory and the code, then build the official suite in a clean working tree: `h2r-bench prepare-suite suite_version=<version>`.
 2. `h2r-bench freeze-suite-version <version> runs/suites/<...>-h2r_suite_<version>` writes `release.json` and prints the packages shared with other released versions.
 3. Rebuild the example demo in `examples/demos/` from the formal suite and commit it.
-4. Commit `release.json`, tag `suite/<version>`, add a row with its differences to the version table at the top of this page, and add its `suite_id` and tag to the version page. Suites are not hosted: users build them from the raw datasets and check them with `check-suite`.
+4. Commit `release.json`, tag `suite/<version>` and add a row with its tag, `suite_id` and differences to the version table of the set's page (a new set gets its own page and a row in the table at the top of this page). Suites are not hosted: users build them from the raw datasets and check them with `check-suite`.
 
 **Code.** There is one copy of the code. `main` can read and evaluate every released artifact, but a rebuild may not reproduce the same `suite_id`; rebuild from the version's tag. A code change that makes the same settings and inputs produce a different package raises the revision of its builder (`RECIPE_REVISION` for demos, `REVISION` for robots and for the task assembly), which gives the result a new id; a rebuild that changes a package under its old id is refused. Configuration schema changes must stay compatible with released directories; if they cannot, add the version to `REBUILD_ON_TAG_ONLY` in `tests/test_suite_versions.py` and note that it rebuilds only on its tag.
 

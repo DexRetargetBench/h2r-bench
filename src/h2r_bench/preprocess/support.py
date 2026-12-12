@@ -140,8 +140,8 @@ def check_static_window(arrays, objects, profile, cfg, report):
 def retain_endpoint_supports(arrays, objects, meshes, cfg, profile, supports):
     """Find endpoint support chains and bind each background object once, fixed."""
     from copy import deepcopy
-    if cfg['detection'] != 'endpoints':
-        raise ValueError('Support detection requires endpoints')
+    if cfg['detection'] not in {'endpoints', 'configured'}:
+        raise ValueError('Support detection must be endpoints or configured')
     if cfg['background_representation'] != 'fixed_source_mesh' or cfg['freeze_pose'] != 'first_detected_endpoint':
         raise ValueError('Unsupported background representation or freeze policy')
     for key in ('max_gap_m', 'sample_hz', 'max_endpoint_translation_m', 'max_endpoint_rotation_deg'):
@@ -149,7 +149,8 @@ def retain_endpoint_supports(arrays, objects, meshes, cfg, profile, supports):
             raise ValueError(f'Invalid support.{key}')
     if not 0 < cfg['min_upward_normal'] <= 1 or not np.isfinite(cfg['max_penetration_m']) or cfg['max_penetration_m'] < 0:
         raise ValueError('Invalid support surface tolerances')
-    found = candidates(arrays, objects, meshes, cfg)
+    # `configured`: the scene's table and supports carry everything; no source object is kept as background.
+    found = candidates(arrays, objects, meshes, cfg) if cfg['detection'] == 'endpoints' else []
     profile = deepcopy(profile)
     retained = {b['source_id'] for b in profile['bodies'].values()} if profile else set(objects)
     initial_retained = retained.copy()
@@ -178,6 +179,8 @@ def retain_endpoint_supports(arrays, objects, meshes, cfg, profile, supports):
     for obj, names in cfg['replacements'].items():
         if obj not in objects or obj in retained or not names or not set(names) <= set(supports):
             raise ValueError('Invalid finite support replacement')
+        if any(supports[name].get('shape', 'box') != 'box' for name in names):
+            raise ValueError('A support replacement must be a box')
         if not any(d['supporting_source_id'] == obj and d['action'] == 'replace' for d in decisions.values()):
             raise ValueError('Support replacement requires an explicit reasoned decision')
         if not any(c['supporting_source_id'] == obj for c in found):

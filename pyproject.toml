@@ -43,6 +43,8 @@ preprocess = [
     "networkx>=3.4,<4",  # trimesh.graph and trimesh.repair.
     "pillow>=11,<13",  # trimesh textures.
     "coacd==1.0.14",
+    "h5py>=3.11,<4",  # Reads the Dexify clip list (preprocess/dexify).
+    "pyarrow>=18,<23",  # Reads DexCanvas trajectories (Parquet).
 ]
 # Tools.
 viser = ["viser>=1.1.1,<2"]

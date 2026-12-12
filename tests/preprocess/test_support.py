@@ -65,3 +65,11 @@ def test_distinct_endpoint_supports_are_retained_in_one_scene(processing_config,
         a, ['cup', 'platform', 'other'], meshes, processing_config['support'], profile, {})
     assert len(fixed['fixed_bodies']) == 2 and not report['unresolved']
     assert {r['source_id']: r['freeze_frame_idx'] for r in report['fixed_objects']} == {'platform': 0, 'other': 60}
+
+
+def test_configured_detection_keeps_no_source_object_as_background(processing_config, scene):
+    a, meshes, profile = scene
+    cfg = {**processing_config['support'], 'detection': 'configured'}
+    report, kept = retain_endpoint_supports(a, ['cup', 'platform'], meshes, cfg, profile, {})
+    assert not report['candidates'] and not report['unresolved'] and not kept['fixed_bodies']
+    assert kept['excluded_source_ids'] == ['platform']

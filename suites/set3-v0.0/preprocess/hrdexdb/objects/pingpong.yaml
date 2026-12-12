@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: pingpong
+      mass_kg: 0.0282
+      com_m:
+      - -0.001388487531583432
+      - 0.00800772074840281
+      - -0.0025122829064276576
+      inertia_kg_m2:
+      - - 4.137504197168335e-06
+        - 5.301258561150844e-09
+        - 7.801377273930267e-09
+      - - 5.301258561150844e-09
+        - 4.195202719711887e-06
+        - -3.541706352385386e-09
+      - - 7.801377273930267e-09
+        - -3.541706352385386e-09
+        - 4.352995297800476e-06
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_pingpong (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 1b4cd76d172152407f83e58728928cd3ef61d6fdfb743b0d048e912e61edffdc

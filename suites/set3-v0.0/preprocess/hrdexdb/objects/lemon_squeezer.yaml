@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: lemon_squeezer
+      mass_kg: 0.1837
+      com_m:
+      - -0.002550286016731364
+      - 0.013250466480056138
+      - -0.00195453407513296
+      inertia_kg_m2:
+      - - 0.00020691239214192208
+        - 3.784691248990349e-08
+        - -2.227518861020021e-06
+      - - 3.784691248990349e-08
+        - 0.0003802391813205743
+        - 1.3422168585141136e-06
+      - - -2.227518861020021e-06
+        - 1.3422168585141136e-06
+        - 0.0002233294109016154
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_lemon_squeezer (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 1254ae7ccb5e1d6e074a8147c9cfb8571d9bdbe1097f94cb0ba7c6d944ddf798

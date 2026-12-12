@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: O02@0015@00017
+      mass_kg: 0.1081
+      com_m:
+      - -0.0008032637925425986
+      - 0.0003988677296260052
+      - -0.006526719610428041
+      inertia_kg_m2:
+      - - 0.00017095534339869496
+        - 4.6242867531534095e-07
+        - 7.096879159328905e-07
+      - - 4.6242867531534095e-07
+        - 0.00017063634087641458
+        - 1.4729360324577594e-06
+      - - 7.096879159328905e-07
+        - 1.4729360324577594e-06
+        - 7.802454705561177e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of O02@0015@00017 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 9349563489f9dbc1b262edecf0b6e697c5a8d2a855ad77403491644e34896bf5

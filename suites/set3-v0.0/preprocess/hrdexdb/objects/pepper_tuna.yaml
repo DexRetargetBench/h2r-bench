@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: pepper_tuna
+      mass_kg: 0.0726
+      com_m:
+      - -0.0006857601220028611
+      - 0.004409328377140962
+      - -0.007656116735580706
+      inertia_kg_m2:
+      - - 4.088297859558749e-05
+        - -1.4380086939458742e-06
+        - 2.3167463385889487e-06
+      - - -1.4380086939458742e-06
+        - 5.0465043698901525e-05
+        - -1.2464292961896127e-05
+      - - 2.3167463385889487e-06
+        - -1.2464292961896127e-05
+        - 5.9209291207184175e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_pepper_tuna (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: dac633d1522e02c9c9d544334f0940f52f38e03c6d2e4b8f402e85409463880c

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: circular_frying_pan
+      mass_kg: 0.5
+      com_m:
+      - 0.023425419878642675
+      - -0.0011149031536824361
+      - -0.018944205425603416
+      inertia_kg_m2:
+      - - 0.0016407879343209228
+        - -0.0006125924581487143
+        - 0.00030585932641613676
+      - - -0.0006125924581487143
+        - 0.0053649854661635705
+        - -0.0005188539894497116
+      - - 0.00030585932641613676
+        - -0.0005188539894497116
+        - 0.005330309307155696
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_circular_frying_pan (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 684eeb1e147388da3b8a9d630ab0e5c51594615d7aaa2f454023d4e0d79af913

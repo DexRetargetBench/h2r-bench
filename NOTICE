@@ -9,3 +9,6 @@ licensed under the Apache License, Version 2.0; see suites/_meshes/sharpa_wave/.
 
 Datasets, the MANO hand model and packages derived from them are not covered by this
 license; they keep the licenses of their sources.
+
+The segment lists, object files and Dexify records of suites/set3-v0.0/ are derived from
+the Dexify dataset and keep the licenses of its subsets; see suites/set3-v0.0/NOTICE.md.

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: mayonnaisebottle
+      mass_kg: 0.5
+      com_m:
+      - 0.005233216484033281
+      - -0.00036913804851370523
+      - -0.020774147595606446
+      inertia_kg_m2:
+      - - 0.001218472751711998
+        - -4.662863416399633e-06
+        - -7.895018484292012e-06
+      - - -4.662863416399633e-06
+        - 0.001389623735651416
+        - 4.2220505956037205e-07
+      - - -7.895018484292012e-06
+        - 4.2220505956037205e-07
+        - 0.0003597119569932782
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_mayonnaisebottle (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 2ec0fabdae7871856752a376f177dc4304a05a2459b9cbea8c542ba224b08984

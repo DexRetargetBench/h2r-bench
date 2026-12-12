@@ -58,7 +58,7 @@ def test_missing_frames_are_rejected(tmp_path):
 
 
 def test_an_unsupported_source_appearance_is_drawn_untextured(tmp_path):
-    import trimesh
+    trimesh = pytest.importorskip("trimesh")
 
     from h2r_bench.preprocess.hrdexdb import assets
 

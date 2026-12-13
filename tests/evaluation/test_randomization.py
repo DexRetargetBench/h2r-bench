@@ -4,12 +4,14 @@ from copy import deepcopy
 import json
 import os
 
+from h2r_io.files import content_hash
 from hydra import compose, initialize_config_dir
 import numpy as np
 import pytest
 
 from h2r_bench.config import config_directory
 from h2r_bench.evaluation.cli import resolve_config
+from h2r_bench.evaluation.recording import read_record_arrays
 from h2r_bench.evaluation.randomization import (default_dr, resolve_dr, resolve_disturbance, disturbance_ticks, Samples,
                                                 ActionQueue, force_bodies)
 
@@ -270,13 +272,14 @@ def test_evaluation_physics_step_overrides_only_the_runtime_copy_of_the_scene(ph
     sealed = {name: (path / name).read_bytes() for name in ("scene.xml", "compiled.json")}
     task.update(dt_s=1 / 300, end_tick=40)
     batch, _ = run_physics(path, task, tmp_path / "run", default_dr(), backend, mode="sim")
-    with np.load(batch.output / "seed-11/physical.npz") as states:
-        np.testing.assert_allclose(states["physics_time_s"], np.arange(0, 41, 10) / 300, atol=1e-6)
+    states = read_record_arrays(batch.output / "seed-11/physical.npz")
+    np.testing.assert_allclose(states["physics_time_s"], np.arange(0, 41, 10) / 300, atol=1e-6)
     assert all((path / name).read_bytes() == content for name, content in sealed.items())
     assert mujoco.MjModel.from_xml_path(str(path / "scene.xml")).opt.timestep == pytest.approx(1 / 120)
-    assert mujoco.MjModel.from_xml_path(str(batch.output / "runtime.xml")).opt.timestep == 1 / 300
-    # The run's compiled parameters are the sealed ones with the evaluation step.
-    compiled = json.loads((batch.output / "compiled.json").read_text())
+    assert batch.physics.model.opt.timestep == 1 / 300
+    # The run's compiled parameters are the sealed ones with the evaluation step; run.json records their hash.
+    compiled = batch.physics.compiled
+    assert json.loads((batch.output / "run.json").read_text())["compiled_sha256"] == content_hash(compiled)
     expected = json.loads(sealed["compiled.json"])
     assert compiled["base_scene"]["options"].pop("timestep") == 1 / 300
     assert expected["base_scene"]["options"].pop("timestep") == pytest.approx(1 / 120)
@@ -318,7 +321,7 @@ def test_physics_is_per_world_and_observations_are_separate(physical_task, tmp_p
     with np.load(e.output / "effective_physics.npz") as data:
         assert data["body_mass"].shape[0] == 2
         assert not np.array_equal(data["body_mass"][0], data["body_mass"][1])
-    compiled = json.loads((e.output / "compiled.json").read_text())
+    compiled = e.physics.compiled
     assert compiled["randomization"]["verified"]
     true = e.records[0][0]
     seen = frames["episodes"][0]
@@ -480,9 +483,10 @@ def test_disturbance_is_held_per_segment_seeded_and_moves_each_object(tmp_path, 
     assert_momentum_matches_wrenches(e, task, observed)
     held = []
     for world, identity in enumerate(e.ids):
-        assert json.loads((e.output / f"{identity}/randomization.json").read_text())["disturbance"] == "disturbance.npz"
-        with np.load(e.output / f"{identity}/disturbance.npz") as record:
-            record = dict(record)
+        # The seed disturbance is regenerated from the task and seed, not recorded.
+        assert not (e.output / f"{identity}/disturbance.npz").exists()
+        assert (e.output / f"{identity}/randomization.json").is_file() == pulses  # written under DR only
+        record = e.physics.disturbance_record(world)
         held.append(record)
         assert record["bodies"].tolist() == list(e.physics.force_bodies) and int(record["hold_ticks"]) == 4
         assert record["start_tick"].tolist() == [0, 4, 8, 12]
@@ -561,7 +565,7 @@ def test_partial_dr_setup_failure_retains_audit_and_seed_failures(physical_task,
         Episodes(path, task, "mujoco", [11, 23], output, evaluation_config=c)
     run = json.loads((output / "run.json").read_text())
     assert all(r["reason"] == "unsupported_backend" for r in run["episodes"].values())
-    assert (output / "compiled.json").is_file()
+    assert run["compiled_sha256"]
     for seed in run["seeds"]:
         samples = json.loads((output / f"seed-{seed}/randomization.json").read_text())
         assert samples["physics_parameters"] is None
@@ -689,9 +693,12 @@ def test_pulses_skip_objects_resting_on_static_geometry(tmp_path, backend):
         observed = []
         e, _ = run_physics(path, task, tmp_path / f"{gated}", p, backend,
                            probe=object_probe(observed))
-        runtime = (e.output / "runtime.xml").read_text()
-        assert ("h2r_support_" in runtime) == gated  # no contact query without the gate
-        gate = json.loads((e.output / "compiled.json").read_text())["randomization"]["object_force_gate"]
+        import mujoco
+
+        model = e.physics.model
+        sensors = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_SENSOR, i) for i in range(model.nsensor)]
+        assert any(name.startswith("h2r_support_") for name in sensors) == gated  # no contact query without the gate
+        gate = e.physics.compiled["randomization"]["object_force_gate"]
         assert gate["only_when_lifted"] == gated
         for world, identity in enumerate(e.ids):
             events = json.loads((e.output / f"{identity}/randomization.json").read_text())["force_events"]

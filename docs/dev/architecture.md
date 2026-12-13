@@ -37,6 +37,7 @@ prepare-task             demo + robot -> task package   (prepare-suite: all case
 prepare-metrics          task -> metric spec
 declare-evaluation       methods, cases, seeds and condition -> evaluation set
 evaluate-server          task + method controller (socket) -> rollout records
+evaluate-suite           suite + method -> declared set, one evaluate-server per case (in parallel), report
 import-method-rollout    method's own-simulator rollout -> method-sim rollout
 score-evaluation         spec + records -> per-trajectory scores
 summarize-evaluations    evaluation set -> summary.json, results.md
@@ -78,7 +79,7 @@ flowchart LR
 | Group | Modules | Responsibility |
 | --- | --- | --- |
 | Tasks | `task.py`, `initialization.py` | Assemble and load task packages; initial-state penetration admission |
-| Server | `cli.py`, `server.py`, `protocol.py` | `evaluate-server`, socket handshake and timeouts |
+| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` declares a suite and runs its cases' servers in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `base_profile.py` | Per-seed lifecycle, controller observations, DR and seed disturbance, contact sensing, mobile base reference |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |

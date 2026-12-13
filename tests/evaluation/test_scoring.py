@@ -375,6 +375,13 @@ def test_declared_missing_runs_seed_first_and_pairing(scoring_case, tmp_path):
     assert absent["metrics"]["add_auc_10_all_pct"]["status"] == "valid"
     report = read_report(output / "summary.json")
     assert len(report["episodes"]) == 4
+    # Coverage details list a case only for the metrics with excluded or invalid trajectories.
+    coverage = [line.split(" | ") for line in (output / "results.md").read_text().split("Coverage details")[-1]
+                .splitlines() if line.startswith("| ")][2:]
+    label = fixture["sequences"][0]["label"]
+    listed = {row[1] for row in coverage if row[0] == f"| {label}"}
+    assert "add_auc_10_success_pct" in listed and "success_rate_pct" not in listed
+    assert {row[1] for row in coverage if row[0] == "| Overall"} == set(fixture["metrics"]) - {"synthesis_time_ratio"}
     # The only case of the group has the group's metrics; where the group lists the counts of each seed, the
     # case holds their totals, and its per-seed summaries are its episodes.
     case = fixture["sequences"][0]

@@ -416,13 +416,17 @@ def render_markdown(report):
                 # Build records and online controller timing belong beside the efficiency metric.
                 lines += resource_lines(group)
         lines += ["Metric coverage (valid / eligible / expected trajectories; excluded = outside the metric's "
-                  "population: SR failures for sr_success, incomplete rollouts for complete_rollout):", ""]
+                  "population: SR failures for sr_success, incomplete rollouts for complete_rollout). A sequence is "
+                  "listed only for the metrics with excluded or invalid trajectories:", ""]
         rows = []
-        for row in [*group["sequences"], {**group, "label": "Overall"}]:
+        for overall, row in [*((False, sequence) for sequence in group["sequences"]),
+                             (True, {**group, "label": "Overall"})]:
             for name, metric in row["metrics"].items():
                 if name == "synthesis_time_ratio":
                     continue
                 totals = seed_totals(metric)
+                if not (overall or totals["n_excluded"] or totals["n_invalid"]):
+                    continue
                 rows.append([row["label"], name, metric["population"],
                              f"{totals['n_valid']} / {totals['n_eligible']} / {totals['n_expected']}",
                              totals["n_excluded"], totals["n_invalid"], totals["n_no_contact"]])

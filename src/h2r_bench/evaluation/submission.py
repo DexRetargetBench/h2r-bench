@@ -200,12 +200,48 @@ def same_arrays(a, b):
             for k in x.files)
 
 
+def recorded_requests(run, semantics):
+    """The controller requests of a run, in order: its start, then one step per control step.
+
+    A run records the start's binding and requirements in run.json and each episode's initial pose and applied
+    commands in `controls.npz`: no file for a rejected initial pose and NaN for a rejected command, both sent
+    again as an invalid one. A run in the earlier format recorded the requests themselves in `events.jsonl`.
+    `semantics` are the robot semantics of the run's task.
+    """
+    import h2r_io
+    import numpy as np
+    from h2r_io.arrays import read_arrays
+
+    run = Path(run)
+    if (run / "events.jsonl").is_file():
+        with open(run / "events.jsonl") as events:
+            yield from (json.loads(line) for line in events)
+        return
+    recorded = json.loads((run / "run.json").read_text())
+    layout = h2r_io.joint_layout(semantics)
+
+    def named(row):
+        if not np.isfinite(row).all():
+            return {}
+        return {name: row[q].tolist() if q.stop - q.start > 1 else float(row[q.start]) for name, (q, _) in layout.items()}
+
+    ids = [f"seed-{seed}" for seed in recorded["seeds"]]
+    controls = {i: read_arrays(run / i / "controls.npz") for i in ids if (run / i / "controls.npz").is_file()}
+    yield {"type": "start", "task_id": recorded["task_id"], "binding": recorded["binding"],
+           "requirements": recorded["requirements"],
+           "initial_robot": {i: named(controls[i]["initial"]) if i in controls else {} for i in ids}}
+    commands = {i: dict(zip(c["tick"].tolist(), c["targets"])) for i, c in controls.items()}
+    for tick in sorted({t for c in commands.values() for t in c}):
+        yield {"type": "step", "commands": {i: {"tick": tick, "joint_targets": named(c[tick])}
+                                            for i, c in commands.items() if tick in c}}
+
+
 def replay_run(run, task, spec, output, *, timeout_s=600.0):
     """Re-run a MuJoCo rollout with the controller requests it recorded and compare its states.
 
-    The server runs the bench's default condition on the run's seeds; the requests in `events.jsonl` are sent in
-    order, each answered by the frames the recorded controller saw. Returns None when every seed's
-    `physical.npz` is identical, else what differs.
+    The server runs the bench's default condition on the run's seeds; the recorded requests
+    (`recorded_requests`) are sent in order, each answered by the frames the recorded controller saw. Returns
+    None when every seed's `physical.npz` is identical, else what differs.
     """
     import sys
     import time
@@ -216,7 +252,8 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
     from .task import load_task
 
     recorded = json.loads((run / "run.json").read_text())
-    nominal = load_task(task)[1]["dt_s"]
+    view = load_task(task)[1]
+    nominal = view["dt_s"]
     overrides = [f"task={task}", f"spec={spec}", "mode=sim", "backend=mujoco", f"output={output}",
                  f"seeds=[{','.join(str(s) for s in recorded['seeds'])}]", "video.enabled=false",
                  f"training_seed={'null' if recorded.get('training_seed') is None else recorded['training_seed']}",
@@ -238,12 +275,11 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
                 stream.connect(str(socket_path))
                 receive(stream)  # hello
                 frames = None
-                with open(run / "events.jsonl") as events:
-                    for line in events:
-                        if frames is not None and frames.get("done"):
-                            return "the replay ended before the recorded requests"
-                        send(stream, json.loads(line))
-                        frames = receive(stream)
+                for request in recorded_requests(run, view["semantics"]):
+                    if frames is not None and frames.get("done"):
+                        return "the replay ended before the recorded requests"
+                    send(stream, request)
+                    frames = receive(stream)
                 if frames is None or not frames.get("done"):
                     return "the recorded requests ended before the episodes"
         except (OSError, EOFError, ValueError) as error:

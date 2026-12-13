@@ -15,6 +15,7 @@ import numpy as np
 from omegaconf import OmegaConf
 
 import h2r_io
+from h2r_io.arrays import write_arrays
 from h2r_io.files import content_hash, write_json
 
 from .protocol import PROTOCOL, fields
@@ -32,14 +33,9 @@ from .layout import bench_source
 from .recording import FLOAT32_CLOCK, FORMAT, RECORD_HZ, physics_time_grid
 
 
-def write_npz(path, arrays):
-    temporary = path.with_name(f".{path.name}.tmp")
-    try:
-        with temporary.open("wb") as stream:
-            np.savez_compressed(stream, **arrays)
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
+CONTROLS_FILE = "controls.npz"
+# Record arrays kept at full precision: the clock read back from the simulator.
+EXACT_RECORD_ARRAYS = ("physics_time_s",)
 
 
 def seed_stream(seed, name):
@@ -143,6 +139,10 @@ class Episodes:
         self.results = [None] * len(seeds)
         self.last_valid = np.full(len(seeds), -1)  # Last physics tick that passed the checks.
         self.records = [[] for _ in seeds]
+        # Each episode's initial pose and the controller's commands as applied (float32 q-layout rows; NaN for
+        # a rejected command); written to controls.npz. A rejected initial pose leaves no file.
+        self.commands = [[] for _ in seeds]
+        self.initial_inputs = [None] * len(seeds)
         # Scoring-only forces: one row per integrated physics interval, whatever the controller requests.
         self.finger_forces = None
         self.force_rows = [[] for _ in seeds]
@@ -187,7 +187,6 @@ class Episodes:
                 directory = self.output / identity
                 directory.mkdir()
                 self.streams.append((directory / "physical.jsonl").open("x"))
-            self.events = (self.output / "events.jsonl").open("x")
             options = {"workers": evaluation_config["workers"]} if evaluation_config["workers"] else {}
             if simulator == "mjwarp":
                 options["mjwarp_capacity"] = evaluation_config.get("mjwarp_capacity")  # None: evaluate.yaml
@@ -221,7 +220,7 @@ class Episodes:
                 self.physics.configure_disturbance(self.samples, self.disturbance,
                                                    disturbance_ticks(self.disturbance, task["dt_s"]))
             self.manifest["versions"] = self.physics.versions
-            write_json(self.output / "compiled.json", self.physics.compiled)
+            self.manifest["compiled_sha256"] = content_hash(self.physics.compiled)
             # Targets are rows of the q layout: a column per scalar joint, seven (a world pose) per pose joint.
             layout = h2r_io.joint_layout(task["semantics"])
             self.targets = np.zeros((len(seeds), sum(q.stop - q.start for q, _ in layout.values())))
@@ -239,8 +238,8 @@ class Episodes:
             self.manifest["status"] = "awaiting_controller"
             self._summary()
         except Exception as error:
-            if self.physics is not None:
-                write_json(self.output / "compiled.json", self.physics.compiled)
+            if self.physics is not None and getattr(self.physics, "compiled", None) is not None:
+                self.manifest["compiled_sha256"] = content_hash(self.physics.compiled)
             self.fail_remaining("unsupported_backend" if isinstance(error, NotImplementedError) else "setup_error",
                                 f"{type(error).__name__}: {error}")
             self.close()
@@ -326,8 +325,9 @@ class Episodes:
         qpos = []
         for i, identity in enumerate(self.ids):
             try:
+                self.initial_inputs[i] = self.physics.target_input(request["initial_robot"][identity])
                 q = self.physics.initialization(request["initial_robot"][identity], env_index=i)
-                target = self.physics.targets(request["initial_robot"][identity])
+                target = self.physics.normalized_targets(self.initial_inputs[i])
             except (InitialCollisionError, ValueError) as error:
                 if isinstance(error, InitialCollisionError):
                     self.finish(i, "initial_collision", str(error), initialization_collision=error.diagnostics,
@@ -342,12 +342,12 @@ class Episodes:
             # The initial pose is the first target of position joints; velocity joints start at rest.
             self.targets[i] = np.where(self.velocity, 0.0, target)
         self.manifest["binding"] = request["binding"]
+        self.manifest["requirements"] = requirements
         self.manifest["status"] = "finished" if all(self.done) else "running"
         self.started = True
-        self._event(request)
         try:
             self.physics.initialize(qpos)
-            write_json(self.output / "compiled.json", self.physics.compiled)
+            self.manifest["compiled_sha256"] = content_hash(self.physics.compiled)
             self.applied_targets = self.physics.effective_targets(self.targets)
             # A base with velocity and acceleration limits follows a reference towards its target.
             self.base_profile = BaseProfile.from_task(self.task, self.applied_targets, self.task["dt_s"])
@@ -361,10 +361,6 @@ class Episodes:
             self.fail_remaining("physics_error", f"{type(error).__name__}: {error}")
         self._summary()
         return self.frames()
-
-    def _event(self, event):
-        self.events.write(json.dumps(event, allow_nan=False) + "\n")
-        self.events.flush()
 
     def step(self, request):
         if isinstance(request, dict) and request.get("type") == "start":
@@ -380,15 +376,18 @@ class Episodes:
             if type(command["tick"]) is not int or command["tick"] != self.tick:
                 raise ValueError(f"Stale or out-of-order control tick: step.commands.{identity}.tick is "
                                  f"{command['tick']!r}, the current tick is {self.tick}")
-        self._event(request)
         self.control_steps += 1
         for i, identity in enumerate(self.ids):
             if not self.done[i]:
                 try:
-                    self.targets[i] = self.physics.targets(request["commands"][identity]["joint_targets"])
+                    command = self.physics.target_input(request["commands"][identity]["joint_targets"])
+                    self.targets[i] = self.physics.normalized_targets(command)
                     self.action_queues[i].submit(self.physics.effective_targets(self.targets[i]), self.tick)
                 except ValueError as error:
+                    self.commands[i].append((self.tick, np.full(self.targets.shape[1], np.nan)))
                     self.finish(i, "invalid_control", str(error), _write_summary=False)
+                else:
+                    self.commands[i].append((self.tick, command))
         started = time.monotonic()
         try:
             ticks = min(self.control_ticks, self.task["end_tick"] - self.tick)
@@ -553,35 +552,38 @@ class Episodes:
         directory = self.output / self.ids[i]
         if directory.exists():
             sample = self.samples[i]
-            # Disturbance segments actually applied; none when the world failed before configuring them.
             physics = self.physics
-            disturbance = (physics.disturbance_record(i)
-                           if physics is not None and physics.disturbance is not None else None)
-            write_json(directory / "randomization.json", {
-                "sample_id": sample.identity, "task_id": sample.task_id, "seed": sample.seed,
-                "dr_config_sha256": self.dr["sha256"], "observation_lag_s": sample.observation_lags(),
-                "observation_bias": sample.observation_biases(self.task),
-                "action_delays": self.action_queues[i].records if self.action_queues is not None else [],
-                "force_events": physics.force_events[i] if physics is not None and physics.samples is not None else [],
-                "physics_parameters": "../effective_physics.npz" if (self.output / "effective_physics.npz").is_file() else None,
-                "physics_row": i,
-                "disturbance": "disturbance.npz" if disturbance is not None else None})
-            if disturbance is not None:
-                write_npz(directory / "disturbance.npz", disturbance)
+            if self.dr["enabled"]:
+                write_json(directory / "randomization.json", {
+                    "sample_id": sample.identity, "task_id": sample.task_id, "seed": sample.seed,
+                    "dr_config_sha256": self.dr["sha256"], "observation_lag_s": sample.observation_lags(),
+                    "observation_bias": sample.observation_biases(self.task),
+                    "action_delays": self.action_queues[i].records if self.action_queues is not None else [],
+                    "force_events": physics.force_events[i] if physics is not None and physics.samples is not None else [],
+                    "physics_parameters": "../effective_physics.npz" if (self.output / "effective_physics.npz").is_file() else None,
+                    "physics_row": i})
             if records:
-                write_npz(directory / "physical.npz",
-                          {key: np.asarray([row[key] for row in records]) for key in records[0]})
+                write_arrays(directory / "physical.npz",
+                             {key: np.asarray([row[key] for row in records]) for key in records[0]},
+                             exact=EXACT_RECORD_ARRAYS)
                 # The JSONL stream only protects the frames of a run that dies before this point; once the NPZ
                 # holds the same frames it is a duplicate.
                 self.streams[i].close()
                 (directory / "physical.jsonl").unlink()
             if self.finger_forces is not None:
                 rows = self.force_rows[i]
-                write_npz(directory / FINGER_FORCES_FILE, {
+                write_arrays(directory / FINGER_FORCES_FILE, {
                     "solve_tick": np.arange(len(rows), dtype=np.int64),
                     "normal_force_n": np.asarray(rows, dtype=np.float64).reshape(len(rows), len(self.finger_forces.regions)),
                     "regions": np.array(self.finger_forces.regions), "target_bodies": np.array(self.finger_forces.targets),
                     "dt_s": np.array(self.task["dt_s"]), "error": np.array(self.force_error or "")})
+            if self.initial_inputs[i] is not None:
+                commands = self.commands[i]
+                write_arrays(directory / CONTROLS_FILE, {
+                    "initial": self.initial_inputs[i],
+                    "tick": np.asarray([tick for tick, _ in commands], dtype=np.int64),
+                    "targets": np.asarray([row for _, row in commands], dtype=float).reshape(
+                        len(commands), self.targets.shape[1])})
             write_json(directory / "result.json", result)
         if all(self.done):
             self.manifest["status"] = "finished"
@@ -603,8 +605,6 @@ class Episodes:
         except BaseException as exc:
             error = exc
         streams = [*self.streams, *self.observation_streams.values()]
-        if hasattr(self, "events"):
-            streams.append(self.events)
         for stream in streams:
             try:
                 stream.close()

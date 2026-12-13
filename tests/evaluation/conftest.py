@@ -37,9 +37,15 @@ class FakePhysics:
         self.force_events = [[] for _ in range(count)]
 
     def targets(self, value):
+        return self.normalized_targets(self.target_input(value))
+
+    def target_input(self, value):
         if set(value) != set(self.names):
             raise ValueError("Wrong joint set")
-        return np.array([value[n] for n in self.names])
+        return np.array([value[n] for n in self.names], dtype=float).astype(np.float32).astype(float)
+
+    def normalized_targets(self, values):
+        return np.array(values, dtype=float)
 
     def initialization(self, value, env_index=0):
         return self.targets(value)

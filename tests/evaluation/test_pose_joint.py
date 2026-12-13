@@ -12,7 +12,9 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
+from h2r_io.files import content_hash
 from h2r_bench.evaluation.randomization import Samples, default_dr, resolve_disturbance, resolve_dr
+from h2r_bench.evaluation.recording import read_record_arrays
 
 mujoco = pytest.importorskip("mujoco")
 pytest.importorskip("unisim")
@@ -128,14 +130,16 @@ def test_a_pose_target_moves_the_wrist_to_its_world_pose(pose_task, tmp_path, ba
     force = np.array(second["actuator_force"][:6])
     # The last solve's servo output: a world force towards the target and a body-frame torque about +z.
     assert force[0] > 0 and force[1] < 0 and force[5] > 0
-    with np.load(e.output / "seed-11/physical.npz") as record:
-        robot_q, wrist = record["robot_q"], record["wrist_right_pose_wxyz"]
+    record = read_record_arrays(e.output / "seed-11/physical.npz")
+    robot_q, wrist = record["robot_q"], record["wrist_right_pose_wxyz"]
     assert robot_q.shape[1] == 8
     np.testing.assert_allclose(robot_q[:, :7], wrist, atol=1e-6)  # The joint's position is the wrist pose.
     np.testing.assert_allclose(robot_q[-1, :3], [1.1, -.05, 1.02], atol=2e-3)
     reached = Rotation.from_quat(robot_q[-1, 3:7], scalar_first=True)
     assert (reached.inv() * goal).magnitude() < .02
-    compiled = json.loads((e.output / "compiled.json").read_text())
+    # The run records the hash of the compiled model's description.
+    compiled = e.physics.compiled
+    assert json.loads((e.output / "run.json").read_text())["compiled_sha256"] == content_hash(compiled)
     assert compiled["pose_servos"]["servos"]["wrist"] == {"body": "carriage", **GAINS}
 
 
@@ -228,7 +232,7 @@ def test_gain_and_armature_dr_set_each_worlds_servo_and_carriage(pose_task, tmp_
     assert np.all(mass[:, carriage] != 1) and np.all(inertia[:, carriage] != .05)
     others = np.arange(model.nbody) != carriage
     np.testing.assert_array_equal(mass[:, others], np.broadcast_to(model.body_mass[others], mass[:, others].shape))
-    compiled = json.loads((e.output / "compiled.json").read_text())["randomization"]
+    compiled = e.physics.compiled["randomization"]
     assert compiled["verified"] and compiled["pose_servo_gains"]["verified"]
 
 

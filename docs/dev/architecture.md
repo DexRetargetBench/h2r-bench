@@ -40,7 +40,7 @@ evaluate-server          task + method controller (socket) -> rollout records
 evaluate-suite           suite + method -> declared set, one evaluate-server per case (in parallel), report
 import-method-rollout    method's own-simulator rollout -> method-sim rollout
 score-evaluation         spec + records -> per-trajectory scores
-summarize-evaluations    evaluation set -> summary.json, results.md
+summarize-evaluations    evaluation set -> summary.json, episodes.jsonl.gz, results.md
 create-release, add-to-release, freeze-release    reports -> release
 export-leaderboard       frozen release -> project page leaderboard data (JSON)
 pack-submission          frozen release + cell rollouts + build records -> submission package (.tar.gz)

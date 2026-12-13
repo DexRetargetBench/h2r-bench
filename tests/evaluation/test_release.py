@@ -9,6 +9,7 @@ from h2r_bench.evaluation.conditions import method_sim_condition
 from h2r_bench.evaluation.release import (add_to_release, derive_release, freeze_release, load_release, progress,
                                           relative_path, status_lines, target_cells, targeted)
 from h2r_bench.evaluation.visualization.results_server import ResultsStore
+from h2r_bench.evaluation.reporting import read_report
 import test_comparison
 
 CONDITION, report_factory = test_comparison.CONDITION, test_comparison.report_factory  # A shared fixture.
@@ -84,7 +85,7 @@ def test_replacement_needs_a_reason_and_frozen_releases_refuse_changes(report_fa
     with pytest.raises(ValueError, match="target cells are empty"):
         freeze_release(release)
     frozen = freeze_release(release, allow_incomplete=True)
-    report = json.loads((frozen / "summary.json").read_text())
+    report = read_report(frozen / "summary.json")
     assert report["groups"][0]["n_success"] == 0  # The replacement, not the first selection.
     assert len(report["comparison"]["release"]["missing_cells"]) == 3
     with pytest.raises(ValueError, match="frozen"):
@@ -107,7 +108,7 @@ def test_release_compares_variants_of_the_same_method(report_factory, tmp_path):
         assert len(added) == 1 and not rejected
     _, _, current = load_release(release)
     assert {key[2] for key in current} == set(columns)
-    report = json.loads((freeze_release(release, allow_incomplete=True) / "summary.json").read_text())
+    report = read_report(freeze_release(release, allow_incomplete=True) / "summary.json")
     assert len(report["groups"]) == 2
     assert {group["method"] for group in report["groups"]} == {"method-a"}
 
@@ -254,7 +255,7 @@ def test_methods_without_training_fill_a_release_end_to_end(report_factory, tmp_
     shown, = index["results"]
     assert shown["training_seed"] is None and not index["release"]["issues"]
     assert store.aggregate({"sets": {"all": [shown["id"]]}, "release": "paper"})["all"]["n_success"] == 1
-    frozen = json.loads((freeze_release(release, allow_incomplete=True) / "summary.json").read_text())
+    frozen = read_report(freeze_release(release, allow_incomplete=True) / "summary.json")
     assert frozen["groups"][0]["training_seed"] is None
     assert "training seed none" in (release / "frozen/results.md").read_text()
 

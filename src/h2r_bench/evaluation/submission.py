@@ -28,6 +28,7 @@ from h2r_io.files import write_json
 from .conditions import METHOD_SIM
 from .layout import bench_source, directory_name, utc_now
 from .release import is_frozen, load_release, report_of, target_cells
+from .reporting import EPISODES_FILE, SCORING_FILES, read_report
 
 FORMAT = "h2r-submission-v1"
 MANIFEST = "submission.json"
@@ -109,7 +110,7 @@ def pack_submission(release, output):
             files[item] = item
     for cell in cells:
         files[cell["manifest"]] = cell["manifest"]
-        for name in ("summary.json", "results.md"):
+        for name in ("summary.json", EPISODES_FILE, "results.md"):
             if (cell["report"] / name).is_file():
                 files[cell["report"] / name] = cell["report"] / name
         for item in run_files(cell["run"]):
@@ -309,7 +310,6 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     import h2r_io
 
     from .aggregate import summarize_set
-    from .reporting import SCORING_FILES
     from .scoring import code_hashes
     from .specification import compose_config, prepare_spec
     from .task import load_task
@@ -412,11 +412,11 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
 
     # Re-score the cells and compare every episode with the reports the release took them from.
     rescored = summarize_set(evaluation_set, work / "report")
-    report = json.loads((rescored / "summary.json").read_text())
+    report = read_report(rescored / "summary.json")
     original = {}
     scoring = set()
     for report_path in {cell["report"] for cell in cells}:
-        source = json.loads((report_path / "summary.json").read_text())
+        source = read_report(report_path / "summary.json")
         scoring.add(tuple((source.get("code_hashes") or {}).get(k) for k in SCORING_FILES))
         original.update(episode_metrics(source))
     current = tuple(code_hashes().get(k) for k in SCORING_FILES)

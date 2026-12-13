@@ -183,6 +183,22 @@ def summarize_trajectories(rows):
                                  for s in per_seed]}
 
 
+def summarize_case(rows):
+    """`summarize_trajectories` of one case, without copies of what the report's episodes hold.
+
+    A case has one trajectory per seed, so its per-seed summaries are its episodes; each metric keeps the
+    totals of its per-seed counts.
+    """
+    summary = summarize_trajectories(rows)
+    del summary["per_seed"]
+    for totals in summary["metrics"].values():
+        for counts in totals.pop("per_seed_counts"):
+            for key, value in counts.items():
+                if key != "seed":
+                    totals[key] = totals.get(key, 0) + value
+    return summary
+
+
 def method_rollout_summary(run):
     """What a method reported with its own-simulator rollout: its simulator, success rule and verdicts."""
     record = run.get("method_rollout")
@@ -245,7 +261,7 @@ def summarize_group(rows, sources):
         resources = {**sequence_resources([sources[key] for key in input_ids]), "executed": executed(records)}
         sequences.append({"case_id": case, "label": sources[input_ids[0]]["label"], "input_ids": input_ids,
                           "resources": resources,
-                          **with_efficiency(summarize_trajectories(records), [resources])})
+                          **with_efficiency(summarize_case(records), [resources])})
     return {"sequences": sequences, "n_sequences": len(sequences), "resources": group_resources(sequences),
             **with_efficiency(summarize_trajectories(rows), [sequence["resources"] for sequence in sequences])}
 

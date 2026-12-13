@@ -17,6 +17,7 @@ from h2r_bench.evaluation.recording import FLOAT32_CLOCK
 from h2r_bench.evaluation.scoring import Scorer, score_run
 import h2r_bench.evaluation.specification as specification_module
 from h2r_bench.evaluation.specification import compose_config, keypoint_binding, load_spec, prepare_spec
+from h2r_bench.evaluation.reporting import read_report
 from h2r_io.files import sha256, write_json
 
 
@@ -156,7 +157,7 @@ def test_initial_collision_failure_reaches_scores_and_summary(scoring_case, tmp_
          "simulator": "mujoco", "group": "main", **CONDITION}]}
     write_json(tmp_path / "set.json", declaration)
     output = summarize_set(tmp_path / "set.json", tmp_path / "summary")
-    summary = json.loads((output / "summary.json").read_text())
+    summary = read_report(output / "summary.json")
     failed = next(e for e in summary["episodes"] if e["seed"] == 11)
     assert failed["initialization_collision"] == diagnostics and failed["failure_detail"] == detail
     assert summary["groups"][0]["n_expected"] == 2 and summary["groups"][0]["n_success"] == 0
@@ -357,7 +358,7 @@ def test_declared_missing_runs_seed_first_and_pairing(scoring_case, tmp_path):
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    summaries = json.loads((output / "summary.json").read_text())["groups"]
+    summaries = read_report(output / "summary.json")["groups"]
     fixture = next(s for s in summaries if s["method"] == "fixture")
     assert fixture["metrics"]["success_rate_pct"]["mean"] == 50
     assert fixture["metrics"]["success_rate_pct"]["std"] == pytest.approx(np.sqrt(5000))
@@ -372,9 +373,16 @@ def test_declared_missing_runs_seed_first_and_pairing(scoring_case, tmp_path):
     assert absent["metrics"]["add_auc_10_success_pct"]["status"] == "no_successful_trajectories"
     assert absent["metrics"]["add_auc_10_all_pct"]["mean"] == 0
     assert absent["metrics"]["add_auc_10_all_pct"]["status"] == "valid"
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     assert len(report["episodes"]) == 4
-    assert fixture["sequences"][0]["metrics"] == fixture["metrics"]
+    # The only case of the group has the group's metrics; where the group lists the counts of each seed, the
+    # case holds their totals, and its per-seed summaries are its episodes.
+    case = fixture["sequences"][0]
+    assert "per_seed" not in case and "per_seed" in fixture
+    for name, metric in fixture["metrics"].items():
+        counts = metric.get("per_seed_counts", [])
+        totals = {key: sum(c[key] for c in counts) for key in (counts[0] if counts else {}) if key != "seed"}
+        assert case["metrics"][name] == {**{k: v for k, v in metric.items() if k != "per_seed_counts"}, **totals}
     assert fixture["n_expected"] == 2 and fixture["n_success"] == 1
     paired = report["paired_jerk"][0]
     assert all(s["n_common"] == 0 for s in paired["per_seed"])
@@ -413,7 +421,7 @@ def test_missing_run_stays_in_declared_condition(scoring_case, tmp_path):
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    groups = json.loads((output / "summary.json").read_text())["groups"]
+    groups = read_report(output / "summary.json")["groups"]
     assert len(groups) == 1 and groups[0]["n_expected"] == 2
     assert groups[0]["metrics"]["success_rate_pct"]["mean"] == 50
     entries[1].pop("evaluation_mode")
@@ -453,7 +461,7 @@ def test_training_seeds_stay_separate_with_missing_trajectories(scoring_case, tm
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     assert len(report["episodes"]) == 6
     assert [(g["method"], g["training_seed"]) for g in report["groups"]] == [
         ("fixture", 42), ("absent", 43), ("fixture", 43)]
@@ -490,7 +498,7 @@ def test_mode_dr_physics_step_and_initialization_rule_are_separate_groups(scorin
                                                ("dr", spec, tmp_path / "dr"), ("strict", spec, tmp_path / "strict"))]
     manifest = tmp_path / "conditions.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
-    report = json.loads((summarize_set(manifest, tmp_path / "report") / "summary.json").read_text())
+    report = read_report(summarize_set(manifest, tmp_path / "report") / "summary.json")
     # One group name and one task, but four evaluation conditions: no two methods are compared.
     groups = {g["method"]: g for g in report["groups"]}
     assert {m: (g["evaluation_mode"], g["dt_s"], g["initialization"]["max_penetration_m"])
@@ -534,7 +542,7 @@ def test_inactive_dr_changes_keep_methods_in_one_comparison(scoring_case, tmp_pa
     manifest = tmp_path / "inactive-dr.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     report = summarize_set(manifest, tmp_path / "inactive-dr-report")
-    paired = json.loads((report / "summary.json").read_text())["paired_jerk"]
+    paired = read_report(report / "summary.json")["paired_jerk"]
     assert len(paired) == 1 and paired[0]["methods"] == ["first", "second"]
     assert paired[0]["dr_enabled"] is None and paired[0]["has_nonzero_randomization"] is False
 
@@ -588,14 +596,14 @@ def test_batch_cli_scoring_and_saved_manifest_replay(scoring_case, tmp_path, mon
     write_json(manifest_path, manifest)
     report = invoke("summarize-evaluations", "--batch", batch)
     assert report.parent == batch / "reports"
-    original = json.loads((report / "summary.json").read_text())
+    original = read_report(report / "summary.json")
     copied = original["evaluation_set"]
     for key, expected in (("run", saved_run), ("spec", spec), ("task", task)):
         assert (report / copied["entries"][0][key]).resolve() == expected
     assert json.loads(manifest_path.read_text()) == manifest
     repeat = invoke("summarize-evaluations", "--evaluation-set", report / "summary.json", "--batch", batch)
     assert repeat != report
-    repeated = json.loads((repeat / "summary.json").read_text())
+    repeated = read_report(repeat / "summary.json")
     assert repeated["groups"] == original["groups"]
     assert repeated["episodes"] == original["episodes"]
 
@@ -610,7 +618,7 @@ def test_checkpoint_identity_and_no_filename_inference(scoring_case, tmp_path):
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": [entry]})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     assert report["inputs"][0]["checkpoint"]["iteration"] is None
     assert report["groups"][0]["iteration"] is None
     assert report["inputs"][0]["run_sha256"] == sha256(run / "run.json")
@@ -648,7 +656,7 @@ def test_build_and_controller_time_reach_the_summary_beside_the_scores(scoring_c
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": [entry]})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     source = report["inputs"][0]
     assert source["checkpoint"]["sha256"] == sha256(checkpoint)
     assert (output / source["build_record"]).resolve() == record
@@ -668,7 +676,7 @@ def test_build_and_controller_time_reach_the_summary_beside_the_scores(scoring_c
         assert (ratio["status"], ratio["population"], ratio["std"]) == ("valid", "all_input", None)
         assert ratio["mean"] == pytest.approx(630. / human)
     # The snapshot keeps the record relative to the report and replays the same resources.
-    repeat = json.loads((summarize_set(output / "summary.json", tmp_path / "repeat") / "summary.json").read_text())
+    repeat = read_report(summarize_set(output / "summary.json", tmp_path / "repeat") / "summary.json")
     assert repeat["groups"] == report["groups"] and repeat["inputs"][0]["resources"] == source["resources"]
     # A record whose latest product is another checkpoint is not this checkpoint's build.
     with record.open("a") as stream:
@@ -705,7 +713,7 @@ def test_a_shared_build_reaches_each_case_and_counts_once(scoring_case, tmp_path
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     builds = [s["resources"]["build"] for s in report["inputs"]]
     assert [b["wall_s"] for b in builds] == [614., 634.]
     assert all(b["verification"] == "checkpoint_sha256" and b["stages"]["train"]["shared"]["n_cases"] == 2

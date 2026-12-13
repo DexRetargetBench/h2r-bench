@@ -1,10 +1,8 @@
-import json
-
 import pytest
 
 from h2r_bench.evaluation.aggregate import summarize_metrics, summarize_set
 from h2r_bench.evaluation.metrics import UNITS, metric
-from h2r_bench.evaluation.reporting import metric_text
+from h2r_bench.evaluation.reporting import metric_text, read_report
 from h2r_io.files import write_json
 import test_scoring
 
@@ -36,12 +34,12 @@ def test_missing_runs_are_listed_and_pairs_need_two_methods(scoring_case, tmp_pa
     _, spec, run, _, _ = scoring_case
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": [entry(spec, run)]})
-    alone = json.loads((summarize_set(manifest, tmp_path / "alone") / "summary.json").read_text())
+    alone = read_report(summarize_set(manifest, tmp_path / "alone") / "summary.json")
     assert alone["paired_jerk"] == alone["paired_acceleration"] == alone["paired_contact"] == []
     write_json(manifest, {"format": "h2r-evaluation-set-v1",
                           "entries": [entry(spec, run), entry(spec, tmp_path / "never-ran", method="absent")]})
     output = summarize_set(manifest, tmp_path / "report")
-    assert [pair["methods"] for pair in json.loads((output / "summary.json").read_text())["paired_jerk"]] == [
+    assert [pair["methods"] for pair in read_report(output / "summary.json")["paired_jerk"]] == [
         ["absent", "fixture"]]
     text = (output / "results.md").read_text()
     section = text[text.index("## Missing or invalid runs"):]

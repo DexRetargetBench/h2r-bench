@@ -264,7 +264,52 @@ def group_name(group):
     return f"group {group[0]} ({group[3]}, training seed {seed_name(group[5])})"
 
 
-def summarize_set(manifest_path, output):
+def _score_entries(entries, manifest_path):
+    """Score consecutive entries of an evaluation set: per entry (scorer key, scorer, {seed: episode row}).
+
+    Consecutive entries of one specification and task share a scorer; its expanded surface grid is released when
+    the specification changes and after the last entry. An exception raised for an entry takes its place in
+    the result, for the caller to raise with the entry named.
+    """
+    scored, key, scorer = [], None, None
+    for entry in entries:
+        try:
+            spec, run_path, task = ((manifest_path.parent / entry[name]).resolve() if name in entry else None
+                                    for name in ("spec", "run", "task"))
+            if (spec, task) != key:
+                if scorer is not None:
+                    scorer.release_surface_reference()
+                key = scorer = None  # No scorer to share if this one cannot be built.
+                key, scorer = (spec, task), Scorer(spec, task)
+            run, error = scorer.run_metadata(run_path)
+            rows = {seed: scorer.episode(run_path, seed, run=run, run_error=error)[0] for seed in entry["seeds"]}
+            scored.append((key, scorer, rows))
+        except Exception as error:  # noqa: BLE001 - raised by the caller at this entry
+            scored.append(error)
+    if scorer is not None:
+        scorer.release_surface_reference()
+    return scored
+
+
+def _scored(entries, manifest_path, workers):
+    """`_score_entries` of all entries, in order, split among `workers` processes (in this process when 1)."""
+    if workers == 1 or len(entries) < 2:
+        return _score_entries(entries, manifest_path)
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+
+    chunks = [entries[i:i + 4] for i in range(0, len(entries), 4)]
+    with ProcessPoolExecutor(max_workers=min(workers, len(chunks))) as pool:
+        return [item for chunk in pool.map(partial(_score_entries, manifest_path=manifest_path), chunks)
+                for item in chunk]
+
+
+def summarize_set(manifest_path, output, *, workers=None):
+    """Score every declared trajectory and write the report to `output`.
+
+    The trajectories are scored in `workers` processes (default: the CPU count); the checks across entries and
+    the aggregation run in this process.
+    """
     manifest_path, output = Path(manifest_path).resolve(), Path(output).resolve()
     manifest = read_evaluation_set(manifest_path)
     if output.exists():
@@ -273,6 +318,18 @@ def summarize_set(manifest_path, output):
     conditions = {}
     sample_ids = {}
     scorers = {}
+    for entry in manifest["entries"]:
+        if not {"method", "spec", "run", "seeds", "simulator", "group"} <= entry.keys():
+            raise ValueError(f"Run {entry.get('run')}: entries require method, spec, run, seeds, simulator and group")
+    episode_rows = []
+    for entry, scored in zip(manifest["entries"],
+                             _scored(manifest["entries"], manifest_path, workers or os.cpu_count() or 1)):
+        if isinstance(scored, Exception):
+            with located(entry):
+                raise scored
+        key, scorer, rows = scored
+        scorers.setdefault(key, scorer)
+        episode_rows.append(rows)
     artifacts = defaultdict(dict)  # (method, variant, case, training seed) -> group -> hashes of the deployed artifact
     for entry in manifest["entries"]:
         with located(entry):
@@ -308,11 +365,7 @@ def summarize_set(manifest_path, output):
                       "maximum_errors", "physical_frame_coverage", "auc_frame_coverage", "n_physics_frames",
                       "n_expected_physics_frames", "n_frames", "wrist_pose_source", "metric_binding", "source", "input_files",
                       "contact")
-    previous_scorer = None
     for i, (entry, paths, scorer, run, error, group, case) in enumerate(prepared):
-        if previous_scorer is not None and previous_scorer is not scorer:
-            previous_scorer.release_surface_reference()
-        previous_scorer = scorer
         spec = scorer.spec
         relocated = {key: os.path.relpath(path, output) for key, path in paths.items()}
         relocated["task"] = os.path.relpath(scorer.task_path, output)
@@ -342,7 +395,7 @@ def summarize_set(manifest_path, output):
                                    "human_s": human[case]}
         inputs.append(source)
         for seed in entry["seeds"]:
-            row, _ = scorer.episode(paths["run"], seed, run=run, run_error=error)
+            row = dict(episode_rows[i][seed])
             row.update(method=entry["method"], case_id=case, group=entry["group"],
                        evaluation_simulator=entry["simulator"], training_seed=entry.get("training_seed"), input_id=source["id"])
             record = {k: row[k] for k in episode_fields if k in row}
@@ -408,8 +461,6 @@ def summarize_set(manifest_path, output):
 def prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, cases, unique, cohorts, artifacts,
                   sample_ids):
     """Check one declared entry against its run and the rest of the set; record its group, case and seeds."""
-    if not {"method", "spec", "run", "seeds", "simulator", "group"} <= entry.keys():
-        raise ValueError("Entries require method, spec, run, seeds, simulator and group")
     # A method's own-simulator rollout: scored like the others, compared only with the same method.
     self_reported = entry.get("evaluation_mode") == METHOD_SIM
     simulators = {"method"} if self_reported else set(BACKENDS)

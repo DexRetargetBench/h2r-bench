@@ -342,7 +342,9 @@ def test_summarize_releases_surface_grid_when_switching_specs(scoring_case, tmp_
         return result
 
     monkeypatch.setattr(scoring_module, "prepare_reference", track_reference)
-    summarize_set(manifest, tmp_path / "report")
+    # In one process: consecutive entries of one specification share its grid (worker processes free theirs
+    # after every entry).
+    summarize_set(manifest, tmp_path / "report", workers=1)
     assert len(references) == 3
 
 

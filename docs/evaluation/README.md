@@ -67,7 +67,7 @@ Commands run in the bench environment ([README](../../README.md)); methods keep 
 - `--method` must equal the method identity the client reports at start.
 - `--seeds` defaults to 0-9. A deterministic method may use `--method-sim-trajectories 1`.
 - The evaluation condition comes from [evaluate.yaml](../../conf/evaluation/evaluate.yaml) plus repeatable `--override KEY=VALUE`. Pass the same overrides to `evaluate-server` and `import-method-rollout`. Given the `batch=` and `name=` of a declared run, `evaluate-server` refuses a backend, seeds, training seed, condition or client method that differs from the declaration.
-- Names are never reused: a rerun needs a new batch, or a new `--run-prefix` and `name`.
+- Names are never reused: a rerun needs a new batch, or a new `--run-prefix` and `name`. Only `evaluate-suite --resume` replaces a rollout, and only one whose server did not finish.
 - Task and spec paths may point into other batches, so all methods can share one task and spec.
 - Other options: `--help`.
 
@@ -89,26 +89,22 @@ When the client has finished, the server prints one summary line and the run dir
 ### A whole suite
 
 ```bash
-METHOD=my-method
-h2r-bench declare-evaluation --batch "$BATCH" --suite "$SUITE" \
-  --method "$METHOD" --backend mujoco --modes sim --training-seed 42
-
-# One evaluate-server and one client per case; list-suite prints case_id <TAB> task directory.
-h2r-bench list-suite "$SUITE" | while IFS=$'\t' read -r CASE TASK; do
-  NAME=$(echo "$CASE" | tr '/+' '-_')
-  SOCK=/tmp/h2r-$NAME.sock
-  h2r-bench evaluate-server task="$TASK" spec="$BATCH/inputs/metric-specs/$NAME" \
-    mode=sim backend=mujoco training_seed=42 socket="$SOCK" \
-    batch="$BATCH" name="$METHOD-$NAME-sim" video.enabled=false &
-  until [ -S "$SOCK" ] || ! kill -0 $! 2>/dev/null; do sleep 1; done
-  my_env/bin/python my_client.py --socket "$SOCK" --method "$METHOD" < /dev/null
-  wait
-done
-
-h2r-bench summarize-evaluations --batch "$BATCH"
+BATCH=$(h2r-bench create-evaluation-batch --label my-method-set3)
+h2r-bench evaluate-suite --batch "$BATCH" --suite "$SUITE" --method my-method --training-seed 42 \
+  --jobs 32 --controller-command 'my_env/bin/python my_client.py --socket {socket} --case {case_id} --method {method}'
 ```
 
-`--suite` replaces `--case`, `--task`, `--spec` and `--run-prefix`. Each case's `<name>` is its `case_id` with `/` replaced by `-` and `+` by `_`; metric specs go to `inputs/metric-specs/<name>/` and are shared by all methods, and rollouts are named `<method>-<name>-<mode>`. Your client loads the checkpoint of the case it is given. With the default modes, import each case's own-simulator rollout as `<method>-<name>-method-sim` ([Method rollouts](#method-rollouts-method-sim)).
+`evaluate-suite` declares every case first (so a case that fails still counts), runs one `evaluate-server` per case,
+`--jobs` at a time, and summarizes the batch. The controller command runs once per case; a controller that serves
+many cases at once can instead watch `--socket-dir` (leave out `--controller-command`). `--case`/`--cases-file` try a
+few cases first, and `--override` takes the same condition overrides as `declare-evaluation`. The build
+record options are those of `declare-evaluation`. `--resume` continues an interrupted run: it skips the cases whose
+rollout finished, whatever the result, and runs a rollout whose server did not finish again.
+
+Each case's `<name>` is its `case_id` with `/` replaced by `-` and `+` by `_`; metric specs go to
+`inputs/metric-specs/<name>/` and are shared by all methods, and rollouts are named `<method>-<name>-<mode>`. For
+`method-sim`, declare it with `declare-evaluation --suite --modes method-sim` and import each case's own-simulator
+rollout as `<method>-<name>-method-sim` ([Method rollouts](#method-rollouts-method-sim)).
 
 ## Build time (`time-stage`)
 

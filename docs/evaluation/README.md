@@ -25,8 +25,8 @@ BATCH=$(h2r-bench create-evaluation-batch --label sharpa-box-dev)   # --root sel
 ├── evaluation_set.json        # declared evaluation set: the denominator of the summary
 ├── inputs/tasks/<name>/       # task packages
 ├── inputs/metric-specs/<name>/  # fixed scoring specifications
-├── rollouts/<name>/           # one run: run.json, events, seed-N/
-├── reports/<report_id>/       # summary.json, results.md; score-evaluation: per-seed scores of one run
+├── rollouts/<name>/           # one run: run.json, seed-N/
+├── reports/<report_id>/       # summary.json, episodes.jsonl.gz, results.md; score-evaluation: per-seed scores of one run
 └── logs/
 ```
 
@@ -140,7 +140,7 @@ h2r-bench score-evaluation --run /path/to/rollout --spec /path/to/metric-spec --
 h2r-bench summarize-evaluations --batch "$BATCH"
 ```
 
-`score-evaluation` writes per-seed details of one run into a new `reports/<name>/` (no `summary.json`). `summarize-evaluations` reads `evaluation_set.json` and writes a new report with `summary.json` and `results.md`; runs that are missing or could not be read are listed there and count as failures. A report's `summary.json` can be passed to `--evaluation-set` to score the same set again.
+`score-evaluation` writes per-seed details of one run into a new `reports/<name>/` (no `summary.json`). `summarize-evaluations` reads `evaluation_set.json` and writes a new report with `summary.json`, `episodes.jsonl.gz` (the record of every trajectory, which `summary.json` pins by hash) and `results.md`; runs that are missing or could not be read are listed there and count as failures. A report's `summary.json` can be passed to `--evaluation-set` to score the same set again.
 
 ## Results dashboard
 

@@ -1,5 +1,6 @@
 """Portable result reports and Markdown; no scoring or simulator dependencies."""
 
+import gzip
 import hashlib
 import html
 import json
@@ -9,7 +10,11 @@ from threading import Lock
 from .conditions import METHOD_SIM
 
 
-FORMAT = "h2r-summary-v2"
+FORMAT = "h2r-summary-v3"
+# v3 keeps the episode records in a file next to summary.json and, for the cases of a group, no copies of what
+# the episodes hold; v2 reports, with everything in summary.json, stay readable.
+FORMATS = ("h2r-summary-v2", FORMAT)
+EPISODES_FILE = "episodes.jsonl.gz"
 # Action Quality and Human Hand Fidelity are summarized over every complete rollout, failed or not; the success
 # rates and AUC10-All over every expected trajectory.
 AGGREGATION_POLICY = "auc_all_and_success_v2"
@@ -77,12 +82,29 @@ def file_sha256(path):
     return digest
 
 
+def read_report(path):
+    """A report's summary.json with its episode records, which a v3 report keeps in EPISODES_FILE."""
+    path = Path(path)
+    data = json.loads(path.read_text())
+    stored = data.get("episodes_file") if isinstance(data, dict) else None
+    if stored is not None:
+        episodes = path.with_name(EPISODES_FILE)
+        if file_sha256(episodes) != stored["sha256"]:
+            raise ValueError(f"{episodes} is not the episode file of {path.name}")
+        with gzip.open(episodes, "rt") as lines:
+            data["episodes"] = [json.loads(line) for line in lines]
+    return data
+
+
 def load_scored_report(path):
-    """A summary report as (data, file hash, scoring code hashes); comparisons and releases take only these."""
+    """A summary report as (data, file hash, scoring code hashes); comparisons and releases take only these.
+
+    The hash of summary.json covers the episode records through the hash it holds of their file.
+    """
     path = Path(path)
     digest = file_sha256(path)
-    data = json.loads(path.read_text())
-    if data.get("format") != FORMAT or data.get("aggregation_policy") != AGGREGATION_POLICY:
+    data = read_report(path)
+    if data.get("format") not in FORMATS or data.get("aggregation_policy") != AGGREGATION_POLICY:
         raise ValueError(f"{path}: expected a {FORMAT} report with {AGGREGATION_POLICY}; regenerate it")
     scoring = {k: (data.get("code_hashes") or {}).get(k) for k in SCORING_FILES}
     if any(v is None for v in scoring.values()):
@@ -93,7 +115,7 @@ def load_scored_report(path):
 def read_evaluation_set(path):
     """The embedded snapshot uses paths relative to its containing report."""
     data = json.loads(Path(path).read_text())
-    if data.get("format") == FORMAT:
+    if data.get("format") in FORMATS:
         data = data["evaluation_set"]
     if data.get("format") != "h2r-evaluation-set-v1" or not data.get("entries"):
         raise ValueError(f"Expected a nonempty evaluation set or {FORMAT} report")
@@ -136,12 +158,25 @@ def checkpoint_label(checkpoint):
 
 
 def write_report(report, output):
-    """Publish the discovery file last; never overwrite a saved report."""
+    """Publish the discovery file last; never overwrite a saved report.
+
+    The episode records go to EPISODES_FILE, one JSON line each; summary.json holds the rest and the hash of
+    that file (`read_report` joins them again).
+    """
     output = Path(output)
     markdown = render_markdown(report)
-    payload = json.dumps(report, indent=2, allow_nan=False) + "\n"
+
+    def text(value):
+        return json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n"
+
+    lines = "".join(text(episode) for episode in report["episodes"]).encode()
     output.mkdir(parents=True, exist_ok=False)
     (output / "results.md").write_text(markdown)
+    with open(output / EPISODES_FILE, "wb") as file, gzip.GzipFile("", "wb", fileobj=file, mtime=0) as stream:
+        stream.write(lines)  # no name or time in the header: the same records give the same file
+    stored = {"path": EPISODES_FILE, "sha256": file_sha256(output / EPISODES_FILE), "count": len(report["episodes"])}
+    payload = text({("episodes_file" if key == "episodes" else key): (stored if key == "episodes" else value)
+                    for key, value in report.items() if key != "episodes_file"})
     (output / ".summary.json.tmp").write_text(payload)
     (output / ".summary.json.tmp").replace(output / "summary.json")
     return output
@@ -284,7 +319,8 @@ def method_sim_lines(report):
 
 def seed_totals(metric, keys=("n_valid", "n_eligible", "n_expected", "n_excluded_failed", "n_excluded_incomplete",
                                  "n_invalid", "n_no_contact")):
-    counts = (metric or {}).get("per_seed_counts", [])
+    # A group's metric lists the counts of each seed; a case's metric holds their totals itself.
+    counts = (metric or {}).get("per_seed_counts") or [metric or {}]
     totals = {key: sum(c.get(key, 0) for c in counts) for key in keys}
     # Outside the metric's population: an SR failure, or for Action Quality a rollout that did not run to the end.
     totals["n_excluded"] = totals["n_excluded_failed"] + totals["n_excluded_incomplete"]

@@ -13,6 +13,7 @@ from h2r_bench.evaluation.method_rollout import import_method_rollout
 from h2r_bench.evaluation.recording import read_physical
 from h2r_bench.evaluation.scoring import Scorer
 from h2r_bench.evaluation.specification import compose_config, prepare_spec
+from h2r_bench.evaluation.reporting import read_report
 
 pytest.importorskip("mujoco")
 HANDS = {"right": {"wrist_body": "wrist", "wrist_frame_in_body": [0, 0, .1, 1, 0, 0, 0],
@@ -209,7 +210,7 @@ def test_summary_keeps_each_method_apart_and_ties_the_rollout_to_the_evaluated_a
     manifest = root / "set.json"
     manifest.write_text(json.dumps({"format": "h2r-evaluation-set-v1", "entries": [{**shared, **e} for e in entries]}))
     output = summarize_set(manifest, root / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     groups = {(g["evaluation_mode"], g["method"]): g for g in report["groups"]}
     assert set(groups) == {("sim", "fixture"), ("method-sim", "fixture"), ("method-sim", "other"),
                            ("method-sim", "absent")}
@@ -255,7 +256,7 @@ def test_an_import_takes_the_declared_condition_overrides(case):
     meta = json.loads((run / "run.json").read_text())
     assert meta["initialization"] == {"max_penetration_m": .01} and meta["termination"]["object_deviation_m"] is None
     assert load(run, 0)[1]["reason"] == "target_end"
-    report = json.loads((summarize_set(batch / "evaluation_set.json", root / "report") / "summary.json").read_text())
+    report = read_report(summarize_set(batch / "evaluation_set.json", root / "report") / "summary.json")
     assert report["groups"][0]["n_expected"] == 1
     with pytest.raises(ValueError, match="Only dr"):
         import_method_rollout(rollout, task, spec, root / "other", overrides=["mode=sim"])

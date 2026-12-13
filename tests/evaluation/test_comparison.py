@@ -7,7 +7,7 @@ import pytest
 from h2r_bench.evaluation.aggregate import AGGREGATION_POLICY, summarize_group
 from h2r_bench.evaluation.comparison import build_comparison, compare_evaluations, save_comparison
 from h2r_bench.evaluation.metrics import UNITS
-from h2r_bench.evaluation.reporting import FORMAT, METRIC_GROUPS, checkpoint_metadata, file_sha256
+from h2r_bench.evaluation.reporting import FORMAT, METRIC_GROUPS, checkpoint_metadata, file_sha256, read_report
 from h2r_bench.evaluation.scoring import code_hashes
 from h2r_bench.evaluation.visualization.results_server import ResultsStore
 
@@ -80,13 +80,21 @@ def test_merge_split_batches_deduplicate_and_keep_failure_denominators(report_fa
     assert len(report['episodes']) == 4
     assert [e['seed'] for e in report['episodes']] == [0, 1, 0, 1]
     out = save_comparison(report, tmp_path / 'saved/reports/comparison')
-    assert {p.name for p in out.iterdir()} == {'summary.json', 'results.md'}
-    saved = json.loads((out / 'summary.json').read_text())
+    assert {p.name for p in out.iterdir()} == {'summary.json', 'episodes.jsonl.gz', 'results.md'}
+    saved = read_report(out / 'summary.json')
     assert (out / saved['inputs'][0]['run']).resolve() == Path(report['inputs'][0]['run'])
+    # summary.json holds no episode records itself, only the hash of their file.
+    stored = json.loads((out / 'summary.json').read_text())
+    assert 'episodes' not in stored and stored['episodes_file']['count'] == 4
+    assert [e['seed'] for e in saved['episodes']] == [0, 1, 0, 1]
     text = (out / 'results.md').read_text()
     assert 'Overall' in text and 'box' in text and 'cup' in text and 'Descriptive comparison' in text
     replay = compare_evaluations(out / 'summary.json', tmp_path / 'replayed')
-    assert json.loads((replay / 'summary.json').read_text())['groups'] == report['groups']
+    assert read_report(replay / 'summary.json')['groups'] == report['groups']
+    assert (replay / 'episodes.jsonl.gz').read_bytes() == (out / 'episodes.jsonl.gz').read_bytes()
+    (out / 'episodes.jsonl.gz').write_bytes(b'')
+    with pytest.raises(ValueError, match='not the episode file'):
+        read_report(out / 'summary.json')
 
 
 def test_unequal_repeats_conditions_and_training_seeds_stay_separate(report_factory):
@@ -175,7 +183,7 @@ def test_saved_comparison_keeps_episode_provenance_and_replays(report_factory, t
                                                 'episodes': {'seed-0': {'status': 'complete', 'path': 'seed-0/video.mp4'}}}))
     assert store.video(saved['report_id'], 0).parent.name == 'seed-0'
     replay = compare_evaluations(path.parent.parent.parent / 'evaluation_set.json', tmp_path / 'replay')
-    assert json.loads((replay / 'summary.json').read_text())['groups'] == report['groups']
+    assert read_report(replay / 'summary.json')['groups'] == report['groups']
 
 
 def test_checkpoint_units_have_explicit_sources():

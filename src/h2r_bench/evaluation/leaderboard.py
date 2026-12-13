@@ -11,13 +11,13 @@ Only a frozen release of a released suite version is exported, and by default on
 cases it has. Display information (names, links, tier) is not part of the release and is added on the page side.
 """
 
-import json
 from collections import defaultdict
 from pathlib import Path
 
 from .aggregate import summarize_trajectories, with_efficiency
 from .conditions import METHOD_SIM
 from .release import FROZEN, is_frozen, load_release
+from .reporting import read_report
 
 FORMAT = "h2r-leaderboard-v1"
 # Why a metric has no value, in words for a tooltip.
@@ -58,7 +58,7 @@ def export_leaderboard(release, *, allow_incomplete=False):
     path, spec, _ = load_release(release)
     if not is_frozen(path):
         raise ValueError(f"Release {spec['name']} is not frozen")
-    report = json.loads((Path(path) / FROZEN / "summary.json").read_text())
+    report = read_report(Path(path) / FROZEN / "summary.json")
     missing = [cell for cell in report["comparison"]["release"]["missing_cells"]
                if cell["evaluation_mode"] != METHOD_SIM]
     if missing and not allow_incomplete:

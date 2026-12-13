@@ -2,7 +2,7 @@
 
 A release fixes the suite, methods, training seeds, evaluation seeds and the resolved evaluation
 condition of every mode before any result is added. Each cell (mode × case × method × training seed)
-holds at most one result, taken from an ordinary `h2r-summary-v2` report; adding checks the recorded
+holds at most one result, taken from an ordinary summary report; adding checks the recorded
 condition, task, seeds, metric protocol and scoring code against the release. Selections are an
 append-only log; replacing a filled cell needs an explicit reason. Freezing writes the release's
 comparison report and refuses further changes. Nothing is copied or re-scored.

@@ -320,16 +320,41 @@ def _scored(entries, manifest_path, workers):
                 for item in chunk]
 
 
-def summarize_set(manifest_path, output, *, workers=None):
+def _split_entries(entries, split_suite):
+    """The entries with each group divided by the train/test split of `split_suite`, and the split's record."""
+    import h2r_io
+    from h2r_io.files import content_hash
+
+    from ..suite import suite_split
+
+    suite = h2r_io.load_suite(split_suite)
+    split = suite_split(suite)
+    if split is None:
+        raise ValueError(f"Suite {suite.path} has no train/test split")
+    divided = []
+    for entry in entries:
+        if entry.get("case_id") not in split["cases"]:
+            raise ValueError(f"Case {entry.get('case_id')} of run {entry.get('run')} is not in suite {suite.path}")
+        divided.append({**entry, "group": f"{split['cases'][entry['case_id']]}-{entry['group']}"})
+    tasks = {case.case_id: case.task_id for case in suite.cases}
+    return divided, tasks, {"suite_id": suite.suite_id, "suite_name": suite.name, "sha256": content_hash(split)}
+
+
+def summarize_set(manifest_path, output, *, workers=None, split_suite=None):
     """Score every declared trajectory and write the report to `output`.
 
     The trajectories are scored in `workers` processes (default: the CPU count); the checks across entries and
-    the aggregation run in this process.
+    the aggregation run in this process. With `split_suite`, a suite with a train/test split, each declared group
+    is reported as `train-<group>` and `test-<group>`; each case must be in that suite with the same task_id.
     """
     manifest_path, output = Path(manifest_path).resolve(), Path(output).resolve()
     manifest = read_evaluation_set(manifest_path)
     if output.exists():
         raise FileExistsError(output)
+    split_tasks, split = None, None
+    if split_suite is not None:
+        divided, split_tasks, split = _split_entries(manifest["entries"], split_suite)
+        manifest = {**manifest, "entries": divided}
     prepared, unique, protocols, cases, cohorts = [], set(), {}, {}, defaultdict(lambda: defaultdict(set))
     conditions = {}
     sample_ids = {}
@@ -371,6 +396,8 @@ def summarize_set(manifest_path, output, *, workers=None):
     # Human seconds per declared case; a shared build is split among its cases by these.
     human, suites = {}, {}
     for _, _, scorer, *_, case in prepared:
+        if split_tasks is not None and split_tasks[case] != scorer.spec["task_id"]:
+            raise ValueError(f"Case {case} was evaluated on another task than the split suite's")
         seconds = scorer.task["end_tick"] * scorer.task["dt_s"]
         # The same task evaluated at another physics step gives the same duration up to rounding.
         if not np.isclose(human.setdefault(case, seconds), seconds, rtol=0, atol=1e-9):
@@ -468,7 +495,7 @@ def summarize_set(manifest_path, output, *, workers=None):
               "aggregation_policy": AGGREGATION_POLICY, "metric_groups": METRIC_GROUPS,
               "evaluation_set": {**manifest, "entries": saved_entries},
               "source_manifest": {"path": os.path.relpath(manifest_path, output), "sha256": file_sha256(manifest_path)},
-              "groups": summaries, "inputs": inputs, "episodes": episodes, "paired_jerk": paired,
+              "split": split, "groups": summaries, "inputs": inputs, "episodes": episodes, "paired_jerk": paired,
               "paired_acceleration": paired_acceleration, "paired_contact": paired_contact,
               "code_hashes": {**code_hashes(), "reporting.py": file_sha256(Path(__file__).with_name("reporting.py"))}}
     return write_report(report, output)

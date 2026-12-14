@@ -187,6 +187,12 @@ def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=
             f"see {batch / 'logs'})")
     if not summarize:
         return None
+    import h2r_io
+
+    from ..suite import suite_split
     from .aggregate import summarize_set
 
-    return summarize_set(batch / "evaluation_set.json", resolve_output(None, batch, "reports", None))
+    # A suite with a train/test split reports its train and test cases as separate groups.
+    split_suite = suite if suite_split(h2r_io.load_suite(suite)) else None
+    return summarize_set(batch / "evaluation_set.json", resolve_output(None, batch, "reports", None),
+                         split_suite=split_suite)

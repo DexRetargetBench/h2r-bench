@@ -70,7 +70,7 @@ flowchart LR
 
 **`robots/`.** `model.py` extracts the selected hands from a version's robot model and seals a robot package; `assembly.py` combines a demo scene and a robot into a task scene; `viewer.py` is a kinematic robot viewer, and `correspondence_viewer.py` adds the MANO hand of the bench's hand correspondence (`evaluation/correspondence.py`) to it. See [robots.md](../robots.md).
 
-**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite; `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
+**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite, recording the version's train/test split (`split.json`) beside it; `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
 
 **`equivalence.py`.** Package ids name recipes, so the demo and robot builders compare each result with earlier builds of the same recipe and refuse one whose content changed beyond floating-point noise.
 

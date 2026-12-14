@@ -330,6 +330,9 @@ def seed_totals(metric, keys=("n_valid", "n_eligible", "n_expected", "n_excluded
 def render_markdown(report):
     metric_groups = report["metric_groups"]
     lines = ["# Evaluation results", "", f"Report: {markdown_cell(report['report_id'])}", "",
+             *([f"Groups are divided into train-* and test-* by the train/test split of suite "
+                f"{markdown_cell(report['split']['suite_name'])} (`{report['split']['suite_id']}`).", ""]
+               if report.get("split") else []),
              f"Aggregation: `{report['aggregation_policy']}`. Mean ± sample standard deviation across evaluation seeds.",
              "Training seeds remain separate. Overall uses the full declared set, aggregating cases within each "
              "evaluation seed before averaging seeds; it is not the arithmetic mean of the sequence rows.", "",

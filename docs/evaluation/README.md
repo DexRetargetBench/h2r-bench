@@ -140,7 +140,7 @@ h2r-bench score-evaluation --run /path/to/rollout --spec /path/to/metric-spec --
 h2r-bench summarize-evaluations --batch "$BATCH"
 ```
 
-`score-evaluation` writes per-seed details of one run into a new `reports/<name>/` (no `summary.json`). `summarize-evaluations` reads `evaluation_set.json` and writes a new report with `summary.json`, `episodes.jsonl.gz` (the record of every trajectory, which `summary.json` pins by hash) and `results.md`; runs that are missing or could not be read are listed there and count as failures. A report's `summary.json` can be passed to `--evaluation-set` to score the same set again.
+`score-evaluation` writes per-seed details of one run into a new `reports/<name>/` (no `summary.json`). `summarize-evaluations` reads `evaluation_set.json` and writes a new report with `summary.json`, `episodes.jsonl.gz` (the record of every trajectory, which `summary.json` pins by hash) and `results.md`; runs that are missing or could not be read are listed there and count as failures. A report's `summary.json` can be passed to `--evaluation-set` to score the same set again. `--split-suite <suite>` reports each group's train and test cases as separate groups (`train-<group>`, `test-<group>`) by that suite's split; every case must be in it with the same `task_id`, so results of an earlier version with the same tasks can be split too. `evaluate-suite` does this itself for a suite with a split.
 
 ## Results dashboard
 

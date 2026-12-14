@@ -171,6 +171,9 @@ def main():
     evaluation_output(rollout, "rollouts")
     summary = parsers["summarize-evaluations"]
     summary.add_argument("--evaluation-set", type=Path, help="Evaluation set or a report's summary.json; defaults to the batch's evaluation_set.json")
+    summary.add_argument("--split-suite", type=Path,
+                         help="Suite with a train/test split: report each declared group as train-<group> and "
+                              "test-<group>; every case must be in it with the same task")
     evaluation_output(summary, "reports")
     compare = parsers["compare-evaluations"]
     compare.add_argument("--evaluation-set", type=Path, required=True,
@@ -298,6 +301,8 @@ def main():
                       f"(information only: processors differ in the last digits)")
             if report["different"] or report["unknown"]:
                 parser.exit(1, "The suite differs from the released version\n")
+            if report["same_split"] is False:
+                parser.exit(1, "The suite's train/test split differs from the release record\n")
             for key, what in (("same_code", "code"), ("same_libraries", "library versions")):
                 if report[key] is False:
                     parser.exit(1, f"The suite was built with other {what} than the release; build it from the "
@@ -428,7 +433,7 @@ def main():
                 if args.batch is None:
                     parser.error("--evaluation-set is required with --output")
                 args.evaluation_set = args.batch / "evaluation_set.json"
-            print(summarize_set(args.evaluation_set, args.output))
+            print(summarize_set(args.evaluation_set, args.output, split_suite=args.split_suite))
         elif args.command == "view-evaluation":
             from .evaluation.visualization.viser import serve
             serve(args.run, args.task, seed=args.seed, host=args.host, port=args.port)

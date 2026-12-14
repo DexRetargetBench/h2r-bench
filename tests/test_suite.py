@@ -140,11 +140,40 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
     check = suite_module.check_suite(first)
     assert check["different"] == [case.case_id] and not check["identical"]
     write_json(path, release)
-    # The same task in another version keeps its task_id; only the suite (its name) differs.
+    # The same task in another version keeps its task_id; only the suite (its name) differs. This version adds
+    # a train/test split by object, recorded beside the task list and in the release.
+    obj = sorted(suite_module.scored_objects(case))[0]  # ARCTIC scores both parts of an articulated object
+    (root / "v9.9/suite/split.yaml").write_text("test_objects: [unused]\n")
+    with pytest.raises(ValueError, match="no case scores"):
+        generate("v9.9")
+    (root / "v9.9/suite/split.yaml").write_text(f"test_objects: [{obj}]\n")
     second = generate("v9.9")
+    split = suite_module.suite_split(h2r_io.load_suite(second))
+    assert split["cases"] == {case.case_id: "test"} and split["test_objects"] == [obj]
+    assert suite_module.suite_split(suite) is None
     _, report = suite_module.freeze_suite_version("v9.9", second)
     assert report == {version: {"shared_tasks": 1, "new_tasks": 0, "shared_robots": 1, "new_robots": 0,
                                 "changed_tasks": 0}}
+    assert suite_module.check_suite(second)["same_split"] and suite_module.check_suite(first)["same_split"] is None
+    write_json(second / "split.json", dict(split, cases={case.case_id: "train"}))
+    assert suite_module.check_suite(second)["same_split"] is False
+    write_json(second / "split.json", split)
+    # Summarized with the split, the declared group is reported as its test part; a suite without a split is refused.
+    from h2r_bench.evaluation.aggregate import summarize_set
+    from h2r_bench.evaluation.layout import create_batch
+    from h2r_bench.evaluation.reporting import read_report
+    from h2r_bench.evaluation.suite_run import evaluate_suite
+
+    batch = create_batch("split", tmp_path / "evaluation")
+    client = Path(__file__).parents[1] / "examples/clients/hold_pose.py"
+    output = evaluate_suite(batch, second, method="hold-pose", seeds=[0], log=lambda line: None,
+                            controller_command=f"{sys.executable} {client} --socket {{socket}} --method {{method}}")
+    summary = read_report(output / "summary.json")
+    assert [g["group"] for g in summary["groups"]] == ["test-sim"]
+    assert summary["split"]["suite_id"] == h2r_io.load_suite(second).suite_id
+    assert "train/test split" in (output / "results.md").read_text()
+    with pytest.raises(ValueError, match="no train/test split"):
+        summarize_set(batch / "evaluation_set.json", tmp_path / "unsplit", split_suite=first)
     # Content changed after generation is refused.
     (root / version / "release.json").unlink()
     (root / version / "suite/examples.yaml").write_text("changed\n")

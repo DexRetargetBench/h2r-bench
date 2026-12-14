@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: frog_cup
+      mass_kg: 0.2942
+      com_m:
+      - 0.00014799777856751325
+      - -0.012225364321226478
+      - -0.0008183657728530795
+      inertia_kg_m2:
+      - - 0.00027564506771181736
+        - 1.671189499911709e-06
+        - -1.6803862804112373e-07
+      - - 1.671189499911709e-06
+        - 0.00021214987800763306
+        - -1.0103736059154236e-05
+      - - -1.6803862804112373e-07
+        - -1.0103736059154236e-05
+        - 0.00029283159359730067
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_frog_cup (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 63ef3d98800920bda0f8d3c1b370d19d6e738a985dc2f024335e516800cc9464

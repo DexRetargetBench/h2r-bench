@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: largeclamp
+      mass_kg: 0.1492
+      com_m:
+      - -0.0016118596389847486
+      - 0.0001251845889616471
+      - 0.001896314531885953
+      inertia_kg_m2:
+      - - 0.00024368602286966993
+        - -5.65015016418557e-06
+        - 1.0352827226655474e-05
+      - - -5.65015016418557e-06
+        - 0.0003500406869477878
+        - 1.549795306672379e-06
+      - - 1.0352827226655474e-05
+        - 1.549795306672379e-06
+        - 0.0001270097888479211
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_largeclamp (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: aaa9aa49877d8532cd770f21eb5c03771d9b07b17b3628b20e0b13b3f05b2253

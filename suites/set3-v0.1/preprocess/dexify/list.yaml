@@ -1,0 +1,9 @@
+# Settings of h2r_bench.preprocess.dexify.segment_list, which authors the segment lists from Dexify's clips.
+# prepare-suite reads only the committed lists. The Dexify revision and file checksums are in source.json.
+demonstration: human          # human clips only, no teleoperation
+max_hand_rms_m: 0.001         # a clip is found when its hand joints fit the source this well,
+max_object_rms_m: 0.001       # its object follows the source object this well,
+max_object_rotation_deg: 1.0
+max_tilt_deg: 0.5             # and Dexify's up axis is the dataset's
+max_interpolated_gap_s: 0.5   # HOT3D: longer missing data in a window excludes the clip
+validation: {max_fk_position_m: 0.01, max_fk_rotation_deg: 1.0, max_table_penetration_m: 0.01}

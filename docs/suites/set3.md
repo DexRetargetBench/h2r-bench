@@ -26,11 +26,29 @@ for an excluded clip, the reason. Teleoperated clips, EgoHOR (no public source d
 capture. The lists and object files keep the licenses of their Dexify subsets
 ([NOTICE](../../suites/set3-v0.0/NOTICE.md)).
 
+## Train/test split
+
+From `set3-v0.1`, a fifth of the objects are test objects (`suite/split.yaml`); a case that scores one is a test
+case. The built suite lists each case's split in `split.json`.
+
+| Dataset | Train | Test |
+| --- | --- | --- |
+| DexCanvas | 5,594 | 482 |
+| TACO | 2,023 | 536 |
+| OakInk2 | 376 | 189 |
+| HOT3D | 572 | 73 |
+| HRDexDB | 161 | 31 |
+
+A method builds only from the train cases; the test cases' references reach it only at evaluation. Train and test
+are reported as separate groups. A method that trains on the evaluated cases, or was pretrained on data with the
+test clips (such as Dexify's own release), reports only the train group.
+
 ## Versions
 
 | Version | Released | `suite_id` | Changes |
 | --- | --- | --- | --- |
-| `set3-v0.0` | 2026-12-12, tag `suite/set3-v0.0` | `b20147039537566ec53b8337b0f8f2b2fd72c78d9c7b9fcd79a79b81af90382e` | First release |
+| `set3-v0.0` | 2026-12-12, tag `suite/set3-v0.0` | `b20147039537566ec53b8337b0f8f2b2fd72c78d9c7b9fcd79a79b81af90382e` | First release; no train/test split, superseded by `set3-v0.1` |
+| `set3-v0.1` | In development | — | Same tasks as `set3-v0.0`, with a train/test split |
 
 ## Required data
 

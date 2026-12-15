@@ -1,7 +1,9 @@
 # Leaderboard submissions
 
 The [project page](https://dexretargetbench.github.io/#leaderboard) lists results on the physics of the bench:
-[set 1](../suites/set1.md) version `v0.4`, `sim`, MuJoCo, evaluation seeds 0-9. Neither open code nor a publication is required. Each entry
+[set 1](../suites/set1.md) version `v0.4` and [set 3](../suites/set3.md) version `set3-v0.1`, `sim`, MuJoCo,
+evaluation seeds 0-9. Set 3's train and test cases are listed in separate tables; a method that trained on its test
+cases, or on data containing them, is listed only under train. Neither open code nor a publication is required. Each entry
 shows how far the maintainers have verified it:
 
 | Tier | Requires | Verifies |

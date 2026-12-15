@@ -16,7 +16,8 @@ CONDITION, report_factory = test_comparison.CONDITION, test_comparison.report_fa
 OWN = method_sim_condition(CONDITION["dt_s"], CONDITION["initialization"], CONDITION["termination"])
 
 
-def make_release(root, name="paper", methods=("method-a", "method-b"), conditions=(CONDITION,), training_seeds=(42,)):
+def make_release(root, name="paper", methods=("method-a", "method-b"), conditions=(CONDITION,), training_seeds=(42,),
+                 splits=None):
     path = root / name
     path.mkdir(parents=True)
     spec = {"format": "h2r-release-v1", "name": name, "title": name.title(), "created_at": "2026-11-18T00:00:00+00:00",
@@ -24,7 +25,8 @@ def make_release(root, name="paper", methods=("method-a", "method-b"), condition
             "robot_name": "fixture", "evaluation_simulator": "mujoco", "methods": list(methods),
             "training_seeds": list(training_seeds), "evaluation_seeds": [0, 1], "overrides": [],
             "conditions": list(conditions),
-            "cases": [{"case_id": c, "dataset": "fixture", "label": c, "task_id": c} for c in ("box", "cup")]}
+            "cases": [{"case_id": c, "dataset": "fixture", "label": c, "task_id": c,
+                       **({"split": splits[c]} if splits else {})} for c in ("box", "cup")]}
     (path / "release.json").write_text(json.dumps(spec))
     (path / "selections.jsonl").touch()
     return path
@@ -328,6 +330,7 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     group, = data["groups"]
     entry, = group["entries"]
     assert data["suite"]["version"] == "v9" and group["condition"] == "sim" and entry["n_cases"] == 2 and entry["ranked"]
+    assert data["format"] == "h2r-leaderboard-v2" and group["split"] is None and group["n_cases"] == 2
     # Pooled seed first: seed 0 succeeds on both cases, seed 1 on one of two.
     assert entry["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(75)
     assert entry["results"]["all"] == entry["results"]["fixture"]
@@ -345,3 +348,20 @@ def test_leaderboard_build_provenance_counts_records_and_checkpoint_matches():
                  {"build": None}]
     assert build_provenance(resources) == {"reported_by": "authors", "gpus": ["NVIDIA A800", "NVIDIA L40S"],
                                            "n_cases": 3, "n_recorded": 2, "n_checkpoint_verified": 1}
+
+
+def test_leaderboard_reports_the_train_and_test_cases_of_a_split_suite_as_separate_groups(
+        report_factory, tmp_path, monkeypatch):
+    from h2r_bench.evaluation.leaderboard import export_leaderboard
+
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {"v9": {"suite_id": "suite"}})
+    release = make_release(tmp_path / "results", methods=("method-a",), splits={"box": "train", "cup": "test"})
+    add_to_release(release, report_factory("a", cases={"box": [(0, True, 90.), (1, True, 80.)],
+                                                       "cup": [(0, False, 10.), (1, True, 60.)]}))
+    freeze_release(release)
+    groups = export_leaderboard(release)["groups"]
+    assert [(g["condition"], g["split"], g["n_cases"]) for g in groups] == [("sim", "train", 1), ("sim", "test", 1)]
+    train, test = (g["entries"][0] for g in groups)
+    assert train["n_cases"] == test["n_cases"] == 1 and train["ranked"] and test["ranked"]
+    assert train["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(100)
+    assert test["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(50)

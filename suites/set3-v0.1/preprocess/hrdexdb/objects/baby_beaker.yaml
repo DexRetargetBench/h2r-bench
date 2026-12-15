@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: baby_beaker
+      mass_kg: 0.2391
+      com_m:
+      - 0.0014713490483727087
+      - 0.002471594294224152
+      - -0.008851978159660406
+      inertia_kg_m2:
+      - - 0.0001845696708696781
+        - -8.320064158716363e-06
+        - 1.6069014457777747e-05
+      - - -8.320064158716363e-06
+        - 0.0001826198193770304
+        - -2.981652326944687e-06
+      - - 1.6069014457777747e-05
+        - -2.981652326944687e-06
+        - 0.0001647231672605238
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_baby_beaker (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: cb4ef835a767aecd7b0b5727a0556aaabb038e7ab40d0fcb5a32f47ba556e3b0

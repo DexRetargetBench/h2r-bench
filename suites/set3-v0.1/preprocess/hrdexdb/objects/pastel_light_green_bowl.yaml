@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: pastel_light_green_bowl
+      mass_kg: 0.0949
+      com_m:
+      - 0.07621343308187264
+      - 0.01744105409175581
+      - 0.000147155660808316
+      inertia_kg_m2:
+      - - 0.00012058354858787832
+        - -1.3016648026898185e-06
+        - -2.2054854214006236e-06
+      - - -1.3016648026898185e-06
+        - 0.00020125910397975606
+        - -3.568308193950185e-07
+      - - -2.2054854214006236e-06
+        - -3.568308193950185e-07
+        - 0.0001217533405823224
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_pastel_light_green_bowl (sanbens/Dexify@ed0f452); COM and inertia of
+        that mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d112316847a09759f0f323ca32cb8e45a93274b580865f757fe16dd1836c49a9

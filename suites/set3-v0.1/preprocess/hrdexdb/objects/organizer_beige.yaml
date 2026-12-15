@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: organizer_beige
+      mass_kg: 0.2225
+      com_m:
+      - 0.0011078684054650412
+      - -0.005587724742765252
+      - -0.00269983255145796
+      inertia_kg_m2:
+      - - 0.0003020372041672632
+        - -1.6184414283818832e-07
+        - -4.345102636422948e-06
+      - - -1.6184414283818832e-07
+        - 0.0011089570991740893
+        - 7.642541562032106e-06
+      - - -4.345102636422948e-06
+        - 7.642541562032106e-06
+        - 0.0009328571082759689
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_organizer_beige (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d162c1886969ec7df78cad2517d9d912a3242d4df467ff029d631dc2e56a9e99

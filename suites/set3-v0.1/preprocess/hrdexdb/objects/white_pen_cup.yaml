@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: white_pen_cup
+      mass_kg: 0.1554
+      com_m:
+      - -0.00588292958157687
+      - 0.0008634116061971668
+      - 0.003963885304034887
+      inertia_kg_m2:
+      - - 0.0003266224225119465
+        - 9.25937215660172e-07
+        - 2.327360310712983e-05
+      - - 9.25937215660172e-07
+        - 0.0003293670268100615
+        - -8.7290384718137e-06
+      - - 2.327360310712983e-05
+        - -8.7290384718137e-06
+        - 0.0002788795734734014
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_white_pen_cup (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 7f789ded0d2f93406af6aa169cef33ca99cb53ff755cedf9d5ee0b7e0280f098

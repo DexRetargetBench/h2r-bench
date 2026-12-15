@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: '249541253457812'
+      mass_kg: 0.0851
+      com_m:
+      - -0.0002474135905257324
+      - 0.0035636253353288215
+      - 0.024394463410956083
+      inertia_kg_m2:
+      - - 0.00016317423593043107
+        - -1.7389282503151776e-07
+        - -2.994378067908444e-08
+      - - -1.7389282503151776e-07
+        - 1.02976314959786e-05
+        - -4.3639005764816266e-06
+      - - -2.994378067908444e-08
+        - -4.3639005764816266e-06
+        - 0.00016800921642864334
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hot3d_249541253457812 (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: a4fcc74e8a6f74302f08ecfe2a8228e9101edf263f38f88e31fbd9388a885b85

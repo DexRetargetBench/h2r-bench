@@ -31,6 +31,7 @@ COMMANDS = [
         ("prepare-robot", "Prepare the package of one robot of a suite version", "robots.model"),
         ("view-robot", "Drag the joints of a robot package in the browser", None),
         ("view-hand-correspondence", "Show the MANO wrist and fingertip correspondence on a robot in the browser", None),
+        ("view-placement", "Place a fixed robot relative to each task's scene in the browser and save it", None),
         ("prepare-task", "Assemble one demo and one robot package into a standalone task", None),
         ("prepare-suite", "Build every demo, robot and task of a suite version", "suite"),
         ("list-suite", "Print the cases of a suite in order: case_id, task directory", None),
@@ -214,6 +215,11 @@ def main():
                                 help="Hands of a temporarily prepared robot (default: both)")
         robot_view.add_argument("--host", default="127.0.0.1")
         robot_view.add_argument("--port", type=int, default=port)
+    placement = parsers["view-placement"]
+    placement.add_argument("suite", type=Path, help="A suite built with prepare-suite whose robot is fixed")
+    placement.add_argument("--case", help="Only the cases whose case_id contains this text")
+    placement.add_argument("--host", default="127.0.0.1")
+    placement.add_argument("--port", type=int, default=11114)
     parsers["view-hand-correspondence"].add_argument(
         "--mano-root", type=Path, help="Directory with MANO_LEFT.pkl and MANO_RIGHT.pkl (default: $H2R_MANO_ROOT)")
     check = parsers["check-suite"]
@@ -400,6 +406,9 @@ def main():
             else:
                 from .robots.correspondence_viewer import serve
                 serve(args.package, mano_root=args.mano_root, **options)
+        elif args.command == "view-placement":
+            from .robots.placement_viewer import serve
+            serve(args.suite, case=args.case, host=args.host, port=args.port)
         elif args.command == "prepare-task":
             from .evaluation.task import prepare_task
             print(prepare_task(args.demo, args.robot, args.output))

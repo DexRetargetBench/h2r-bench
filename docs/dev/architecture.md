@@ -11,7 +11,7 @@ src/h2r_bench/
   console.py          # keeps stdout for a command's result line
   data/               # download-data: official raw data at pinned revisions
   preprocess/         # common demonstrations, scenes, quality, demo viewer
-  robots/             # robot packages, scene assembly, robot viewer
+  robots/             # robot packages, scene assembly, robot viewer, placement viewer of fixed robots
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
       backends/       # physics stepping through UniSim (MuJoCo / MJWarp)
   suite.py            # prepare-suite / freeze-suite-version / check-suite
@@ -19,6 +19,7 @@ src/h2r_bench/
 packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite, plus the protocol client
 suites/<version>/       # inputs that determine package content (docs/suites/README.md)
 suites/_meshes/         # robot meshes shared by all versions
+scripts/robots/         # one-off importers that copy an external robot model into a version and _meshes/
 conf/                   # settings that do not change packages (evaluation, metrics, video, DR, viewers)
 examples/               # minimal protocol client (clients/), one example demo package (demos/), and the
                         # leaderboard controller-image example and re-run script (submission/)

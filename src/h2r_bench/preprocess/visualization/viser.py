@@ -72,7 +72,7 @@ def physics_rows(bundle: Bundle, selection: str) -> list[dict]:
         cylinder = scene["environment"]["table"]["shape"] == "cylinder"
         half = table["size"][1] if cylinder else table["size"][2]
         add("table.position_m", table["pos"], "derived from center_xy_m, height_m and thickness_m")
-        add("table.quaternion_wxyz", table["quat"], "fixed axis-aligned support")
+        add("table.quaternion_wxyz", table["quat"], "axis-aligned unless scene.placement turns it")
         add("table.center_xy_m", table["pos"][:2], origin("table.center_xy_m"))
         if cylinder:
             add("table.radius_m", table["size"][0], origin("table.radius_m"))

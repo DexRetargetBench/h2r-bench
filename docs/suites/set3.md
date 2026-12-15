@@ -24,7 +24,7 @@ Each dataset's segment list (`preprocess/<dataset>/segments/segments.jsonl`) rec
 for an excluded clip, the reason. Teleoperated clips, EgoHOR (no public source data) and HOI4D are not used;
 `preprocess/dexify/source.json` lists them. DexCanvas trajectories are physics simulations that reproduce motion
 capture. The lists and object files keep the licenses of their Dexify subsets
-([NOTICE](../../suites/set3-v0.0/NOTICE.md)).
+([NOTICE](../../suites/set3-v0.1/NOTICE.md)).
 
 ## Train/test split
 
@@ -48,7 +48,7 @@ test clips (such as Dexify's own release), reports only the train group.
 | Version | Released | `suite_id` | Changes |
 | --- | --- | --- | --- |
 | `set3-v0.0` | 2026-12-12, tag `suite/set3-v0.0` | `b20147039537566ec53b8337b0f8f2b2fd72c78d9c7b9fcd79a79b81af90382e` | First release; no train/test split, superseded by `set3-v0.1` |
-| `set3-v0.1` | In development | — | Same tasks as `set3-v0.0`, with a train/test split |
+| `set3-v0.1` | 2026-12-15, tag `suite/set3-v0.1` | `345287cd9167b43a73fa67a542dee39926572cb1cda52039c0507aa05f2ef991` | Same tasks as `set3-v0.0`, with a train/test split |
 
 ## Required data
 
@@ -64,16 +64,16 @@ test clips (such as Dexify's own release), reports only the train group.
 ## Build
 
 ```bash
-h2r-bench prepare-suite suite_version=set3-v0.0
-h2r-bench check-suite runs/suites/<YYMMDD-HHMM>-h2r_suite_set3-v0.0   # compare with suites/set3-v0.0/release.json
+h2r-bench prepare-suite suite_version=set3-v0.1
+h2r-bench check-suite runs/suites/<YYMMDD-HHMM>-h2r_suite_set3-v0.1   # compare with suites/set3-v0.1/release.json
 ```
 
-Build from the tag `suite/set3-v0.0` in the locked environment; `check-suite` tells whether you hold the released
+Build from the tag `suite/set3-v0.1` in the locked environment; `check-suite` tells whether you hold the released
 tasks.
 
 To author a segment list again (for a new version), download the Dexify release at that revision, set
 `H2R_DEXIFY_ROOT` to it and run, for `TACO`, `OakInk2`, `HOT3D`, `HRDexDB` or `DexCanvas`:
 
 ```bash
-python -m h2r_bench.preprocess.dexify.segment_list --suite-version set3-v0.0 --dataset TACO
+python -m h2r_bench.preprocess.dexify.segment_list --suite-version set3-v0.1 --dataset TACO
 ```

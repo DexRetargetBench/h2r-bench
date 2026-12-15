@@ -35,21 +35,37 @@ physical:
       objects may be retained as fixed endpoint supports by the common preprocessing
       rule.
 scene:
-  # Minimal supports: only where the objects rest on the table, each object's contact footprint over the clip plus
-  # 2 cm per side, so that the arms do not meet a full tabletop. The table pad carries the plate.
   table:
-    center_xy_m: [-0.055, -0.005]
-    size_xy_m: [0.234, 0.277]
+    center_xy_m:
+    - -0.055
+    - -0.005
+    size_xy_m:
+    - 0.234
+    - 0.277
     height_m: 0.0
+    top_height_m: 1.05
   supports:
     sponge:
-      pos_m: [0.171, -0.023, -0.01]
-      quat_wxyz: [1.0, 0.0, 0.0, 0.0]
-      size_m: [0.18, 0.279, 0.02]
-      basis: Pad under the sponge O02@0100@00001 where it rests and slides, its contact footprint over the clip plus 2 cm per side; top at the table height.
+      pos_m:
+      - 0.171
+      - -0.023
+      - -0.01
+      quat_wxyz:
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      size_m:
+      - 0.18
+      - 0.279
+      - 0.02
+      basis: Pad under the sponge O02@0100@00001 where it rests and slides, its contact
+        footprint over the clip plus 2 cm per side; top at the table height.
   placement:
-    yaw_deg: -90  # The demonstrator stands at -y facing +y
-    table_center_xy_m: [0.083, 0.115]  # The former full-table center stays at the robot origin
+    yaw_deg: -90
+    table_center_xy_m:
+    - 0.383
+    - 0.115
 support:
   rest_checks:
   - source_id: O02@0017@00002
@@ -77,9 +93,9 @@ evidence:
       O02@0017@00002: -0.001560477918473623
       O02@0100@00001: -0.00023715765687486526
     note: Nominal source-world y=0 tabletop, mapped to benchmark z=0. Both selected
-      source meshes are within 5 mm of the plane at the original stage start. The table
-      and supports cover only the objects' resting footprints (see scene); no measured
-      table height is claimed.
+      source meshes are within 5 mm of the plane at the original stage start. The
+      table and supports cover only the objects' resting footprints (see scene); no
+      measured table height is claimed.
   contact:
     source: benchmark_nominal
     note: Contact friction inherits scene_defaults.yaml; not measured OakInk2 materials.

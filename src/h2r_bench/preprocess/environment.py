@@ -8,6 +8,8 @@ from copy import deepcopy
 
 import numpy as np
 
+from .scene import table_quat
+
 
 def separate_environment(scene, reference, arrays):
     """Return the canonical scene/reference without changing executable physics."""
@@ -26,7 +28,7 @@ def separate_environment(scene, reference, arrays):
     environment = {
         "table": {
             "body": "world", "pos_m": [*table["center_xy_m"], table["height_m"] - table["thickness_m"] / 2],
-            "quat_wxyz": [1., 0., 0., 0.], **shape,
+            "quat_wxyz": table_quat(table), **shape,
             "collision_geoms": ["table"], "contact": deepcopy(settings["contact"]),
             "basis": "Authored finite tabletop", "source_id": None, "contact_role": "table",
         }

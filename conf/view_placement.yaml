@@ -1,0 +1,21 @@
+# view-placement: a viewer setting; no demo, robot or task package depends on it.
+ik:
+  iterations: 50            # damped least-squares iterations per frame, warm-started from the previous frame
+  start_iterations: 300     # from the start pose (first frame, a new case or "Reset IK")
+  # No other starts: a frame the arm cannot reach from the previous solution is reported as out of reach.
+  max_step_m: 0.05          # per iteration, the position and rotation error a step aims to remove at most
+  max_step_rad: 0.2
+  damping: 1.0e-4
+  rotation_weight_m: 0.2    # metres per radian: how much a rotation error counts against a position error
+  # A frame whose remaining wrist error exceeds either bound counts as out of reach in the reports.
+  position_tolerance_m: 0.01
+  rotation_tolerance_deg: 10.0
+  contact_depth_m: 0.002    # arm links penetrating the table, floor, supports or objects deeper than this
+# Per robot, the joint positions (rad) the IK starts from; other joints start at zero.
+start_pose:
+  dual_crx5ia_v2_sharpa_wave:  # the robot_assets home pose: palms facing each other above the table
+    left_J4: -1.5707963267948966
+    left_J5: -1.5707963267948966
+    right_J3: 3.141592653589793
+    right_J4: 1.5707963267948966
+    right_J5: 1.5707963267948966

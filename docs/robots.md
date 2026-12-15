@@ -5,6 +5,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 | Robot | Version | Arm | Hand | Per hand |
 | --- | --- | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
+| `dual_crx5ia_v2_sharpa_wave` | set4-v0.0 (in development) | `dual_crx5ia_v2`: two [FANUC CRX-5iA](../suites/_meshes/fanuc_crx5ia/ATTRIBUTION.md) arms fixed in task coordinates | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 6 arm joints + 22 finger joints |
 
 ## Joint groups and control modes
 
@@ -24,6 +25,12 @@ Every joint belongs to one group, and each group's `control` says how a method d
 | `pose` | World wrist pose `[x, y, z, qw, qx, qy, qz]`, tracked by UniSim's floating-root pose servo | An `arm` that is one free joint |
 
 A mobile base (`base.kind: planar`) moves on the ground: its slide joints move horizontally and its hinge turns about the vertical. The method sets the base placement in the initial state and commands the base at every step; a position-controlled base may limit its motion with `max_velocity` and `max_acceleration`. A robot with `base` or `body` joints is packaged whole. The `base` and `body` groups, `velocity` control, the planar base and per-task hand selection (`hand_selection: by_task`) are defined in the schema, but no v0.1 robot uses them: each hand's `arm` starts at the world.
+
+The arms of `dual_crx5ia_v2_sharpa_wave` are fixed in task coordinates, their bases at z = 0.75 m. Each task places its scene relative to them ([preprocessing](preprocess.md)). `view-placement` shows each case with the arms following the demonstrator's wrists (through the [hand correspondence](../conf/evaluation/hands/sharpa_wave/correspondence.yaml)), lets you move the robot relative to the scene and saves the result into the sequence configuration:
+
+```bash
+h2r-bench view-placement runs/suites/<...>-h2r_suite_set4-v0.0   # then prepare-suite again after saving
+```
 
 The package's `semantics.json` mirrors this structure ([formats](formats.md)); the control laws are in the [evaluation protocol](evaluation/protocol.md).
 

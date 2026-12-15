@@ -1,0 +1,3 @@
+# Selected TACO source demonstrations; task admission still follows the diagnostics of the built package.
+included:
+  - 'seq_20231031_116'  # Pour from a kettle into a teapot.

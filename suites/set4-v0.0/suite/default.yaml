@@ -1,0 +1,7 @@
+# The formal task set: for each dataset the included sequences of sequences.yaml in file order; robots in list order.
+name: h2r_suite_set4-v0.0
+title: Real-world experiment cases on dual FANUC CRX-5iA arms with Sharpa Wave hands  # a description; may change at any time, not part of the suite identity
+robots: [dual_crx5ia_v2_sharpa_wave]
+datasets:  # dataset -> included, or an explicit list of profiles
+  oakink2: included
+  taco: included

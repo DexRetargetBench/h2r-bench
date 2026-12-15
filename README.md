@@ -142,7 +142,7 @@ Releases and the dashboard are described in [docs/evaluation/README.md](docs/eva
 | Task set | Latest version | Tasks | Datasets |
 | --- | --- | --- | --- |
 | [Set 1: 50 diverse and challenging tasks](docs/suites/set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
-| [Set 3: Dexify's large-scale tasks](docs/suites/set3.md) | `set3-v0.0` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
+| [Set 3: Dexify's large-scale tasks](docs/suites/set3.md) | `set3-v0.1` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
 You build a suite from the raw datasets; each set's page lists the data it needs, how to build it and how to check
 it against the release. Every command that builds demos, robots or suites names its version

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: white_candle_holder
+      mass_kg: 0.1676
+      com_m:
+      - -0.0006965047433642493
+      - 0.09817684874307928
+      - -0.0005959428686753564
+      inertia_kg_m2:
+      - - 0.001250454087424727
+        - -1.3336699252069699e-06
+        - 1.3666372970174028e-06
+      - - -1.3336699252069699e-06
+        - 0.00020085527151749433
+        - -8.237554567976921e-06
+      - - 1.3666372970174028e-06
+        - -8.237554567976921e-06
+        - 0.0012519695113481948
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_white_candle_holder (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 6c26c58a3722d0da1830566a62b3f17010f6d25df33260b7713c294e60c13705

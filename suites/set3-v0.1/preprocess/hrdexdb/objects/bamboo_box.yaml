@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: bamboo_box
+      mass_kg: 0.2505
+      com_m:
+      - 0.0005347051569204635
+      - 0.0016405584269135885
+      - 0.0039694579908648945
+      inertia_kg_m2:
+      - - 0.0005277786297551071
+        - 2.7475089042558388e-05
+        - -2.9091714662896997e-05
+      - - 2.7475089042558388e-05
+        - 0.00045929362454500837
+        - -3.383403713705645e-05
+      - - -2.9091714662896997e-05
+        - -3.383403713705645e-05
+        - 0.00037790581618683046
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_bamboo_box (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 82340e3daa50878dd431778067af53af2649b3b6cd10b86e00ad10693392b527

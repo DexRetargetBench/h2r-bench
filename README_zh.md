@@ -123,7 +123,7 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 | Task set | 最新版本 | Task 数 | 数据集 |
 | --- | --- | --- | --- |
 | [Set 1：50 个多样且有挑战性的任务](docs/suites/set1.md) | `v0.4`（排行榜） | 50 | ARCTIC、OakInk2、HOT3D、TACO、DexterHand |
-| [Set 3：Dexify 的大规模任务](docs/suites/set3.md) | `set3-v0.0` | 10,037 | DexCanvas、TACO、HOT3D、OakInk2、HRDexDB |
+| [Set 3：Dexify 的大规模任务](docs/suites/set3.md) | `set3-v0.1` | 10,037 | DexCanvas、TACO、HOT3D、OakInk2、HRDexDB |
 
 Suite 需要从原始数据集自行构建；每个 set 的页面列出所需数据、构建方法以及如何与发布记录核对。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。版本及其命名见 [docs/suites/](docs/suites/README.md)。
 

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: coffee_tin
+      mass_kg: 0.5
+      com_m:
+      - 0.002560577262175213
+      - 0.09160048498444454
+      - -0.00021145969551505941
+      inertia_kg_m2:
+      - - 0.001585556254272506
+        - 4.981216900617876e-06
+        - -1.4411187979618438e-06
+      - - 4.981216900617876e-06
+        - 0.0007139734320180712
+        - -1.8196548670875135e-06
+      - - -1.4411187979618438e-06
+        - -1.8196548670875135e-06
+        - 0.0018444823687279576
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_coffee_tin (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 6e8ec482d21739dbb2d6d99deab6b5dd18b33357b03529b0709473a96b7f3159

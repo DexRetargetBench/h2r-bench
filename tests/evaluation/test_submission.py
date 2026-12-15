@@ -51,7 +51,8 @@ def test_package_keeps_scored_files_strips_build_records_and_keeps_relative_path
     with tarfile.open(package) as archive:
         names = set(archive.getnames())
     assert names == {*manifest["files"], MANIFEST}
-    assert manifest["release"] == "results/paper" and "results/paper/frozen/summary.json" in names
+    assert manifest["release"] == "results/paper"
+    assert {"results/paper/frozen/summary.json", "results/paper/frozen/episodes.jsonl.gz"} <= names
     assert {"rollouts/shared/box/seed_0/physical.npz", "rollouts/shared/box/seed_0/events.jsonl",
             "rollouts/shared/cup/physical.jsonl", "a/evaluation_set.json", "a/reports/scored/summary.json"} <= names
     assert not any(n.endswith(("observations.jsonl", ".mp4", "seed_0/physical.jsonl")) for n in names)

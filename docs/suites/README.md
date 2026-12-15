@@ -21,7 +21,7 @@ suites/
 ├── _meshes/<hand>/        # meshes shared by all versions, with source and license records; append-only
 └── <version>/
     ├── release.json       # written at release; its presence means the version is frozen
-    ├── suite/             # default.yaml (official suite), examples.yaml (example subset)
+    ├── suite/             # default.yaml (official suite), examples.yaml (example subset), split.yaml (optional train/test split)
     ├── preprocess/        # preprocessing configuration: scene and processing defaults, <dataset>/ sequences
     ├── physics/mujoco.yaml  # scene compilation options
     └── robot/             # <arm>_<hand>.yaml configurations and <arm>_<hand>/ model files

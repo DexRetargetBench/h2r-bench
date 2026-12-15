@@ -15,6 +15,7 @@ the checkpoint verification of the build records. Re-scoring writes an ordinary 
 leaderboard release.
 """
 
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 import os
@@ -28,6 +29,7 @@ from h2r_io.files import write_json
 from .conditions import METHOD_SIM
 from .layout import bench_source, directory_name, utc_now
 from .release import is_frozen, load_release, report_of, target_cells
+from .reporting import EPISODES_FILE, SCORING_FILES, read_report
 
 FORMAT = "h2r-submission-v1"
 MANIFEST = "submission.json"
@@ -85,14 +87,28 @@ def cell_sources(release):
             summary = json.loads((report / "summary.json").read_text())
             manifests[report] = (report / summary["source_manifest"]["path"]).resolve()
         manifest = manifests[report]
-        if manifest not in manifests:
-            manifests[manifest] = json.loads(manifest.read_text())["entries"]
+        if manifest not in manifests:  # the entries of an evaluation set by the run they declare
+            by_run = {}
+            for e in json.loads(manifest.read_text())["entries"]:
+                by_run.setdefault((manifest.parent / e["run"]).resolve(), []).append(e)
+            manifests[manifest] = by_run
         run = (path / record["run"]).resolve()
-        entries = [e for e in manifests[manifest] if (manifest.parent / e["run"]).resolve() == run]
+        entries = manifests[manifest].get(run, [])
         if len(entries) != 1:
             raise ValueError(f"The evaluation set {manifest} does not declare the run {run} exactly once")
         cells.append({"record": record, "report": report, "manifest": manifest, "run": run, "entry": entries[0]})
     return path, spec, cells
+
+
+def _rebuild_spec(job):
+    """The metric spec of one case from the suite, at the step its run was evaluated at: the task's nominal one
+    unless the batch overrode physics_hz."""
+    from .specification import prepare_spec
+    from .task import load_task
+
+    task, spec, metrics, dt = job
+    nominal = load_task(task)[1]["dt_s"]
+    prepare_spec(task, spec, metrics, physics_hz=None if abs(nominal - dt) < 1e-12 else 1 / dt)
 
 
 def pack_submission(release, output):
@@ -109,7 +125,7 @@ def pack_submission(release, output):
             files[item] = item
     for cell in cells:
         files[cell["manifest"]] = cell["manifest"]
-        for name in ("summary.json", "results.md"):
+        for name in ("summary.json", EPISODES_FILE, "results.md"):
             if (cell["report"] / name).is_file():
                 files[cell["report"] / name] = cell["report"] / name
         for item in run_files(cell["run"]):
@@ -117,7 +133,8 @@ def pack_submission(release, output):
         for key in ("build_record", "shared_build_record"):
             if cell["entry"].get(key):
                 record = (cell["manifest"].parent / cell["entry"][key]).resolve()
-                generated[record] = stripped_build_record(record)
+                if record not in generated:  # a shared record serves many cells
+                    generated[record] = stripped_build_record(record)
     root = Path(os.path.commonpath([str(p.parent) for p in [*files, *generated]]))
     manifest = {"format": FORMAT, "created_at": utc_now().isoformat(), "bench": bench_source(),
                 "release": os.path.relpath(path, root), "files": {}}
@@ -200,12 +217,48 @@ def same_arrays(a, b):
             for k in x.files)
 
 
+def recorded_requests(run, semantics):
+    """The controller requests of a run, in order: its start, then one step per control step.
+
+    A run records the start's binding and requirements in run.json and each episode's initial pose and applied
+    commands in `controls.npz`: no file for a rejected initial pose and NaN for a rejected command, both sent
+    again as an invalid one. A run in the earlier format recorded the requests themselves in `events.jsonl`.
+    `semantics` are the robot semantics of the run's task.
+    """
+    import h2r_io
+    import numpy as np
+    from h2r_io.arrays import read_arrays
+
+    run = Path(run)
+    if (run / "events.jsonl").is_file():
+        with open(run / "events.jsonl") as events:
+            yield from (json.loads(line) for line in events)
+        return
+    recorded = json.loads((run / "run.json").read_text())
+    layout = h2r_io.joint_layout(semantics)
+
+    def named(row):
+        if not np.isfinite(row).all():
+            return {}
+        return {name: row[q].tolist() if q.stop - q.start > 1 else float(row[q.start]) for name, (q, _) in layout.items()}
+
+    ids = [f"seed-{seed}" for seed in recorded["seeds"]]
+    controls = {i: read_arrays(run / i / "controls.npz") for i in ids if (run / i / "controls.npz").is_file()}
+    yield {"type": "start", "task_id": recorded["task_id"], "binding": recorded["binding"],
+           "requirements": recorded["requirements"],
+           "initial_robot": {i: named(controls[i]["initial"]) if i in controls else {} for i in ids}}
+    commands = {i: dict(zip(c["tick"].tolist(), c["targets"])) for i, c in controls.items()}
+    for tick in sorted({t for c in commands.values() for t in c}):
+        yield {"type": "step", "commands": {i: {"tick": tick, "joint_targets": named(c[tick])}
+                                            for i, c in commands.items() if tick in c}}
+
+
 def replay_run(run, task, spec, output, *, timeout_s=600.0):
     """Re-run a MuJoCo rollout with the controller requests it recorded and compare its states.
 
-    The server runs the bench's default condition on the run's seeds; the requests in `events.jsonl` are sent in
-    order, each answered by the frames the recorded controller saw. Returns None when every seed's
-    `physical.npz` is identical, else what differs.
+    The server runs the bench's default condition on the run's seeds; the recorded requests
+    (`recorded_requests`) are sent in order, each answered by the frames the recorded controller saw. Returns
+    None when every seed's `physical.npz` is identical, else what differs.
     """
     import sys
     import time
@@ -216,7 +269,8 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
     from .task import load_task
 
     recorded = json.loads((run / "run.json").read_text())
-    nominal = load_task(task)[1]["dt_s"]
+    view = load_task(task)[1]
+    nominal = view["dt_s"]
     overrides = [f"task={task}", f"spec={spec}", "mode=sim", "backend=mujoco", f"output={output}",
                  f"seeds=[{','.join(str(s) for s in recorded['seeds'])}]", "video.enabled=false",
                  f"training_seed={'null' if recorded.get('training_seed') is None else recorded['training_seed']}",
@@ -238,12 +292,11 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
                 stream.connect(str(socket_path))
                 receive(stream)  # hello
                 frames = None
-                with open(run / "events.jsonl") as events:
-                    for line in events:
-                        if frames is not None and frames.get("done"):
-                            return "the replay ended before the recorded requests"
-                        send(stream, json.loads(line))
-                        frames = receive(stream)
+                for request in recorded_requests(run, view["semantics"]):
+                    if frames is not None and frames.get("done"):
+                        return "the replay ended before the recorded requests"
+                    send(stream, request)
+                    frames = receive(stream)
                 if frames is None or not frames.get("done"):
                     return "the recorded requests ended before the episodes"
         except (OSError, EOFError, ValueError) as error:
@@ -273,10 +326,8 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     import h2r_io
 
     from .aggregate import summarize_set
-    from .reporting import SCORING_FILES
     from .scoring import code_hashes
-    from .specification import compose_config, prepare_spec
-    from .task import load_task
+    from .specification import compose_config
     from ..suite import released_versions
     from omegaconf import OmegaConf
 
@@ -348,16 +399,17 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     tasks = {case.case_id: case.task for case in loaded.cases}
     metrics = OmegaConf.to_container(compose_config().metrics, resolve=True)
     entries, specs, mismatched = [], {}, []
+    jobs = {}
     for cell in cells:
         case = cell["record"]["case_id"]
-        name = directory_name(case.replace("/", "-").replace("+", "_"))
-        dt = cell["entry"]["dt_s"]
         if case not in specs:
-            # The step the run was evaluated at: the task's nominal one unless the batch overrode physics_hz.
-            nominal = load_task(tasks[case])[1]["dt_s"]
-            physics_hz = None if abs(nominal - dt) < 1e-12 else 1 / dt
-            specs[case] = work / "metric-specs" / name
-            prepare_spec(tasks[case], specs[case], metrics, physics_hz=physics_hz)
+            specs[case] = work / "metric-specs" / directory_name(case.replace("/", "-").replace("+", "_"))
+            jobs[case] = (tasks[case], specs[case], metrics, cell["entry"]["dt_s"])
+    # One spec per case, built in parallel: a suite may hold thousands of cases.
+    with ProcessPoolExecutor(max_workers=max(1, min(os.cpu_count() or 1, len(jobs)))) as pool:
+        list(pool.map(_rebuild_spec, jobs.values(), chunksize=8))
+    for cell in cells:
+        case = cell["record"]["case_id"]
         recorded = json.loads((cell["run"] / "run.json").read_text()).get("metric_spec_id")
         rebuilt = json.loads((specs[case] / "metric_spec.json").read_text())["spec_id"]
         if recorded != rebuilt:
@@ -376,11 +428,11 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
 
     # Re-score the cells and compare every episode with the reports the release took them from.
     rescored = summarize_set(evaluation_set, work / "report")
-    report = json.loads((rescored / "summary.json").read_text())
+    report = read_report(rescored / "summary.json")
     original = {}
     scoring = set()
     for report_path in {cell["report"] for cell in cells}:
-        source = json.loads((report_path / "summary.json").read_text())
+        source = read_report(report_path / "summary.json")
         scoring.add(tuple((source.get("code_hashes") or {}).get(k) for k in SCORING_FILES))
         original.update(episode_metrics(source))
     current = tuple(code_hashes().get(k) for k in SCORING_FILES)

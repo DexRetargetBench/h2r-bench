@@ -2,7 +2,7 @@
 
 A release fixes the suite, methods, training seeds, evaluation seeds and the resolved evaluation
 condition of every mode before any result is added. Each cell (mode × case × method × training seed)
-holds at most one result, taken from an ordinary `h2r-summary-v2` report; adding checks the recorded
+holds at most one result, taken from an ordinary summary report; adding checks the recorded
 condition, task, seeds, metric protocol and scoring code against the release. Selections are an
 append-only log; replacing a filled cell needs an explicit reason. Freezing writes the release's
 comparison report and refuses further changes. Nothing is copied or re-scored.
@@ -64,6 +64,7 @@ def create_release(root, name, *, suite, methods, modes=DEFAULT_MODES, training_
     """
     import h2r_io
 
+    from ..suite import suite_split
     from .declaration import BACKENDS, condition_config
     from .execution_config import resolve_initialization, resolve_termination, validate_seeds, validate_training_seed
     from .randomization import resolve_disturbance, resolve_dr
@@ -91,12 +92,14 @@ def create_release(root, name, *, suite, methods, modes=DEFAULT_MODES, training_
     config = condition_config(overrides)
     suite_path = Path(suite).resolve()
     loaded = h2r_io.load_suite(suite_path)
+    split = suite_split(loaded)  # A suite with a train/test split reports the two parts separately.
     cases, steps, robots = [], set(), set()
     for case in loaded.cases:
         view = load_task(case.task, physics_hz=config["physics_hz"])[1]
         steps.add(view["dt_s"])
         robots.add(view["robot_name"])
-        cases.append({"case_id": case.case_id, "dataset": case.dataset, "label": case.profile, "task_id": case.task_id})
+        cases.append({"case_id": case.case_id, "dataset": case.dataset, "label": case.profile, "task_id": case.task_id,
+                      **({"split": split["cases"][case.case_id]} if split else {})})
     # Robot packages may differ by case (e.g. one-hand tasks); each case's task_id pins its own.
     if len(steps) != 1 or len(robots) != 1:
         raise ValueError("A release needs one robot and one physics step across its cases; set physics_hz")
@@ -345,15 +348,17 @@ def freeze_release(release, *, allow_incomplete=False):
     missing = [dict(zip(CELL_FIELDS, key)) for key in target_cells(spec) if key not in current]
     if missing and not allow_incomplete:
         raise ValueError(f"{len(missing)} target cells are empty; fill them or freeze with --allow-incomplete")
-    datasets = {c["case_id"]: c["dataset"] for c in spec["cases"]}
+    # A release of a suite with a train/test split keeps the two parts in separate cohorts.
+    datasets = {c["case_id"]: " · ".join(filter(None, (c["dataset"], c.get("split")))) for c in spec["cases"]}
     selections = {}
     # Cohorts appear in the release's column order, whatever order the cells were added in.
     modes = [c["evaluation_mode"] for c in spec["conditions"]]
     for record in sorted(current.values(), key=lambda r: modes.index(r["evaluation_mode"])):
-        source = (str((path / record["report"]).resolve()), record["group_id"])
         label = f"{datasets[record['case_id']]} · {record['evaluation_mode']}"
         if record.get("variant") and record["method"].endswith(f" · {record['variant']}"):
             label += f" · {record['variant']}"
+        # One report group may hold cases of several cohorts (e.g. train and test cases of one batch).
+        source = (str((path / record["report"]).resolve()), record["group_id"], label)
         item = selections.setdefault(source, {"report": source[0], "groups": [record["group_id"]],
                                               "sha256": record["report_sha256"], "cases": [],
                                               "label": label})

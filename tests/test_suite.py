@@ -1,6 +1,9 @@
 """Suite generation on the synthetic ARCTIC sequence; ordering over many cases is checked on real data."""
 
 from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import sys
 
 from omegaconf import OmegaConf
 import pytest
@@ -137,11 +140,40 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
     check = suite_module.check_suite(first)
     assert check["different"] == [case.case_id] and not check["identical"]
     write_json(path, release)
-    # The same task in another version keeps its task_id; only the suite (its name) differs.
+    # The same task in another version keeps its task_id; only the suite (its name) differs. This version adds
+    # a train/test split by object, recorded beside the task list and in the release.
+    obj = sorted(suite_module.scored_objects(case))[0]  # ARCTIC scores both parts of an articulated object
+    (root / "v9.9/suite/split.yaml").write_text("test_objects: [unused]\n")
+    with pytest.raises(ValueError, match="no case scores"):
+        generate("v9.9")
+    (root / "v9.9/suite/split.yaml").write_text(f"test_objects: [{obj}]\n")
     second = generate("v9.9")
+    split = suite_module.suite_split(h2r_io.load_suite(second))
+    assert split["cases"] == {case.case_id: "test"} and split["test_objects"] == [obj]
+    assert suite_module.suite_split(suite) is None
     _, report = suite_module.freeze_suite_version("v9.9", second)
     assert report == {version: {"shared_tasks": 1, "new_tasks": 0, "shared_robots": 1, "new_robots": 0,
                                 "changed_tasks": 0}}
+    assert suite_module.check_suite(second)["same_split"] and suite_module.check_suite(first)["same_split"] is None
+    write_json(second / "split.json", dict(split, cases={case.case_id: "train"}))
+    assert suite_module.check_suite(second)["same_split"] is False
+    write_json(second / "split.json", split)
+    # Summarized with the split, the declared group is reported as its test part; a suite without a split is refused.
+    from h2r_bench.evaluation.aggregate import summarize_set
+    from h2r_bench.evaluation.layout import create_batch
+    from h2r_bench.evaluation.reporting import read_report
+    from h2r_bench.evaluation.suite_run import evaluate_suite
+
+    batch = create_batch("split", tmp_path / "evaluation")
+    client = Path(__file__).parents[1] / "examples/clients/hold_pose.py"
+    output = evaluate_suite(batch, second, method="hold-pose", seeds=[0], log=lambda line: None,
+                            controller_command=f"{sys.executable} {client} --socket {{socket}} --method {{method}}")
+    summary = read_report(output / "summary.json")
+    assert [g["group"] for g in summary["groups"]] == ["test-sim"]
+    assert summary["split"]["suite_id"] == h2r_io.load_suite(second).suite_id
+    assert "train/test split" in (output / "results.md").read_text()
+    with pytest.raises(ValueError, match="no train/test split"):
+        summarize_set(batch / "evaluation_set.json", tmp_path / "unsplit", split_suite=first)
     # Content changed after generation is refused.
     (root / version / "release.json").unlink()
     (root / version / "suite/examples.yaml").write_text("changed\n")
@@ -158,3 +190,45 @@ def test_parallel_steps_keep_the_input_order_and_raise_the_first_failure():
     assert sorted(reported) == [4, 9, 16]
     with pytest.raises(ValueError, match="math domain error"):
         _run(math.sqrt, [4, -1], 2, reported.append)
+
+
+def test_evaluate_suite_runs_every_declared_case_with_a_controller_command(suite_config, tmp_path):
+    from h2r_bench.evaluation.layout import create_batch
+    from h2r_bench.evaluation.suite_run import evaluate_suite
+    from h2r_bench.suite import prepare_suite
+
+    path = prepare_suite(suite_config)
+    batch = create_batch("suite-run", tmp_path / "evaluation")
+    client = Path(__file__).parents[1] / "examples/clients/hold_pose.py"
+    lines = []
+    report = evaluate_suite(batch, path, method="hold-pose", seeds=[0], jobs=2, training_backend="none",
+                            controller_command=f"{sys.executable} {client} --socket {{socket}} --method {{method}}",
+                            log=lines.append)
+    case, = h2r_io.load_suite(path).cases
+    run = batch / "rollouts" / f"hold-pose-{case.case_id.replace('/', '-')}-sim"
+    assert (run / "seed-0/result.json").is_file() and (report / "summary.json").is_file()
+    assert json.loads((run / "run.json").read_text())["training_backend"] == "none"
+    assert any(case.case_id in line and "finished: 1 seeds" in line for line in lines)
+    # Resuming finds the case done and runs nothing.
+    lines.clear()
+    evaluate_suite(batch, path, method="hold-pose", seeds=[0], resume=True, summarize=False, log=lines.append,
+                   socket_dir=tmp_path / "sockets", controller_command="true {socket}")
+    assert any("1 of 1 cases have a finished rollout" in line for line in lines)
+    # Only a declared evaluation resumes.
+    other = create_batch("suite-run-2", tmp_path / "evaluation")
+    with pytest.raises(ValueError, match="not declared"):
+        evaluate_suite(other, path, method="hold-pose", seeds=[0], resume=True, log=lines.append)
+    # A case that takes too long is ended with its controller command, and reported.
+    lines.clear()
+    evaluate_suite(other, path, method="hold-pose", seeds=[0], summarize=False, log=lines.append,
+                   controller_command="sleep 600 # {socket}", case_timeout_s=3, server_options=["timeout_s=600"])
+    assert any("timed out after 3 s" in line for line in lines) and "1 cases" in lines[-1]
+    # The run that was ended is no result: resuming removes what it left and runs the case again.
+    unfinished = other / "rollouts" / run.name
+    unfinished.mkdir(exist_ok=True)
+    (unfinished / "run.json").write_text('{"status": "running"}')
+    lines.clear()
+    evaluate_suite(other, path, method="hold-pose", seeds=[0], resume=True, summarize=False, log=lines.append,
+                   controller_command=f"{sys.executable} {client} --socket {{socket}} --method {{method}}")
+    assert "removed 1 unfinished rollouts" in lines[0] and "finished: 1 seeds (target_end 1)" in lines[-1]
+    assert json.loads((unfinished / "run.json").read_text())["status"] == "finished"

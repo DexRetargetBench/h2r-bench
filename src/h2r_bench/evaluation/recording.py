@@ -10,6 +10,7 @@ from zipfile import BadZipFile
 from zlib import error as ZlibError
 
 import h2r_io
+from h2r_io.arrays import read_arrays
 import numpy as np
 from scipy.spatial.transform import Rotation, Slerp
 
@@ -17,7 +18,10 @@ from .task import load_task
 
 
 FLOAT32_CLOCK = "float32_sequential_v1"
-FORMAT = "h2r-rollout-v2"
+FORMAT = "h2r-rollout-v3"
+# v3 stores the arrays compactly (h2r_io.arrays) and the controller's commands in controls.npz; v2 runs, with
+# plain NPZ arrays and events.jsonl, stay readable.
+FORMATS = ("h2r-rollout-v2", FORMAT)
 RECORD_HZ = 30.0  # Default recording grid; evaluate.yaml sets record_hz for each run.
 
 
@@ -48,6 +52,12 @@ def physics_time_grid(task, clock=None):
     return np.cumsum(increments, dtype=np.float32).astype(float)
 
 
+def read_record_arrays(path):
+    """The arrays of a rollout file, float values as float64 (a v3 file stores them as float32)."""
+    return {key: value.astype(np.float64) if value.dtype == np.float32 else value
+            for key, value in read_arrays(path).items()}
+
+
 def read_physical(directory):
     """Read all saved arrays, preserving missing/non-finite values for the scorer.
 
@@ -74,11 +84,7 @@ def read_physical(directory):
             arrays[key] = np.asarray([r.get(key, np.full(np.shape(sample), np.nan)) for r in rows])
     if npz.is_file():
         try:
-            data = np.load(npz, allow_pickle=False)
-            if not isinstance(data, np.lib.npyio.NpzFile):
-                raise ValueError("Physical recording must be an NPZ archive")
-            with data:
-                saved = {key: data[key] for key in data.files}
+            saved = read_record_arrays(npz)
         except (BadZipFile, EOFError, ZlibError) as error:
             raise ValueError(f"Invalid physical NPZ: {error}") from error
         if rows:
@@ -97,7 +103,7 @@ class Recording:
     def __init__(self, run_path, task_path=None):
         self.path = Path(run_path).resolve()
         self.run = json.loads((self.path / "run.json").read_text())
-        if self.run["format"] != FORMAT:
+        if self.run["format"] not in FORMATS:
             raise ValueError("Unsupported evaluation recording")
         self.stride = self.run["record_stride_ticks"]
         self.frame_hz = self.run["record_hz"]  # Videos play the recording grid.

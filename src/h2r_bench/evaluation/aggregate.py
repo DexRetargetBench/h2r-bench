@@ -255,8 +255,10 @@ def executed(rows):
 def summarize_group(rows, sources):
     """Assemble per-case and overall summaries from scored rows and their sources."""
     sequences = []
-    for case in sorted({row["case_id"] for row in rows}):
-        records = [row for row in rows if row["case_id"] == case]
+    by_case = defaultdict(list)
+    for row in rows:
+        by_case[row["case_id"]].append(row)
+    for case, records in sorted(by_case.items()):
         input_ids = sorted({row["input_id"] for row in records})
         resources = {**sequence_resources([sources[key] for key in input_ids]), "executed": executed(records)}
         sequences.append({"case_id": case, "label": sources[input_ids[0]]["label"], "input_ids": input_ids,

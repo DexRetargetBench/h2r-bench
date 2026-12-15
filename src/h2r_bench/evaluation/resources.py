@@ -12,6 +12,7 @@ GPU stages; failed attempts and evaluation rollouts excluded) per second of huma
 split among the cases it serves in proportion to their human duration.
 """
 
+from functools import lru_cache
 import json
 import math
 import os
@@ -113,8 +114,43 @@ def _check_cases(cases):
         raise ValueError("cases must be a nonempty list of distinct case ids")
 
 
+class _Cases(list):
+    """The case ids of a shared stage, with set membership: one build may serve thousands of cases.
+
+    Cached records share it; it is not to be modified."""
+
+    def __init__(self, cases):
+        super().__init__(cases)
+        self._set = frozenset(cases)
+
+    def __contains__(self, case):
+        return case in self._set
+
+
 def read_build_record(path):
-    """Every stage record of one build, in the order they were appended."""
+    """Every stage record of one build, in the order they were appended.
+
+    A summary reads a shared record once per case it serves; the parsed file is cached while it is unchanged.
+    """
+    path = Path(path)
+    stat = path.stat()
+    return [dict(record) for record in _parsed_build_record(str(path.resolve()), stat.st_mtime_ns, stat.st_size)]
+
+
+def record_sha256(path):
+    """sha256 of a build record file, cached while it is unchanged."""
+    path = Path(path)
+    stat = path.stat()
+    return _record_sha256(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=64)
+def _record_sha256(path, mtime_ns, size):
+    return sha256(path)
+
+
+@lru_cache(maxsize=64)
+def _parsed_build_record(path, mtime_ns, size):
     path = Path(path)
     records = []
     for number, line in enumerate(path.read_text().splitlines(), 1):
@@ -139,8 +175,9 @@ def read_build_record(path):
                 _check_cases(value["cases"])
             except ValueError as error:
                 raise ValueError(f"{path}:{number}: {error}") from None
+            value["cases"] = _Cases(value["cases"])
         records.append(value)
-    return records
+    return tuple(records)
 
 
 def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, durations=None):
@@ -163,7 +200,7 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
         common = [r for r in read_build_record(shared) if case_id in r.get("cases", ())]
         if not common:
             raise ValueError(f"Shared build record {shared} lists no stage for {case_id}")
-        shared_info = {"record_sha256": sha256(shared), "n_cases": max(len(r["cases"]) for r in common)}
+        shared_info = {"record_sha256": record_sha256(shared), "n_cases": max(len(r["cases"]) for r in common)}
     records = own + common
     if not records:
         raise ValueError("No build record")
@@ -220,7 +257,7 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
         # This case's own runs in full; of a shared run, only its duration share.
         processing = wall + sum(stage["shared"]["allocated_wall_s"] - stage["shared"]["wall_s"]
                                 for stage in stages.values() if "shared" in stage)
-    return {"record_sha256": sha256(path) if path is not None else None, "verification": verification,
+    return {"record_sha256": record_sha256(path) if path is not None else None, "verification": verification,
             "status": "complete" if complete else "incomplete", "stages": stages,
             "wall_s": wall, "processing_s": processing,
             "visible_gpus": sorted({gpu["name"] for r in records for gpu in r.get("visible_gpus") or []}),

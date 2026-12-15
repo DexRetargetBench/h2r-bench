@@ -20,23 +20,25 @@ def canonical(value):
 
 def condition_issues(groups, inputs, episodes):
     """Describe recorded differences; never infer physics equivalence from filenames."""
-    sources = {s['id']: s for s in inputs}
-    cases = sorted({s['case_id'] for s in inputs})
+    by_case, seeds_of = defaultdict(list), defaultdict(list)  # indexed once: a release may hold thousands of cases
+    for s in inputs:
+        by_case[s['case_id']].append(s)
+    for e in episodes:
+        seeds_of[e['input_id']].append(e['seed'])
     issues = []
-    for case in cases:
-        selected = [s for s in inputs if s['case_id'] == case]
+    for case, selected in sorted(by_case.items()):
         fields = ['task_id', 'robot_id', 'evaluation_simulator', *CONDITION_FIELDS]
         for field in ('reference', 'observation'):
             if any(s.get(field) is None for s in selected):
                 fields.append(field)
             else:
                 fields.extend(f'{field}.{key}' for key in sorted({key for s in selected for key in s[field]}))
-        coverage = {g['id']: sum(e['input_id'] in {s['id'] for s in selected if s['group_id'] == g['id']}
-                                 for e in episodes) for g in groups}
+        coverage = {g['id']: sum(len(seeds_of[s['id']]) for s in selected if s['group_id'] == g['id'])
+                    for g in groups}
         if len(set(coverage.values())) > 1:
             issues.append({'field': 'Expected trajectories', 'case_id': case, 'values': coverage})
-        seeds = {g['id']: sorted({e['seed'] for e in episodes if sources[e['input_id']]['case_id'] == case
-                                  and sources[e['input_id']]['group_id'] == g['id']}) for g in groups}
+        seeds = {g['id']: sorted({seed for s in selected if s['group_id'] == g['id'] for seed in seeds_of[s['id']]})
+                 for g in groups}
         if len({canonical(v) for v in seeds.values()}) > 1:
             issues.append({'field': 'Evaluation seeds (not paired)', 'case_id': case, 'values': seeds})
         for field in fields:
@@ -68,17 +70,21 @@ def build_comparison(selections, *, title='Cross-batch comparison'):
     inputs, episodes, entries, origins = [], [], [], []
     cohorts, rows, seen, case_inputs = {}, defaultdict(list), {}, {}
     scoring_version, protocol, duplicates = None, None, 0
+    loaded = {}  # several selections may come from one (large) report: read it once
     for selection in selections:
         path = Path(selection['report']).resolve()
-        data, digest, version = load_scored_report(path)
+        if path not in loaded:
+            data, digest, version = load_scored_report(path)
+            by_input = defaultdict(list)
+            for episode in data['episodes']:
+                by_input[episode['input_id']].append(episode)
+            loaded[path] = data, digest, version, by_input
+        data, digest, version, by_input = loaded[path]
         if selection.get('sha256') and selection['sha256'] != digest:
             raise ValueError('Source report changed; refresh and select it again')
         if scoring_version is not None and version != scoring_version:
             raise ValueError('Source reports use different scoring code; regenerate them together')
         scoring_version = version
-        by_input = defaultdict(list)
-        for episode in data['episodes']:
-            by_input[episode['input_id']].append(episode)
         wanted = selection.get('groups')
         if not isinstance(wanted, list) or not wanted or set(wanted) - {g['id'] for g in data['groups']}:
             raise ValueError('Select existing, nonempty report groups')
@@ -88,6 +94,7 @@ def build_comparison(selections, *, title='Cross-batch comparison'):
         only = selection.get('cases')
         if only is not None and (not isinstance(only, list) or not only or not all(isinstance(c, str) for c in only)):
             raise ValueError('Selected cases must be a nonempty list of case IDs')
+        only_set = set(only or ())
         origins.append({'report': str(path), 'sha256': digest, 'groups': wanted, 'label': alias,
                         **({'cases': sorted(only)} if only is not None else {})})
         for group in (g for g in data['groups'] if g['id'] in wanted):
@@ -118,7 +125,7 @@ def build_comparison(selections, *, title='Cross-batch comparison'):
                 actual = [e['seed'] for e in by_input[original['id']]]
                 if sorted(actual) != sorted(expected) or len(actual) != len(set(actual)):
                     raise ValueError('Source episodes do not match the declared seeds; regenerate the source report')
-                if only is not None and original['case_id'] not in only:
+                if only is not None and original['case_id'] not in only_set:
                     continue
                 run = str((path.parent / original['run']).resolve())
                 kept = []
@@ -167,8 +174,10 @@ def build_comparison(selections, *, title='Cross-batch comparison'):
     for key, group in cohorts.items():
         if not rows[key]:
             continue
-        for case in sorted({r['case_id'] for r in rows[key]}):
-            records = [r for r in rows[key] if r['case_id'] == case]
+        by_case = defaultdict(list)
+        for r in rows[key]:
+            by_case[r['case_id']].append(r)
+        for case, records in sorted(by_case.items()):
             # Separate executions with an identical seed would otherwise silently share a seed slot.
             if len({r['seed'] for r in records}) != len(records):
                 raise ValueError('Distinct rollouts reuse a case/evaluation seed; choose separate cohort labels')

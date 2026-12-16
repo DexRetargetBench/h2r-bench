@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_199
+      mass_kg: 0.35
+      com_m:
+      - 0.014648495500117063
+      - -0.0001343108050070077
+      - -0.0030978600437806887
+      inertia_kg_m2:
+      - - 0.0017857827383236011
+        - -1.6836207971016332e-06
+        - -2.684426781596086e-05
+      - - -1.6836207971016332e-06
+        - 0.0020851460652202363
+        - 1.5121227199178028e-05
+      - - -2.684426781596086e-05
+        - 1.5121227199178028e-05
+        - 0.0013901162167038593
+      provenance: benchmark_nominal
+      basis: Empty small kettle; nominal mass based on category and full source mesh
+        dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: d9190ca8ddfe2f3e42d30b24a4848daad057e7ec40181211e9d5b706f2fac21b

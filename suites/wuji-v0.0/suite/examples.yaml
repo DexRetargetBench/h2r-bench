@@ -1,0 +1,4 @@
+name: h2r_suite_wuji-v0.0_examples
+robots: [vw_free_wuji_hand2_2]
+datasets:
+  taco: [seq_20230930_121]

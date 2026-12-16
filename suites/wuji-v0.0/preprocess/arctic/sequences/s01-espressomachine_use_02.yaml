@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s01
+sequence: espressomachine_use_02
+profile: s01-espressomachine_use_02
+scene:
+  table:
+    center_xy_m: [0.14, -0.09]
+    size_xy_m: [0.22, 0.22]
+    height_m: 0.9500085557631774
+hinge:
+  friction: 0.001
+  damping: 0.05
+evidence:
+  shared:
+    source: agent_review
+    reference: runs/checks/arctic/20261027-053427-base-motion-reselection/s01/espressomachine_use_02/summary.md
+    scope: full_sequence
+    note: All 659 frames retained at 30 Hz. The base moves across 0.281 m and rotates up to 116 degrees from its initial orientation. Physics values are tested benchmark priors, not measured dynamics.
+  table:
+    height_source: derived
+    source_frame: 0
+    note: Height comes from the lowest initial mesh vertex. The support is offset toward positive X to leave the underneath grasp clear; the centered 0.20 m candidate intersected hand vertices in eight frames by more than 5 mm.
+  joints:
+    source: agent_tested
+    source_friction_Nm: 0.0001
+    source_damping_Nm_s_rad: 0.05
+    note: Frames 0-41 hold about 29.7-29.9 degrees with a steady base and separated hands. Retain source damping and use 0.001 Nm holding friction; frame-15 fixed-base drift is 0.142 degrees in two seconds and 0.015 Nm still opens the hinge. Moving-base closed intervals may involve contact or a latch; these tests do not identify either or uniquely fit the full dynamics.

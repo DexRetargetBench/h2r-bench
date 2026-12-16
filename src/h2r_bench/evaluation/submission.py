@@ -13,6 +13,11 @@ completeness against the release and its suite version, the metric specs rebuilt
 re-scored from the rollouts, optionally a replay of every MuJoCo rollout from its recorded controller requests, and
 the checkpoint verification of the build records. Re-scoring writes an ordinary report, which can fill a
 leaderboard release.
+
+A suite built on another machine has the same ids (they hash the recipe) but not the same bytes, so a metric spec
+rebuilt here may differ from the submitter's in its last digits and, for some meshes, in its surface samples. The
+specs are therefore compared by recipe (task, protocol, physics step), and re-scored episodes by tolerance; a
+difference is reported, not failed: the leaderboard lists the re-scored report.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -36,6 +41,7 @@ MANIFEST = "submission.json"
 OBSERVATION_LOGS = {"contact_observations.jsonl", "controller_observations.jsonl"}
 BUILD_FIELDS = ("format", "stage", "status", "wall_s", "started_at", "finished_at", "returncode", "cases")
 CHECK = "check"
+RESCORE_RTOL = 1e-6  # as the demo and robot builders compare a rebuild with an earlier build (equivalence.py)
 
 
 def sha256(path):
@@ -205,6 +211,85 @@ def episode_metrics(report):
         key = (source["method"], source.get("evaluation_mode"), source["case_id"], episode["seed"])
         result[key] = episode["metrics"]
     return result
+
+
+def spec_recipe_check(cells, sources, specs):
+    """(status, detail) comparing the recipe of the spec each cell was scored with to the spec rebuilt here.
+
+    `sources` maps (method, mode, case, training seed) to the submitted report's input; `specs` maps a case to the
+    rebuilt metric_spec.json. Byte-identical specs are counted for information only.
+    """
+    other, identical = [], 0
+    for cell in cells:
+        record, spec = cell["record"], specs[cell["record"]["case_id"]]
+        source = sources.get(cell_key_of(record)) or {}
+        if (source.get("task_id") != spec["task_id"] or source.get("protocol_id") != spec["protocol_id"]
+                or source.get("dt_s") is None or abs(source["dt_s"] - spec["dt_s"]) > 1e-12):
+            other.append(record["case_id"])
+        identical += source.get("spec_id") == spec["spec_id"]
+    if other:
+        return "fail", (f"{len(other)} cases scored with another task, protocol or physics step than the suite's: "
+                        f"{', '.join(other[:3])}")
+    return "pass", (f"{len(cells)} cells scored with the suite's task, protocol and physics step "
+                    f"({identical} specs byte-identical with this machine's)")
+
+
+def cell_key_of(source):
+    return source["method"], source.get("evaluation_mode"), source["case_id"], source.get("training_seed")
+
+
+def compare_episodes(original, new, rtol=RESCORE_RTOL):
+    """Re-scored episodes against the submitted ones: counts, the largest relative difference per metric and the
+    episodes whose success changed. A metric differs beyond tolerance when its status or any field other than the
+    value differs, or the values differ by more than `rtol` relative to the submitted one."""
+    import math
+
+    result = {"missing": sorted(set(original) ^ set(new), key=str), "identical": 0, "within": 0, "beyond": 0,
+              "largest": {}, "success_changed": 0}
+    for key in (k for k in new if k in original):
+        a, b = original[key], new[key]
+        if a == b:
+            result["identical"] += 1
+            continue
+        beyond = set(a) != set(b)
+        for name in set(a) & set(b):
+            x, y = a[name], b[name]
+            if {k: v for k, v in x.items() if k != "value"} != {k: v for k, v in y.items() if k != "value"}:
+                beyond = True
+                continue
+            u, v = x.get("value"), y.get("value")
+            if u == v:
+                continue
+            if not all(isinstance(w, (int, float)) for w in (u, v)):
+                beyond = True
+                continue
+            relative = abs(u - v) / max(abs(u), 1e-12)
+            result["largest"][name] = max(result["largest"].get(name, 0.0), relative)
+            beyond |= not math.isclose(u, v, rel_tol=rtol, abs_tol=1e-12)
+        if any(a.get(n, {}).get("value") != b.get(n, {}).get("value") for n in set(a) | set(b) if "success_rate" in n):
+            result["success_changed"] += 1
+        result["beyond" if beyond else "within"] += 1
+    return result
+
+
+def rescoring_check(comparison, same_code, report):
+    """(status, detail) of the re-scoring comparison."""
+    c = comparison
+    total = c["identical"] + c["within"] + c["beyond"]
+    if c["missing"]:
+        return "fail", (f"{len(c['missing'])} episodes are in only one of the submitted and re-scored reports "
+                        f"(e.g. {c['missing'][0]}); report {report}")
+    detail = (f"{total} episodes: {c['identical']} identical, {c['within']} more within {RESCORE_RTOL:g}, "
+              f"{c['beyond']} beyond")
+    if c["beyond"]:
+        largest = sorted(c["largest"].items(), key=lambda item: -item[1])[:3]
+        detail += " (largest relative differences: " + ", ".join(f"{n} {v:.2g}" for n, v in largest) + ")"
+    detail += f"; {c['success_changed']} episodes with another success"
+    if not same_code:
+        detail += "; the submitted reports were scored with other scoring code than this bench"
+    if c["beyond"] or c["success_changed"]:
+        return "warn", detail + f"; the leaderboard lists the re-scored report {report}"
+    return "pass", detail + f"; report {report}"
 
 
 def same_arrays(a, b):
@@ -398,7 +483,7 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     # Metric specs rebuilt from the local suite, and an evaluation set pointing at the unpacked runs.
     tasks = {case.case_id: case.task for case in loaded.cases}
     metrics = OmegaConf.to_container(compose_config().metrics, resolve=True)
-    entries, specs, mismatched = [], {}, []
+    entries, specs = [], {}
     jobs = {}
     for cell in cells:
         case = cell["record"]["case_id"]
@@ -410,18 +495,16 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
         list(pool.map(_rebuild_spec, jobs.values(), chunksize=8))
     for cell in cells:
         case = cell["record"]["case_id"]
-        recorded = json.loads((cell["run"] / "run.json").read_text()).get("metric_spec_id")
-        rebuilt = json.loads((specs[case] / "metric_spec.json").read_text())["spec_id"]
-        if recorded != rebuilt:
-            mismatched.append(case)
         entry = {**cell["entry"], "task": str(tasks[case]), "spec": str(specs[case]), "run": str(cell["run"])}
         for key in ("build_record", "shared_build_record"):
             if entry.get(key):
                 entry[key] = str((cell["manifest"].parent / cell["entry"][key]).resolve())
         entries.append(entry)
-    note("metric specs", "fail" if mismatched else "pass",
-         f"{len(mismatched)} cases scored with another spec than the suite's: {', '.join(mismatched[:3])}"
-         if mismatched else f"{len(specs)} specs rebuilt from the suite match the runs")
+    # The submitted reports record what each cell was scored with.
+    submitted = {cell["report"]: read_report(cell["report"] / "summary.json") for cell in cells}
+    sources = {cell_key_of(source): source for summary in submitted.values() for source in summary["inputs"]}
+    note("metric specs", *spec_recipe_check(
+        cells, sources, {case: json.loads((d / "metric_spec.json").read_text()) for case, d in specs.items()}))
     evaluation_set = work / "evaluation_set.json"
     write_json(evaluation_set, {"format": "h2r-evaluation-set-v1", "created_at": utc_now().isoformat(),
                                 "timezone": "UTC", "entries": entries, "excluded": []})
@@ -431,21 +514,12 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     report = read_report(rescored / "summary.json")
     original = {}
     scoring = set()
-    for report_path in {cell["report"] for cell in cells}:
-        source = read_report(report_path / "summary.json")
+    for source in submitted.values():
         scoring.add(tuple((source.get("code_hashes") or {}).get(k) for k in SCORING_FILES))
         original.update(episode_metrics(source))
     current = tuple(code_hashes().get(k) for k in SCORING_FILES)
-    new = episode_metrics(report)
-    keys = [k for k in new if k in original]
-    differing = [k for k in keys if new[k] != original[k]]
-    if scoring == {current}:
-        status = "fail" if differing or len(keys) != len(new) else "pass"
-        note("re-scoring", status, f"{len(keys) - len(differing)} of {len(new)} episodes identical with the "
-                                   f"submitted reports; report {rescored}")
-    else:
-        note("re-scoring", "warn", f"scored with other scoring code than this bench: {len(differing)} of {len(keys)} "
-                                   f"episodes differ; use the re-scored report {rescored}")
+    note("re-scoring", *rescoring_check(compare_episodes(original, episode_metrics(report)), scoring == {current},
+                                        rescored))
 
     if replay:
         from concurrent.futures import ThreadPoolExecutor

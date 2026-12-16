@@ -64,8 +64,14 @@ COMMANDS = [
         ("view-evaluation", "Replay a rollout in the browser", None),
         ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
     ]),
+    ("Project page media", [
+        ("export-task-media", "Export the display scenes of a suite's tasks and their 3D copies for the project page",
+         "media.cli"),
+        ("export-leaderboard-media", "Export the shown rollout of every cell of a frozen leaderboard release",
+         "media.cli"),
+    ]),
 ]
-BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb"}
+BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb", "media.cli"}
 # Errors a user can act on are printed as one line. Only these exact types: subclasses such as JSON decode
 # errors and errors from bugs keep their traceback.
 USER_ERRORS = (ValueError, FileExistsError, FileNotFoundError, NotADirectoryError)

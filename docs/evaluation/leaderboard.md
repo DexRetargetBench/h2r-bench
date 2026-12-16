@@ -84,6 +84,26 @@ seed. The maintainers time each command with `time-stage`, put the new checkpoin
 and evaluate them as for Bench-evaluated. They post the comparison with the submitted results, overall and per
 dataset, in the issue; the tier is granted when the authors accept it.
 
+## Rollout media
+
+The project page shows each entry's rollout of every task of set 1, as a video beside the other entries' and in
+3D: the evaluation seed whose AUC10-All is the median of the entry's seeds 0-9 (with ten seeds, the upper of the
+two middle ones). The media are display only. For a Self-evaluated entry, generate them from the frozen release
+and add the method's directory of the output to your submission as a pull request to the Hugging Face dataset
+[unilabsim/DexRetargetBench-media](https://huggingface.co/datasets/unilabsim/DexRetargetBench-media), under
+`<suite version>/<method>/`. It needs the `media` and `video` extras and `ffmpeg`:
+
+```bash
+h2r-bench export-task-media --suite "$SUITE" --output runs/media/tasks
+h2r-bench export-leaderboard-media --release runs/results/my-method-v0.4 --suite "$SUITE" \
+  --tasks runs/media/tasks --output runs/media/my-method-v0.4
+hf upload unilabsim/DexRetargetBench-media runs/media/my-method-v0.4/my-method v0.4/my-method \
+  --repo-type dataset --create-pr
+```
+
+The maintainers check them against the submission and render them again if they do not match. For a
+Bench-evaluated entry, the maintainers make them from their re-run.
+
 ## Contributors
 
 Each entry names its **contributor**: who integrated the method with the bench, trained it and submitted the

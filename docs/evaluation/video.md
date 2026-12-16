@@ -27,7 +27,7 @@ The settings are in [video/default.yaml](../../conf/evaluation/video/default.yam
 
 | Option | Meaning |
 | --- | --- |
-| `video/appearance=presentation\|diagnostic` | Textured objects on a light background (default), or solid colors on black ([appearance/](../../conf/evaluation/video/appearance)) |
+| `video/appearance=presentation\|diagnostic` | Textured objects on white, without the floor plane (default), or solid colors on black ([appearance/](../../conf/evaluation/video/appearance)) |
 | `video.references.object.enabled` | Object reference from the demo (on) |
 | `video.references.human_hand.enabled` | Human hand reference from the demo (on) |
 | `video.references.robot_hand.enabled` / `.path` | IK / retargeting reference exported by a method (off) |

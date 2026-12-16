@@ -15,7 +15,7 @@ from .execution_config import (check_condition, resolve_initialization, resolve_
 from .layout import batch_path, directory_name
 from .randomization import resolve_disturbance, resolve_dr
 from .resources import read_build_record
-from .specification import load_spec
+from .specification import compose_config, load_spec, prepare_spec
 from .task import load_task
 
 CONDITION_OVERRIDES = ("dr.", "physics_hz=", "initialization.", "disturbance.", "termination.")
@@ -37,16 +37,49 @@ def condition_config(overrides=()):
     return value
 
 
-def declare(batch, *, method, case_id, task, spec, run_prefix, backend, modes=DEFAULT_MODES, seeds=tuple(range(10)),
-            method_sim_trajectories=10, training_seed=None, training_backend=None, group_prefix=None, variant=None,
-            overrides=(), checkpoint_environment_steps=None, build_record=None, shared_build_record=None):
+def declare(batch, **options):
     """Append one entry per mode before any rollout exists; failures keep this denominator.
+
+    The options are those of `declaration_entries`.
+    """
+    batch = batch_path(batch)
+    entries = declaration_entries(batch, **options)
+    _append(batch, entries)
+    return entries
+
+
+def _append(batch, entries):
+    """Add new entries to the batch's evaluation set in one write; refuse a run or case declared twice."""
+    manifest_path = batch / "evaluation_set.json"
+    manifest = json.loads(manifest_path.read_text())
+    runs = {e["run"] for e in manifest["entries"]}
+    cells = {(e["method"], e.get("case_id"), e["group"]) for e in manifest["entries"]}
+    for entry in entries:
+        cell = (entry["method"], entry["case_id"], entry["group"])
+        if entry["run"] in runs or cell in cells:
+            raise ValueError(f"Evaluation set already declares {entry['run']} or {'/'.join(map(str, cell))}")
+        if (batch / entry["run"]).exists():
+            raise ValueError(f"Declare before running; rollout already exists: {entry['run']}")
+        runs.add(entry["run"])
+        cells.add(cell)
+    manifest["entries"].extend(entries)
+    temporary = manifest_path.with_suffix(".tmp")
+    write_json(temporary, manifest)
+    temporary.replace(manifest_path)
+
+
+def declaration_entries(batch, *, method, case_id, task, spec, run_prefix, backend, modes=DEFAULT_MODES,
+                        seeds=tuple(range(10)), method_sim_trajectories=10, training_seed=None, training_backend=None,
+                        group_prefix=None, variant=None, overrides=(), checkpoint_environment_steps=None,
+                        build_record=None, shared_build_record=None, config=None):
+    """The checked evaluation-set entries of one case, one per mode; nothing is written.
 
     `method-sim` declares the method's own-simulator rollout, imported with import-method-rollout: its
     trajectories are numbered 0..method_sim_trajectories-1 (1 for a deterministic simulator).
     `build_record` is the case's time-stage record; `{case_id}` in it is replaced by the case.
     `shared_build_record` is a time-stage record of builds serving several cases (`--cases`); it must list this
     case; its stages join the case's build (summed with the case's own runs of the same stage) as shared parts.
+    `config` is `condition_config(overrides)` when the caller has composed it already.
     """
     batch = batch_path(batch)
     if not isinstance(method, str) or not method:
@@ -93,7 +126,7 @@ def declare(batch, *, method, case_id, task, spec, run_prefix, backend, modes=DE
             raise ValueError(f"Missing shared build record: {shared_build_record}")
         if not any(case_id in r.get("cases", ()) for r in read_build_record(shared_build_record)):
             raise ValueError(f"Shared build record {shared_build_record} lists no stage for {case_id}")
-    config = condition_config(overrides)
+    config = condition_config(overrides) if config is None else config
     view = load_task(task, physics_hz=config["physics_hz"])[1]
     # The checks evaluate-server makes before any world exists: a declared entry can run.
     disturbances = {mode: resolve_disturbance(config["disturbance"], mode) for mode in modes if mode != METHOD_SIM}
@@ -103,8 +136,6 @@ def declare(batch, *, method, case_id, task, spec, run_prefix, backend, modes=DE
     # object-deviation termination.
     shared = {"dt_s": view["dt_s"], "initialization": resolve_initialization(config["initialization"]),
               "termination": resolve_termination(config["termination"])}
-    manifest_path = batch / "evaluation_set.json"
-    manifest = json.loads(manifest_path.read_text())
     entries = []
     for mode in modes:
         # Relative paths survive host/container mount differences, also across batches.
@@ -130,45 +161,64 @@ def declare(batch, *, method, case_id, task, spec, run_prefix, backend, modes=DE
             entry["build_record"] = os.path.relpath(build_record, batch)
         if shared_build_record is not None:
             entry["shared_build_record"] = os.path.relpath(shared_build_record, batch)
-        if any(e["run"] == entry["run"] or (e["method"], e.get("case_id"), e["group"]) ==
-               (method, case_id, entry["group"]) for e in manifest["entries"]):
-            raise ValueError(f"Evaluation set already declares {entry['run']} or {method}/{case_id}/{entry['group']}")
-        if (batch / entry["run"]).exists():
-            raise ValueError(f"Declare before running; rollout already exists: {entry['run']}")
         entries.append(entry)
-    manifest["entries"].extend(entries)
-    temporary = manifest_path.with_suffix(".tmp")
-    write_json(temporary, manifest)
-    temporary.replace(manifest_path)
     return entries
 
 
-def declare_suite(batch, suite, *, method, backend, overrides=(), **options):
+def case_name(case_id):
+    """A suite case's directory name: its case_id with `/` replaced by `-` and `+` by `_`."""
+    return directory_name(case_id.replace("/", "-").replace("+", "_"))
+
+
+def _suite_case(case, batch, metrics, options):
+    """The entries of one suite case, after preparing its shared metric spec if the batch has none yet."""
+    name = case_name(case.case_id)
+    spec = batch / "inputs/metric-specs" / name
+    if not spec.exists():
+        prepare_spec(case.task, spec, metrics, physics_hz=options["config"]["physics_hz"])
+    return declaration_entries(batch, case_id=case.case_id, task=case.task, spec=spec,
+                               run_prefix=f"{directory_name(options['method'])}-{name}", **options)
+
+
+def suite_cases(suite, case_ids=None):
+    """The cases of a suite in suite order, or only `case_ids` (each must be a case of the suite)."""
+    import h2r_io
+
+    cases = h2r_io.load_suite(suite).cases
+    if case_ids is None:
+        return cases
+    wanted = set(case_ids)
+    unknown = wanted - {c.case_id for c in cases}
+    if unknown:
+        raise ValueError(f"Not cases of {suite}: {sorted(unknown)[:5]}")
+    return tuple(c for c in cases if c.case_id in wanted)
+
+
+def declare_suite(batch, suite, *, method, backend, overrides=(), workers=None, case_ids=None, **options):
     """Declare one method on every case of a suite, in suite order.
 
     Each case gets the default metric spec for the declared physics step, prepared once in the batch
     and shared by all methods. A case's name is its case_id (`<dataset>/<sequence>/<robot>`) with `/` replaced
     by `-` and `+` by `_`; its spec is `inputs/metric-specs/<name>` and its rollouts `<method>-<name>-<mode>`.
     A build record path must contain `{case_id}`: every case has its own build. A shared build record (one
-    build serving several cases) is linked as is and must list each declared case.
+    build serving several cases) is linked as is and must list each declared case. The cases are checked and
+    their specs prepared in `workers` processes (default: the CPU count); the evaluation set is written once.
+    `case_ids` restricts the declaration to those cases of the suite.
     """
-    import h2r_io
-
-    from .specification import compose_config, prepare_spec
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
 
     batch = batch_path(batch)
     if options.get("build_record") is not None and "{case_id}" not in str(options["build_record"]):
         raise ValueError("A suite's build record path must contain {case_id}")
-    physics_hz = condition_config(overrides)["physics_hz"]
+    options = dict(options, method=method, backend=backend, overrides=overrides,
+                   config=condition_config(overrides))
     metrics = OmegaConf.to_container(compose_config().metrics, resolve=True)
-    entries = []
-    for case in h2r_io.load_suite(suite).cases:
-        name = directory_name(case.case_id.replace("/", "-").replace("+", "_"))
-        spec = batch / "inputs/metric-specs" / name
-        if not spec.exists():
-            prepare_spec(case.task, spec, metrics, physics_hz=physics_hz)
-        entries += declare(batch, method=method, case_id=case.case_id, task=case.task, spec=spec,
-                           run_prefix=f"{directory_name(method)}-{name}", backend=backend, overrides=overrides, **options)
+    cases = suite_cases(suite, case_ids)
+    with ProcessPoolExecutor(max_workers=max(1, min(workers or os.cpu_count() or 1, len(cases)))) as pool:
+        per_case = pool.map(partial(_suite_case, batch=batch, metrics=metrics, options=options), cases, chunksize=8)
+        entries = [entry for case_entries in per_case for entry in case_entries]
+    _append(batch, entries)
     return entries
 
 

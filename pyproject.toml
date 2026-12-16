@@ -49,6 +49,14 @@ preprocess = [
 # Tools.
 viser = ["viser>=1.1.1,<2"]
 video = ["pillow>=11,<13"]
+# Project page media (export-task-media, export-leaderboard-media); videos also need the video extra.
+media = [
+    "h2r-bench[mujoco]",
+    "trimesh>=4.7,<5",
+    "networkx>=3.4,<4",  # trimesh.remesh.
+    "pillow>=11,<13",
+    "fast-simplification>=0.1.9,<1",  # Only for an untextured mesh above the page's triangle limit.
+]
 data = ["huggingface_hub>=0.34,<3"]
 
 [dependency-groups]

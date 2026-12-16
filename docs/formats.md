@@ -120,12 +120,15 @@ h2r-bench prepare-task --demo /path/to/demo --robot /path/to/robot --output /pat
 ```text
 <suite>/
   suite.json
+  split.json                      # only when the suite version has a train/test split
   demos/<dataset>/<sequence>/
   robots/<robot>-<hands>/
   tasks/<dataset>/<sequence>/<robot>/
 ```
 
 `suite.json` holds `suite_id`, `name`, `provenance` and `cases`, in distribution order. Each case has `case_id` (`<dataset>/<sequence>/<robot>`), `task_id` and `task` (path relative to the suite). `suite_id` depends on `name` and the ordered `(case_id, task_id)` pairs, not on `provenance`. A suite directory is self-contained; parties to a comparison check it by `suite_id`. How suites are built is in [suites](suites/README.md).
+
+`split.json` (`h2r-suite-split-v1`) assigns each `case_id` to `train` or `test` and lists the version's `test_objects`; a case is a test case when it scores a test object. It is not part of `suite_id`; a released version records its hash in `release.json`, and `check-suite` compares it.
 
 ```bash
 h2r-bench list-suite /path/to/suite    # case_id and task directory, in order

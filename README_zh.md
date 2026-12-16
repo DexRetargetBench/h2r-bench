@@ -123,7 +123,7 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 | Task set | 最新版本 | Task 数 | 数据集 |
 | --- | --- | --- | --- |
 | [Set 1：50 个多样且有挑战性的任务](docs/suites/set1.md) | `v0.4`（排行榜） | 50 | ARCTIC、OakInk2、HOT3D、TACO、DexterHand |
-| [Set 3：Dexify 的大规模任务](docs/suites/set3.md) | `set3-v0.0` | 10,037 | DexCanvas、TACO、HOT3D、OakInk2、HRDexDB |
+| [Set 3：Dexify 的大规模任务](docs/suites/set3.md) | `set3-v0.1` | 10,037 | DexCanvas、TACO、HOT3D、OakInk2、HRDexDB |
 
 Suite 需要从原始数据集自行构建；每个 set 的页面列出所需数据、构建方法以及如何与发布记录核对。所有构建 demo、robot 或 suite 的命令都要指明版本（`suite_version=v0.4`）。版本及其命名见 [docs/suites/](docs/suites/README.md)。
 
@@ -148,9 +148,11 @@ Suite 需要从原始数据集自行构建；每个 set 的页面列出所需数
 | FlashDexRetarget | FlashDexRetarget: Accelerating Dexterous Manipulation Data Generation through Multi-Motion Retargeting | [🌐 Project](https://holiday-robot.github.io/FlashDexRetarget/) · [📄 arXiv](https://arxiv.org/abs/2610.01849) |
 | GNR | Generative Neural Retargeting for Human-to-Robot Dexterous Manipulation | [🌐 Project](https://yy-gx.github.io/GNR/) · [📄 arXiv](https://arxiv.org/abs/2610.12440) |
 | DexMimic | DexMimic: A Generalist Dexterous Hand-Object Tracking Policy via Value-Guided Reset Allocation | [🌐 Project](https://zhexiluo.github.io/DexMimic/) · [📄 arXiv](https://arxiv.org/abs/2610.19089) |
+| DexDuet | DexDuet: Learning Contact-Preserving Bimanual Dexterity from Human Demonstrations | [🌐 Project](https://rcl-robotics.github.io/Dexduet.io/) · [📄 arXiv](https://arxiv.org/abs/2611.30495) |
 | DexLink | DexLink: Synthesizing Dexterous Behaviors from Chained Hand-Object Poses | [🌐 Project](https://dex-link.github.io/) · [📄 arXiv](https://arxiv.org/abs/2611.34936) |
 | Dexify | Dexify: Dexterous Hand-Object Retargeting Made Easy with a Differentiable World Model | [🌐 Project](https://sanbens.github.io/dexify/) · [📄 arXiv](https://arxiv.org/abs/2611.41056) |
 | Toccata | Toccata: Scaling Dexterous Hand-Object Tracking with Physics Simulation Gradients | [📄 arXiv](https://arxiv.org/abs/2612.06199) |
+| ContactForge | ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model | [🌐 Project](https://contactforge.github.io/) · [📄 arXiv](https://arxiv.org/abs/2612.11705) |
 
 ## 🗂️ 仓库结构
 

@@ -1,7 +1,9 @@
 # Leaderboard submissions
 
 The [project page](https://dexretargetbench.github.io/#leaderboard) lists results on the physics of the bench:
-[set 1](../suites/set1.md) version `v0.4`, `sim`, MuJoCo, evaluation seeds 0-9. Neither open code nor a publication is required. Each entry
+[set 1](../suites/set1.md) version `v0.4` and [set 3](../suites/set3.md) version `set3-v0.1`, `sim`, MuJoCo,
+evaluation seeds 0-9. Set 3's train and test cases are listed in separate tables; a method that trained on its test
+cases, or on data containing them, is listed only under train. Neither open code nor a publication is required. Each entry
 shows how far the maintainers have verified it:
 
 | Tier | Requires | Verifies |
@@ -32,7 +34,9 @@ The package holds the release, its reports and evaluation sets, the rollouts of 
 It leaves out what scoring does not read (observation logs, rendered videos), and keeps only the timing, GPU names
 and artifact hash of each build record. Run records and reports keep the paths and host names of the machine they
 were made on. `check-submission` is the check the maintainers run: it rebuilds the metric specs from the suite,
-re-scores every episode and compares it with your reports.
+re-scores every episode and compares it with your reports. The leaderboard lists the maintainers' re-scored values. A
+suite built on another machine differs in last digits, and for a few meshes in the surface points sampled for
+scoring; such differences are reported as a warning, not a failure.
 
 1. Upload the package as a pull request to the Hugging Face dataset
    [unilabsim/DexRetargetBench-submissions](https://huggingface.co/datasets/unilabsim/DexRetargetBench-submissions);
@@ -82,6 +86,26 @@ seed. The maintainers time each command with `time-stage`, put the new checkpoin
 and evaluate them as for Bench-evaluated. They post the comparison with the submitted results, overall and per
 dataset, in the issue; the tier is granted when the authors accept it.
 
+## Rollout media
+
+The project page shows each entry's rollout of every task of set 1, as a video beside the other entries' and in
+3D: the evaluation seed whose AUC10-All is the median of the entry's seeds 0-9 (with ten seeds, the upper of the
+two middle ones). The media are display only. For a Self-evaluated entry, generate them from the frozen release
+and add the method's directory of the output to your submission as a pull request to the Hugging Face dataset
+[unilabsim/DexRetargetBench-media](https://huggingface.co/datasets/unilabsim/DexRetargetBench-media), under
+`<suite version>/<method>/`. It needs the `media` and `video` extras and `ffmpeg`:
+
+```bash
+h2r-bench export-task-media --suite "$SUITE" --output runs/media/tasks
+h2r-bench export-leaderboard-media --release runs/results/my-method-v0.4 --suite "$SUITE" \
+  --tasks runs/media/tasks --output runs/media/my-method-v0.4
+hf upload unilabsim/DexRetargetBench-media runs/media/my-method-v0.4/my-method v0.4/my-method \
+  --repo-type dataset --create-pr
+```
+
+The maintainers check them against the submission and render them again if they do not match. For a
+Bench-evaluated entry, the maintainers make them from their re-run.
+
 ## Contributors
 
 Each entry names its **contributor**: who integrated the method with the bench, trained it and submitted the
@@ -94,21 +118,24 @@ tier how far it was verified; any tier applies to any contributor.
 
 ## Maintainers
 
-A suite version has one leaderboard release holding every listed method; each update freezes a new one. For a new
-entry, derive a draft from the previous release, add the method and fill it from the report `check-submission` wrote,
-which is scored with this bench's code:
+Each entry has its own leaderboard release, filled from the report `check-submission` wrote, which is scored with
+this bench's code; the page repository merges the entries of a suite version into one table. A new entry does not
+need the releases of the others:
 
 ```bash
 h2r-bench check-submission hf://datasets/unilabsim/DexRetargetBench-submissions@refs%2Fpr%2F<n>/submissions/... \
   --suite "$SUITE" --output runs/submissions/<method>     # hf:// needs the data extra
-h2r-bench create-release --from runs/results/leaderboard-v0.4-r1 --name leaderboard-v0.4-r2 --method <method>
-h2r-bench add-to-release runs/results/leaderboard-v0.4-r2 --report runs/submissions/<method>/check/report
-h2r-bench freeze-release runs/results/leaderboard-v0.4-r2
-h2r-bench export-leaderboard runs/results/leaderboard-v0.4-r2 --output leaderboard-v0.4-r2.json
+h2r-bench create-release --name leaderboard-v0.4-<method>-r1 --suite "$SUITE" --method <method> --modes sim \
+  --training-seeds <seed>
+h2r-bench add-to-release runs/results/leaderboard-v0.4-<method>-r1 --report runs/submissions/<method>/check/report
+h2r-bench freeze-release runs/results/leaderboard-v0.4-<method>-r1
+h2r-bench export-leaderboard runs/results/leaderboard-v0.4-<method>-r1 --output leaderboard-v0.4-<method>-r1.json
 ```
 
-`check-submission --replay` also re-runs every MuJoCo rollout on CPU from the controller requests it recorded
-(`events.jsonl`) and requires the same states bit for bit, about two minutes per case. Keep the unpacked submission:
+Changing a listed entry freezes the method's next release (`-r2`), which replaces it on the page.
+
+`check-submission --replay` also re-runs every MuJoCo rollout on CPU from the controller commands it recorded
+(`controls.npz`) and requires the same states bit for bit, about two minutes per case. Keep the unpacked submission:
 the release reads its cells from there. The page repository merges the export with
-its display information (`tools/sync_leaderboard.py`). A tier upgrade replaces the cells with
-`add-to-release --replace --reason`.
+its display information (`tools/sync_leaderboard.py --keep-existing`). A tier upgrade is the method's next release
+with the re-run's cells.

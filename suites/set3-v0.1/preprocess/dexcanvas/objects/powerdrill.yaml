@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: powerdrill
+      mass_kg: 0.5
+      com_m:
+      - 0.008172768545855429
+      - -0.0011279717700174612
+      - -0.02203783978650496
+      inertia_kg_m2:
+      - - 0.0019886627424842776
+        - 2.3227162996390703e-05
+        - 0.0001532636227415535
+      - - 2.3227162996390703e-05
+        - 0.00262741079868886
+        - -5.86797327201095e-05
+      - - 0.0001532636227415535
+        - -5.86797327201095e-05
+        - 0.0007871562529167015
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_powerdrill (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d12c47226748ea303467b23c2f9d451268608a3418d7748a2737c308b59b46bc

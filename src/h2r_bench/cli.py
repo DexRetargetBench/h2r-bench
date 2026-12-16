@@ -43,6 +43,8 @@ COMMANDS = [
         ("prepare-metrics", "Freeze the scoring specification of a task", "evaluation.scoring"),
         ("declare-evaluation", "Declare methods, cases, modes and seeds before running", None),
         ("evaluate-server", "Run the physics server a method controller connects to", "evaluation.cli"),
+        ("evaluate-suite", "Evaluate a method on every case of a suite: declare, run cases in parallel, summarize",
+         None),
         ("import-method-rollout", "Import a method's own-simulator rollout as a method-sim run", None),
         ("time-stage", "Time one build command of a method (prepare or train)", "evaluation.resources"),
     ]),
@@ -63,8 +65,14 @@ COMMANDS = [
         ("view-evaluation", "Replay a rollout in the browser", None),
         ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
     ]),
+    ("Project page media", [
+        ("export-task-media", "Export the display scenes of a suite's tasks and their 3D copies for the project page",
+         "media.cli"),
+        ("export-leaderboard-media", "Export the shown rollout of every cell of a frozen leaderboard release",
+         "media.cli"),
+    ]),
 ]
-BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb"}
+BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb", "media.cli"}
 # Errors a user can act on are printed as one line. Only these exact types: subclasses such as JSON decode
 # errors and errors from bugs keep their traceback.
 USER_ERRORS = (ValueError, FileExistsError, FileNotFoundError, NotADirectoryError)
@@ -113,18 +121,45 @@ def main():
     declare.add_argument("--method-sim-trajectories", type=int, default=10,
                          help="Trajectories of the method's own-simulator rollout (method-sim): 1 for a "
                               "deterministic simulator")
-    declare.add_argument("--training-seed", type=int)
-    declare.add_argument("--training-backend")
-    declare.add_argument("--group-prefix", help="Groups are <prefix>-<mode>; default: the mode")
-    declare.add_argument("--variant", help="Deployment variant reported as its own comparison group")
-    declare.add_argument("--checkpoint-environment-steps", type=int)
-    declare.add_argument("--build-record", help="The case's time-stage record; with --suite, a path containing {case_id}")
-    declare.add_argument("--shared-build-record",
-                         help="A time-stage record of a build serving several cases (time-stage --cases); "
-                              "must list each declared case")
-    declare.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
-                         help="Evaluation condition override, the same as given to evaluate-server "
-                              "(dr.*, physics_hz, initialization.*, disturbance.*, termination.*); repeat as needed")
+    suite_run = parsers["evaluate-suite"]
+    suite_run.add_argument("--batch", type=Path, required=True, help="Existing evaluation batch directory")
+    suite_run.add_argument("--suite", type=Path, required=True)
+    suite_run.add_argument("--method", required=True, help="Controller binding identity, e.g. my-method")
+    suite_run.add_argument("--backend", choices=BACKENDS, default="mujoco")
+    suite_run.add_argument("--mode", choices=("sim", "sim-dr"), default="sim")
+    suite_run.add_argument("--seeds", type=int, nargs="+", default=list(range(10)))
+    for declaring in (declare, suite_run):  # what both commands declare
+        declaring.add_argument("--training-seed", type=int)
+        declaring.add_argument("--training-backend")
+        declaring.add_argument("--group-prefix", help="Groups are <prefix>-<mode>; default: the mode")
+        declaring.add_argument("--variant", help="Deployment variant reported as its own comparison group")
+        declaring.add_argument("--checkpoint-environment-steps", type=int)
+        declaring.add_argument("--build-record",
+                               help="The case's time-stage record; for a suite, a path containing {case_id}")
+        declaring.add_argument("--shared-build-record",
+                               help="A time-stage record of a build serving several cases (time-stage --cases); "
+                                    "must list each declared case")
+        declaring.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
+                               help="Evaluation condition override, the same as given to evaluate-server "
+                                    "(dr.*, physics_hz, initialization.*, disturbance.*, termination.*); repeat as "
+                                    "needed")
+    suite_run.add_argument("--server-option", action="append", default=[], metavar="KEY=VALUE",
+                           help="Other evaluate-server setting, not part of the condition (e.g. timeout_s=300)")
+    suite_run.add_argument("--jobs", type=int, default=1, help="Cases run at the same time")
+    suite_run.add_argument("--workers", type=int, help="CPU threads of each server (default: UniSim chooses)")
+    suite_run.add_argument("--socket-dir", type=Path,
+                           help="Directory of the servers' sockets (default: a new one under the temp directory)")
+    suite_run.add_argument("--controller-command",
+                           help="Shell command run for each case once its socket is ready; {socket}, {case_id}, "
+                                "{method} and {task} are replaced. Without it, a controller serves --socket-dir")
+    suite_run.add_argument("--case-timeout-s", type=float,
+                           help="End a case (its server and controller command) that takes longer than this")
+    suite_run.add_argument("--resume", action="store_true",
+                           help="Do not declare: run the declared cases of the batch that have no finished rollout "
+                                "(a rollout whose server did not finish is removed and run again)")
+    suite_run.add_argument("--no-summary", action="store_true", help="Do not summarize the batch at the end")
+    suite_run.add_argument("--case", action="append", help="Evaluate only this case_id; repeat as needed")
+    suite_run.add_argument("--cases-file", type=Path, help="Evaluate only the case_ids listed in this file")
     listing = parsers["list-suite"]
     listing.add_argument("suite", type=Path)
     score = parsers["score-evaluation"]
@@ -143,6 +178,9 @@ def main():
     evaluation_output(rollout, "rollouts")
     summary = parsers["summarize-evaluations"]
     summary.add_argument("--evaluation-set", type=Path, help="Evaluation set or a report's summary.json; defaults to the batch's evaluation_set.json")
+    summary.add_argument("--split-suite", type=Path,
+                         help="Suite with a train/test split: report each declared group as train-<group> and "
+                              "test-<group>; every case must be in it with the same task")
     evaluation_output(summary, "reports")
     compare = parsers["compare-evaluations"]
     compare.add_argument("--evaluation-set", type=Path, required=True,
@@ -275,6 +313,8 @@ def main():
                       f"(information only: processors differ in the last digits)")
             if report["different"] or report["unknown"]:
                 parser.exit(1, "The suite differs from the released version\n")
+            if report["same_split"] is False:
+                parser.exit(1, "The suite's train/test split differs from the release record\n")
             for key, what in (("same_code", "code"), ("same_libraries", "library versions")):
                 if report[key] is False:
                     parser.exit(1, f"The suite was built with other {what} than the release; build it from the "
@@ -288,6 +328,26 @@ def main():
                       f"robot packages {counts['shared_robots']} shared, {counts['new_robots']} new"
                       + (f"; {counts['changed_tasks']} shared tasks have different files"
                          if counts.get("changed_tasks") else ""))
+        elif args.command == "evaluate-suite":
+            from .evaluation.suite_run import evaluate_suite
+            if args.jobs < 1:
+                parser.error("--jobs takes a positive integer")
+            case_ids = list(args.case or [])
+            if args.cases_file:
+                case_ids += args.cases_file.read_text().split()
+            report = evaluate_suite(args.batch, args.suite, case_ids=case_ids or None,
+                                    method=args.method, backend=args.backend, mode=args.mode,
+                                    seeds=args.seeds, training_seed=args.training_seed,
+                                    training_backend=args.training_backend, overrides=args.override,
+                                    server_options=args.server_option, jobs=args.jobs, workers=args.workers,
+                                    socket_dir=args.socket_dir, controller_command=args.controller_command,
+                                    case_timeout_s=args.case_timeout_s, resume=args.resume,
+                                    summarize=not args.no_summary, group_prefix=args.group_prefix,
+                                    variant=args.variant, build_record=args.build_record,
+                                    shared_build_record=args.shared_build_record,
+                                    checkpoint_environment_steps=args.checkpoint_environment_steps)
+            if report is not None:
+                print(report)
         elif args.command == "list-suite":
             import h2r_io
             for case in h2r_io.load_suite(args.suite).cases:
@@ -385,7 +445,7 @@ def main():
                 if args.batch is None:
                     parser.error("--evaluation-set is required with --output")
                 args.evaluation_set = args.batch / "evaluation_set.json"
-            print(summarize_set(args.evaluation_set, args.output))
+            print(summarize_set(args.evaluation_set, args.output, split_suite=args.split_suite))
         elif args.command == "view-evaluation":
             from .evaluation.visualization.viser import serve
             serve(args.run, args.task, seed=args.seed, host=args.host, port=args.port)

@@ -15,7 +15,7 @@ from .execution_config import resolve_physics_hz, validate_seeds, validate_train
 from .conditions import condition_metadata
 from .contacts import FINGER_FORCES, FINGER_FORCES_FILE
 from .metrics import contact_metrics, evaluate, pose_valid, prepare_reference, unavailable_contact
-from .recording import FLOAT32_CLOCK, FORMAT, physics_time_grid, read_physical
+from .recording import FLOAT32_CLOCK, FORMATS, physics_time_grid, read_physical, read_record_arrays
 from .specification import HUMAN_REFERENCE, load_spec, prepare_spec
 from .task import load_task
 
@@ -102,7 +102,7 @@ class Scorer:
             return {}, "missing_run"
         try:
             run = json.loads(path.read_text())
-            if not isinstance(run, dict) or run.get("format") != FORMAT or run.get("task_id") != self.spec["task_id"]:
+            if not isinstance(run, dict) or run.get("format") not in FORMATS or run.get("task_id") != self.spec["task_id"]:
                 raise ValueError("Run/task identity mismatch")
             if run.get("dt_s") != self.spec["dt_s"]:
                 raise ValueError("Run and metric specification use different physics steps")
@@ -147,8 +147,7 @@ class Scorer:
                     or recorded.get("target_bodies") != binding["target_bodies"]
                     or recorded.get("dt_s") != self.spec["dt_s"]):
                 raise ValueError("Recorded finger regions, targets or physics step differ from the specification")
-            with np.load(path, allow_pickle=False) as data:
-                trace = {key: data[key] for key in data.files}
+            trace = read_record_arrays(path)
             if (trace["regions"].tolist() != regions or trace["target_bodies"].tolist() != binding["target_bodies"]
                     or float(trace["dt_s"]) != self.spec["dt_s"]):
                 raise ValueError("Trace regions, targets or physics step differ from the specification")

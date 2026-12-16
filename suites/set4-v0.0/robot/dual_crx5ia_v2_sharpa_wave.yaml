@@ -2,13 +2,30 @@
 # The model files are in the sibling folder of the same name. Model metadata is generated from the MJCF, so only
 # the joint groups, physics and hand frames are configured.
 # Two FANUC CRX-5iA arms fixed in task coordinates (bases at the table top height), each carrying a Sharpa Wave hand on the vendor flange. The arm
-# joints have the model's position servos (kp 1000, damping ratio 1, torque clamped to the FANUC effort limits).
+# joints have the model's position servos (kp 1000, damping ratio 1, torque clamped to the FANUC effort limits) plus an armature, see
+# position_actuator_overrides.
 name: dual_crx5ia_v2_sharpa_wave
 hand_selection: all  # Packages always hold both hands; a task's hand_sides only selects the participating, scored hands
 physics:
   # Contact friction [sliding, torsional, rolling] of the robot's colliding geoms.
   contact_friction: [1.0, 0.005, 0.0001]  # MuJoCo defaults, the same as objects
-  position_actuator_overrides: {}  # The arm servos keep the model's gains
+  # FANUC gives no reflected rotor inertia, and without one the wrist servo is unstable at practical timesteps: J6
+  # carries only the hand (about 0.003 kg·m²), so kp 1000 gives sqrt(kp/I)·dt ≈ 4.8 at 1/120 s. The armatures are
+  # estimates of the order of the FANUC allowable wrist load inertias (J4 0.77, J5 0.5, J6 0.1 kg·m²); kp and the
+  # damping ratio stay the model's, and the damping follows from the new reflected inertia.
+  position_actuator_overrides:
+    arm_shoulder_elbow:
+      enabled: true
+      joints: [left_J1, left_J2, left_J3, right_J1, right_J2, right_J3]
+      kp: 1000.0  # N·m/rad
+      dampratio: 1.0
+      armature: 0.5  # kg·m²
+    arm_wrist:
+      enabled: true
+      joints: [left_J4, left_J5, left_J6, right_J4, right_J5, right_J6]
+      kp: 1000.0
+      dampratio: 1.0
+      armature: 0.2
   # Finger and arm targets are clipped to the model's control ranges (inheritrange: the joint ranges).
   actuator_ctrl_limited: true
   # Every colliding mesh gets a hull of at most maxhullvert vertices; visual meshes are unchanged.

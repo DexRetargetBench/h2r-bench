@@ -174,7 +174,7 @@ def validate_robot(robot: dict, suite_version) -> None:
         if key == "actgravcomp":
             boolean_fields[key] = value
         else:
-            _number(value, f"finger_joints.{key}", positive=key in {"kp", "max_torque_nm"})
+            _number(value, f"finger_joints.{key}", positive=key in {"kp", "kp_scale", "max_torque_nm"})
     for key, value in boolean_fields.items():
         if type(value) is not bool:
             raise ValueError(f"{key} must be boolean")
@@ -674,13 +674,17 @@ def _effective_xml(source: Path, destination: Path, robot: dict, hands: list[str
                                  ("armature", "armature"), ("actgravcomp", "actuatorgravcomp")):
             if field in hand:
                 joint.set(attribute, str(hand[field]).lower())
-        actuator.set("kp", str(hand.get("kp", model.actuator_gainprm[mapping[name], 0])))
+        # Scale each source servo independently. Absolute overrides still take precedence.
+        index = mapping[name]
+        kp = model.actuator_gainprm[index, 0] * hand.get("kp_scale", 1.0)
+        actuator.set("kp", str(hand.get("kp", kp)))
         actuator.attrib.pop("dampratio", None)
         actuator.attrib.pop("kv", None)
         if "dampratio" in hand:
             actuator.set("dampratio", str(hand["dampratio"]))
         else:
-            actuator.set("kv", str(hand.get("kv", -model.actuator_biasprm[mapping[name], 2])))
+            kv = -model.actuator_biasprm[index, 2] * hand.get("kv_scale", 1.0)
+            actuator.set("kv", str(hand.get("kv", kv)))
         if "max_torque_nm" in hand:
             limits = f"{-hand['max_torque_nm']} {hand['max_torque_nm']}"
             actuator.set("forcerange", limits)

@@ -1,0 +1,6 @@
+keypoints:
+  thumb: ['{side}_thumb_proximal', '{side}_thumb_middle', '{side}_thumb_distal', '{side}_thumb_fingertip']
+  index: ['{side}_index_finger_proximal', '{side}_index_finger_middle', '{side}_index_finger_distal', '{side}_index_fingertip']
+  middle: ['{side}_middle_finger_proximal', '{side}_middle_finger_middle', '{side}_middle_finger_distal', '{side}_middle_fingertip']
+  ring: ['{side}_ring_finger_proximal', '{side}_ring_finger_middle', '{side}_ring_finger_distal', '{side}_ring_fingertip']
+  pinky: ['{side}_pinky_proximal', '{side}_pinky_middle', '{side}_pinky_distal', '{side}_pinky_fingertip']

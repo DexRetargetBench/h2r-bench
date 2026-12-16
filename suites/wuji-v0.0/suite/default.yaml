@@ -1,0 +1,9 @@
+# Use all Set 1 demonstrations in the v0.4 order.
+name: h2r_suite_wuji-v0.0
+robots: [vw_free_wuji_hand2_2]
+datasets:  # dataset -> included, or an explicit list of profiles
+  arctic: included
+  oakink2: included
+  hot3d: included
+  taco: included
+  dexterhand: included

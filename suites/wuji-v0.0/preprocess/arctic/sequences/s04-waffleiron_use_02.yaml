@@ -1,0 +1,22 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s04
+sequence: waffleiron_use_02
+profile: s04-waffleiron_use_02
+scene:
+  table:
+    center_xy_m: [0.007507601773414779, -0.10999040699762128]
+    size_xy_m: [0.12, 0.12]
+    height_m: 0.9553562459372926
+hinge:
+  friction: 0.03
+  damping: 0.01
+evidence:
+  table:
+    source: benchmark_sequence_setup
+    scope: full_sequence
+    height_source: derived
+    source_frame: 0
+    note: Set the top to the lowest vertex of both parts in source frame 0. The size and the center relative to the bottom part in source frame 0 are those of s09-waffleiron_use_02.

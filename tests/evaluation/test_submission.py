@@ -51,7 +51,8 @@ def test_package_keeps_scored_files_strips_build_records_and_keeps_relative_path
     with tarfile.open(package) as archive:
         names = set(archive.getnames())
     assert names == {*manifest["files"], MANIFEST}
-    assert manifest["release"] == "results/paper" and "results/paper/frozen/summary.json" in names
+    assert manifest["release"] == "results/paper"
+    assert {"results/paper/frozen/summary.json", "results/paper/frozen/episodes.jsonl.gz"} <= names
     assert {"rollouts/shared/box/seed_0/physical.npz", "rollouts/shared/box/seed_0/events.jsonl",
             "rollouts/shared/cup/physical.jsonl", "a/evaluation_set.json", "a/reports/scored/summary.json"} <= names
     assert not any(n.endswith(("observations.jsonl", ".mp4", "seed_0/physical.jsonl")) for n in names)
@@ -99,3 +100,51 @@ def test_replayed_states_must_match_bit_for_bit(tmp_path):
     assert same_arrays(tmp_path / "a.npz", tmp_path / "b.npz")
     assert not same_arrays(tmp_path / "a.npz", tmp_path / "c.npz")
     assert not same_arrays(tmp_path / "a.npz", tmp_path / "d.npz")
+
+
+def test_specs_are_compared_by_recipe_not_bytes():
+    from h2r_bench.evaluation.submission import spec_recipe_check
+
+    cells = [{"record": {"method": "m", "evaluation_mode": "sim", "case_id": c, "training_seed": 0}} for c in "ab"]
+    specs = {c: {"task_id": f"task-{c}", "protocol_id": "p", "dt_s": 0.005, "spec_id": f"here-{c}"} for c in "ab"}
+    sources = {("m", "sim", c, 0): {"task_id": f"task-{c}", "protocol_id": "p", "dt_s": 0.005, "spec_id": f"there-{c}"}
+               for c in "ab"}
+    sources["m", "sim", "a", 0]["spec_id"] = "here-a"
+    status, detail = spec_recipe_check(cells, sources, specs)
+    assert status == "pass" and "1 specs byte-identical" in detail
+    for field, value in (("protocol_id", "q"), ("task_id", "task-x"), ("dt_s", 0.004)):
+        changed = {**sources, ("m", "sim", "b", 0): {**sources["m", "sim", "b", 0], field: value}}
+        status, detail = spec_recipe_check(cells, changed, specs)
+        assert status == "fail" and detail.startswith("1 cases") and detail.endswith(": b")
+    assert spec_recipe_check(cells, {}, specs)[0] == "fail"
+
+
+def test_rescored_episodes_differing_only_warn():
+    from h2r_bench.evaluation.submission import RESCORE_RTOL, compare_episodes, rescoring_check
+
+    def episode(auc, success=0.0, status="valid"):
+        return {"add_auc_10_pct": {"value": auc, "status": status, "n_valid": 1},
+                "success_rate_pct": {"value": success, "status": "valid", "n_valid": 1}}
+
+    original = {("m", "sim", c, s): episode(50.0) for c in "ab" for s in (0, 1)}
+    same = compare_episodes(original, dict(original))
+    assert (same["identical"], same["within"], same["beyond"]) == (4, 0, 0)
+    assert rescoring_check(same, True, "r")[0] == "pass"
+
+    close = {**original, ("m", "sim", "a", 0): episode(50.0 * (1 + RESCORE_RTOL / 10))}
+    result = compare_episodes(original, close)
+    assert (result["identical"], result["within"], result["beyond"]) == (3, 1, 0)
+    assert rescoring_check(result, True, "r")[0] == "pass"
+
+    surface = {**original, ("m", "sim", "a", 0): episode(51.0), ("m", "sim", "b", 1): episode(50.0, status="invalid")}
+    result = compare_episodes(original, surface)
+    assert (result["beyond"], result["success_changed"]) == (2, 0)
+    assert result["largest"]["add_auc_10_pct"] == pytest.approx(0.02)
+    status, detail = rescoring_check(result, False, "r")
+    assert status == "warn" and "add_auc_10_pct 0.02" in detail and "other scoring code" in detail
+
+    flipped = compare_episodes(original, {**original, ("m", "sim", "a", 1): episode(50.0, success=100.0)})
+    assert flipped["success_changed"] == 1 and rescoring_check(flipped, True, "r")[0] == "warn"
+
+    missing = compare_episodes(original, {k: v for k, v in original.items() if k[3] == 0})
+    assert len(missing["missing"]) == 2 and rescoring_check(missing, True, "r")[0] == "fail"

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: iphone
+      mass_kg: 0.1232
+      com_m:
+      - -0.00722750667289498
+      - -0.0025282997647253164
+      - -0.0016159352232448445
+      inertia_kg_m2:
+      - - 5.918701783449987e-05
+        - 3.7787430639641157e-06
+        - 8.845300078977616e-06
+      - - 3.7787430639641157e-06
+        - 0.00027315526175045255
+        - 1.0216052806248621e-06
+      - - 8.845300078977616e-06
+        - 1.0216052806248621e-06
+        - 0.0003291105616561447
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_iphone (sanbens/Dexify@ed0f452); COM and inertia of that mass spread uniformly
+        over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 912dd164db4a10e8ff4b141eeac670c4bc127513f911e07a187340b62d56957f

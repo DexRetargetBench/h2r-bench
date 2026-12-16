@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: lilac_food_container
+      mass_kg: 0.0925
+      com_m:
+      - 0.0007136221003759739
+      - 0.00015844001244649463
+      - -0.0013057544798775066
+      inertia_kg_m2:
+      - - 4.049998843815842e-05
+        - -1.1415221827989937e-06
+        - -8.351625865301107e-06
+      - - -1.1415221827989937e-06
+        - 3.508235867596539e-05
+        - 1.2187121744486092e-06
+      - - -8.351625865301107e-06
+        - 1.2187121744486092e-06
+        - 4.657043166192055e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_lilac_food_container (sanbens/Dexify@ed0f452); COM and inertia of that
+        mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: b1e3d41e9f06bb208f72fff52e6008be76231c857bb0980ef067b96baca92cac

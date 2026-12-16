@@ -1,0 +1,24 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: dexcanvas
+profile: null
+object_profile: null
+trajectory: null  # traj_<8 digits>
+reference_only: false
+segment: null
+input:
+  dexcanvas_root: ${oc.env:H2R_DEXCANVAS_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+physical: null  # each segment of the list names its object
+task:
+  hand_sides: [right]
+collision_check:
+  enabled: true
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Dexify's simulation mass of each object over the bench's collision geometry; not measured dynamics.

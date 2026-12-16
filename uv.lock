@@ -145,6 +145,22 @@ epath = [
 ]
 
 [[package]]
+name = "fast-simplification"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f3/0a/b943887803aefecd01d30cd150bd2a6f03d90b96886e3befdcc5d4276c98/fast_simplification-0.2.0.tar.gz", hash = "sha256:ed02ea6f4968ec98f963f2d3665dbafd0297ec12aea9e4d0a87c4b3c14d608a8", size = 31865, upload-time = "2026-08-12T19:53:50.49Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/72/91/0fe6718df70d6a10a1ba77bd6d0e38292abbec2ac17519ad742fde49796f/fast_simplification-0.2.0-cp311-cp311-macosx_10_14_x86_64.whl", hash = "sha256:f3631f88f2982c7280c460205fd2ca02ca0514f154f417db6bf36cecb495b4f6", size = 159353, upload-time = "2026-08-12T19:53:24.688Z" },
+    { url = "https://files.pythonhosted.org/packages/20/a1/3108726b166524226ce1fc1d563523c527eef680ac8219ecf68e71808b49/fast_simplification-0.2.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:67538ec025048553684da3e969ecee24adbfb293834f7109ba668ded0a8ea4fd", size = 153070, upload-time = "2026-08-12T19:53:25.8Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/24/3b82c7cac016d3c04cb37dc4691454c599ff0e57f5f217b2f87db58b3efd/fast_simplification-0.2.0-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ad24e10b48348deb6ee8405a79eba72cf41e271acb4921c58ee8cf9730699f15", size = 281729, upload-time = "2026-08-12T19:53:27.152Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/51/2f6afc0d0e06f7d12b3a1f4a0f55a101b13725a491b80ab4cf439fee70b0/fast_simplification-0.2.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8e2382994836bc760f280f61f9c23ec696052fd8feb59a3c539602e05155e287", size = 295326, upload-time = "2026-08-12T19:53:28.387Z" },
+    { url = "https://files.pythonhosted.org/packages/83/d4/a5604279d507b3cb9f06868f2bb49b8d7d8fc9de197c624bc165222a8589/fast_simplification-0.2.0-cp311-cp311-win_amd64.whl", hash = "sha256:c83791c8af1db1156753a3cb723e4eeffc2bf9fc46751894c90338d6fc7f779c", size = 347395, upload-time = "2026-08-12T19:53:29.826Z" },
+]
+
+[[package]]
 name = "filelock"
 version = "4.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -210,6 +226,13 @@ evaluation = [
     { name = "torch" },
     { name = "unisim-core", extra = ["mjwarp", "mujoco"] },
 ]
+media = [
+    { name = "fast-simplification" },
+    { name = "mujoco" },
+    { name = "networkx" },
+    { name = "pillow" },
+    { name = "trimesh" },
+]
 mujoco = [
     { name = "mujoco" },
 ]
@@ -242,7 +265,9 @@ dev = [
 requires-dist = [
     { name = "chumpy", marker = "extra == 'preprocess'", specifier = "==0.70" },
     { name = "coacd", marker = "extra == 'preprocess'", specifier = "==1.0.14" },
+    { name = "fast-simplification", marker = "extra == 'media'", specifier = ">=0.1.9,<1" },
     { name = "h2r-bench", extras = ["mujoco"], marker = "extra == 'evaluation'" },
+    { name = "h2r-bench", extras = ["mujoco"], marker = "extra == 'media'" },
     { name = "h2r-bench", extras = ["mujoco"], marker = "extra == 'preprocess'" },
     { name = "h2r-io", editable = "packages/h2r-io" },
     { name = "h5py", marker = "extra == 'preprocess'", specifier = ">=3.11,<4" },
@@ -250,9 +275,11 @@ requires-dist = [
     { name = "hydra-core", specifier = "==1.3.2" },
     { name = "mujoco", marker = "extra == 'mujoco'", specifier = "==4.0.1" },
     { name = "mujoco-warp", marker = "extra == 'evaluation'", specifier = "==4.0.1" },
+    { name = "networkx", marker = "extra == 'media'", specifier = ">=3.4,<4" },
     { name = "networkx", marker = "extra == 'preprocess'", specifier = ">=3.4,<4" },
     { name = "numpy", specifier = ">=1.26,<2" },
     { name = "omegaconf", specifier = ">=2.3,<2.4" },
+    { name = "pillow", marker = "extra == 'media'", specifier = ">=11,<13" },
     { name = "pillow", marker = "extra == 'preprocess'", specifier = ">=11,<13" },
     { name = "pillow", marker = "extra == 'video'", specifier = ">=11,<13" },
     { name = "pyarrow", marker = "extra == 'preprocess'", specifier = ">=18,<23" },
@@ -261,11 +288,12 @@ requires-dist = [
     { name = "smplx", marker = "extra == 'preprocess'", specifier = "==0.1.28" },
     { name = "torch", marker = "extra == 'evaluation'", specifier = "==2.9.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torch", marker = "extra == 'preprocess'", specifier = ">=2.6,<3", index = "https://download.pytorch.org/whl/cu128" },
+    { name = "trimesh", marker = "extra == 'media'", specifier = ">=4.7,<5" },
     { name = "trimesh", marker = "extra == 'preprocess'", specifier = ">=4.7,<5" },
     { name = "unisim-core", extras = ["mujoco", "mjwarp"], marker = "extra == 'evaluation'", git = "https://github.com/unilabsim/unisim.git?rev=4473cb37ae87a24193840f7a5c6cda2c8b400daa" },
     { name = "viser", marker = "extra == 'viser'", specifier = ">=1.1.1,<2" },
 ]
-provides-extras = ["mujoco", "evaluation", "preprocess", "viser", "video", "data"]
+provides-extras = ["mujoco", "evaluation", "preprocess", "viser", "video", "media", "data"]
 
 [package.metadata.requires-dev]
 dev = [

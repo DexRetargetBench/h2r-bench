@@ -6,6 +6,8 @@ import numpy as np
 from omegaconf import OmegaConf
 import pytest
 
+from h2r_io.arrays import read_arrays
+
 from h2r_bench.evaluation import episode
 from h2r_bench.evaluation.backends.unisim import PhysicsBatch
 from h2r_bench.evaluation.protocol import encode
@@ -36,10 +38,10 @@ def test_fixed_endpoint_and_native_target_limits(batch):
     assert (batch.manifest["control_steps"], batch.manifest["physics_ticks"]) == (2, 8)
     assert batch.manifest["record_stride_ticks"] == 4
     for identity in batch.ids:
-        with np.load(batch.output / identity / "physical.npz") as data:
-            # Only the 30 Hz metric grid is recorded.
-            np.testing.assert_array_equal(data["tick"], [0, 4, 8])
-            np.testing.assert_allclose(data["robot_q"][-1], [0.16, 0.08])
+        data = read_arrays(batch.output / identity / "physical.npz")
+        # Only the 30 Hz metric grid is recorded, its states at float32.
+        np.testing.assert_array_equal(data["tick"], [0, 4, 8])
+        np.testing.assert_allclose(data["robot_q"][-1], [0.16, 0.08], rtol=1e-6)
 
 
 def test_an_unknown_backend_is_rejected_before_any_output(tmp_path, task_view):
@@ -119,7 +121,7 @@ def test_close_releases_all_streams_when_physics_close_fails(batch, monkeypatch)
     payload = encode(batch.frames())
     batch.contact_requested = True
     batch.log_frames(payload)
-    streams = [*batch.streams, batch.events, *batch.observation_streams.values()]
+    streams = [*batch.streams, *batch.observation_streams.values()]
 
     def interrupted():
         raise OSError("close interrupted")
@@ -157,7 +159,7 @@ def test_state_is_read_only_where_records_and_frames_use_it(tmp_path, monkeypatc
 
 
 def test_disabled_contact_observations_reject_requests_before_initialization(batch, tmp_path, monkeypatch,
-                                                                            physics_backend, task_view):
+                                                                            physics_backend, task_view, start_request):
     class WithoutContacts(physics_backend):
         def __init__(self, *args, observe_contacts):
             assert observe_contacts is False
@@ -174,7 +176,7 @@ def test_disabled_contact_observations_reject_requests_before_initialization(bat
         assert observation["contacts"] is False
         assert "contact_schema" not in observation and "contact_coverage" not in observation
         assert other.manifest["contact_observation_enabled"] is False
-        request = json.loads((batch.output / "events.jsonl").read_text().splitlines()[0])
+        request = start_request(task, other.ids)
         request["requirements"]["contacts"] = True
         with pytest.raises(ValueError, match="Unsupported physical observation"):
             other.start(request)
@@ -337,8 +339,8 @@ def test_cpu_snapshot_uses_current_q_without_recomputing_solver_forces(monkeypat
     np.testing.assert_array_equal(state.qpos, [[.5, .6]])
 
 
-def test_invalid_initial_pose_only_rejects_that_seed(batch, tmp_path):
-    request = json.loads((batch.output / "events.jsonl").read_text().splitlines()[0])
+def test_invalid_initial_pose_only_rejects_that_seed(batch, tmp_path, start_request):
+    request = start_request(batch.task, batch.ids)
     request["initial_robot"]["seed-11"] = {"object_hinge": 1}
     other = episode.Episodes(tmp_path, batch.task, "mujoco", [11, 23], tmp_path / "invalid-init")
     try:
@@ -349,14 +351,16 @@ def test_invalid_initial_pose_only_rejects_that_seed(batch, tmp_path):
         assert other.records[0] == []
         assert other.results[1]["complete"]
         assert other.frames()["episodes"][0]["tick"] == 0
+        # A pose that is no command leaves no record of controls.
+        assert [(other.output / identity / "controls.npz").is_file() for identity in other.ids] == [False, True]
     finally:
         other.close()
 
 
-def test_initial_collision_is_named_persisted_and_isolated(batch, tmp_path):
+def test_initial_collision_is_named_persisted_and_isolated(batch, tmp_path, start_request):
     from h2r_bench.evaluation.initialization import InitialCollisionError
-    request = json.loads((batch.output / "events.jsonl").read_text().splitlines()[0])
-    request["initial_robot"]["seed-11"]["wrist"] = .5
+    request = start_request(batch.task, batch.ids)
+    request["initial_robot"]["seed-11"] = {**request["initial_robot"]["seed-11"], "wrist": .5}
     other = episode.Episodes(tmp_path, batch.task, "mujoco", [11, 23], tmp_path / "collision-init")
     collision = {"body_a": "world", "geom_a": "table", "body_b": "hand", "geom_b": "palm",
                  "penetration_m": .028, "position_m": [0, 0, 0]}
@@ -374,11 +378,42 @@ def test_initial_collision_is_named_persisted_and_isolated(batch, tmp_path):
         assert failed["tick"] == 0 and other.records[0] == []
         for path in (other.output / "seed-11/result.json", other.output / "run.json"):
             assert "initial_collision" in path.read_text() and "palm" in path.read_text()
+        # The rejected pose is recorded, without commands.
+        controls = read_arrays(other.output / "seed-11/controls.npz")
+        assert controls["initial"].tolist() == [.5, 0] and controls["tick"].size == 0
         other.step(command(other, 0))
         other.step(command(other, 4))
         assert other.results[1]["complete"]
     finally:
         other.close()
+
+
+def test_recorded_controls_replay_the_run(batch, tmp_path):
+    from h2r_bench.evaluation.submission import recorded_requests, same_arrays
+
+    first, second = command(batch, 0), command(batch, 4)
+    first["commands"]["seed-11"]["joint_targets"] = {"wrist": 0.1, "finger": 0.3}  # applied at float32
+    second["commands"]["seed-23"]["joint_targets"] = {"wrist": 1.0}  # rejected: ends that seed
+    batch.step(first)
+    batch.step(second)
+    controls = read_arrays(batch.output / "seed-11/controls.npz")
+    assert controls["tick"].tolist() == [0, 4] and controls["initial"].tolist() == [0, 0]
+    np.testing.assert_array_equal(controls["targets"], np.array([[0.1, 0.3], [2, 2]], dtype=np.float32))
+    assert np.isnan(read_arrays(batch.output / "seed-23/controls.npz")["targets"][1]).all()
+    start, *steps = recorded_requests(batch.output, batch.task["semantics"])
+    assert steps[1]["commands"]["seed-23"] == {"tick": 4, "joint_targets": {}}
+    replay = episode.Episodes(tmp_path, batch.task, "mujoco", [11, 23], tmp_path / "replay")
+    try:
+        replay.start(start)
+        for step in steps:
+            replay.step(step)
+    finally:
+        replay.close()
+    assert [r["reason"] for r in replay.results] == [r["reason"] for r in batch.results] \
+        == ["target_end", "invalid_control"]
+    for identity in batch.ids:
+        for name in ("physical.npz", "controls.npz"):
+            assert same_arrays(batch.output / identity / name, replay.output / identity / name)
 
 
 def test_object_base_deviation_ends_only_the_episode_after_recording(tmp_path, monkeypatch, physics_backend,
@@ -529,10 +564,10 @@ def test_finger_forces_have_one_row_per_integrated_interval(tmp_path, monkeypatc
         batch.close()
     assert batch.manifest["finger_contact_forces"]["regions"] == binding["regions"]
     for identity, rows in (("seed-11", 8), ("seed-23", 1)):
-        with np.load(batch.output / identity / "finger_contact_forces.npz") as data:
-            np.testing.assert_array_equal(data["solve_tick"], np.arange(rows))
-            np.testing.assert_array_equal(data["normal_force_n"][:, 0], np.arange(rows))
-            assert data["regions"].tolist() == ["right_thumb", "right_index"] and str(data["error"]) == ""
+        data = read_arrays(batch.output / identity / "finger_contact_forces.npz")
+        np.testing.assert_array_equal(data["solve_tick"], np.arange(rows))
+        np.testing.assert_array_equal(data["normal_force_n"][:, 0], np.arange(rows))
+        assert data["regions"].tolist() == ["right_thumb", "right_index"] and str(data["error"]) == ""
 
 
 def test_a_velocity_base_is_placed_once_then_commanded_by_velocity(
@@ -546,8 +581,9 @@ def test_a_velocity_base_is_placed_once_then_commanded_by_velocity(
     batch = episode.Episodes(tmp_path, task, "mujoco", [11, 23], tmp_path / "run")
     assert batch.hello()["joint_controls"] == ["velocity", "position"]
     batch.start(start_request(task, batch.ids, pose={"wrist": 0.3, "finger": 0.4}))
-    # The initial pose is the first target of the position joint only; the base starts at rest.
-    np.testing.assert_array_equal(batch.targets, [[0.0, 0.4], [0.0, 0.4]])
+    # The initial pose is the first target of the position joint only; the base starts at rest. Targets are
+    # applied at float32.
+    np.testing.assert_array_equal(batch.targets, [[0.0, np.float32(0.4)], [0.0, np.float32(0.4)]])
     first, second = batch.ids
     batch.step({"type": "step", "commands": {
         first: {"tick": 0, "joint_targets": {"wrist": 1.0, "finger": 2.0}},

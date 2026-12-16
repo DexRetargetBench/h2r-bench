@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: colander_green
+      mass_kg: 0.5
+      com_m:
+      - 0.0011077993299122746
+      - 0.002039286007959777
+      - 0.0021811405922021825
+      inertia_kg_m2:
+      - - 0.0030263941772482286
+        - -0.00017600618987915505
+        - -0.0006017393928423682
+      - - -0.00017600618987915505
+        - 0.002966220921189007
+        - 0.00013980676693382604
+      - - -0.0006017393928423682
+        - 0.00013980676693382604
+        - 0.003741685995355442
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_colander_green (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 4e1629169fa231c2f2ce59c0e68fea7d26245f923e02d2a196d3b07edba4acd6

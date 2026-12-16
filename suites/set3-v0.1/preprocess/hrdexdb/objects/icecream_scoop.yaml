@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: icecream_scoop
+      mass_kg: 0.0891
+      com_m:
+      - -8.578122117827754e-05
+      - 0.09047991976875648
+      - 0.002656405977972342
+      inertia_kg_m2:
+      - - 0.00021264860087502626
+        - -7.292157035265444e-07
+        - 2.666082030758974e-07
+      - - -7.292157035265444e-07
+        - 2.2966644772401276e-05
+        - 2.7603812412141585e-05
+      - - 2.666082030758974e-07
+        - 2.7603812412141585e-05
+        - 0.00021151063548737668
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_icecream_scoop (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 70a21618dc0b03813a7f7cec76777d4c3271732a140c140d1d58ef4787c2e8f4

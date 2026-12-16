@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: cactus
+      mass_kg: 0.3281
+      com_m:
+      - -0.08360992014002239
+      - 0.08988384751238647
+      - -0.019635808499925515
+      inertia_kg_m2:
+      - - 0.0010479930776444498
+        - -1.5765928609020485e-05
+        - -4.683021324796397e-06
+      - - -1.5765928609020485e-05
+        - 0.0004158499892926473
+        - 3.336550185497497e-05
+      - - -4.683021324796397e-06
+        - 3.336550185497497e-05
+        - 0.001026095507516642
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_cactus (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 3a74f73ca49598f8b255fea777e69036c4234b943de0d80722eb3e2bb339b4ff

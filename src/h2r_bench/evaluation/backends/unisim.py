@@ -6,6 +6,7 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
+import tempfile
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -216,7 +217,9 @@ class PhysicsBatch:
                 list(task["object"]["parts"].values()), sensors, task["environment"],
                 coverage=task["observation"]["contact_coverage"],
                 observe_robot_robot_contacts=observe_robot_robot_contacts)
-        runtime = Path(output) / "runtime.xml"
+        # The UniSim model files are build intermediates: the task's compiled.json identifies the model.
+        self._model_files = tempfile.TemporaryDirectory(prefix="h2r-model-")
+        runtime = Path(self._model_files.name) / "runtime.xml"
         tree.write(runtime, encoding="unicode")
         options = {"tracked_body_names": self.bodies} if simulator == "mujoco" else {}
         if simulator == "mujoco" and workers:
@@ -240,7 +243,7 @@ class PhysicsBatch:
                 self.backend.materialize()
             if len(materialized) != 1:
                 raise RuntimeError("Expected one UniSim sensor-injected model")
-            compiled_source = Path(output) / "materialized.xml"
+            compiled_source = Path(self._model_files.name) / "materialized.xml"
             compiled_xml, discard_visual = materialized[0]
             compiled_source.write_text(compiled_xml)
             self.model = model = mujoco.MjModel.from_xml_path(str(compiled_source))
@@ -523,7 +526,15 @@ class PhysicsBatch:
         """Named targets as one q-layout row: a number per scalar joint, a world pose per pose joint.
 
         A pose is seven real numbers, x, y, z, qw, qx, qy, qz; its quaternion must have unit length within
-        QUATERNION_TOLERANCE and is normalized.
+        QUATERNION_TOLERANCE and is normalized (`target_input` then `normalized_targets`).
+        """
+        return self.normalized_targets(self.target_input(targets))
+
+    def target_input(self, targets):
+        """The named targets as one q-layout row, rounded to float32 as the controls are applied.
+
+        This row is what a rollout records as the controller's command: sending it again gives the same
+        normalized targets bit for bit.
         """
         if not isinstance(targets, dict) or set(targets) != set(self.names):
             raise ValueError("Targets must name every robot joint exactly once")
@@ -546,6 +557,11 @@ class PhysicsBatch:
             representable = False
         if not representable:
             raise ValueError("Joint targets must be finite and representable by UniSim float32 controls")
+        return values.astype(np.float32).astype(float)
+
+    def normalized_targets(self, values):
+        """A `target_input` row with each pose's quaternion checked and normalized (a new row)."""
+        values = np.array(values, dtype=float)
         for name in self.pose_joints:
             quaternion = values[self.layout[name][0]][3:]
             norm = np.linalg.norm(quaternion)
@@ -772,3 +788,6 @@ class PhysicsBatch:
         if self.backend is not None:
             self.backend.close()
             self.backend = None
+        if getattr(self, "_model_files", None) is not None:
+            self._model_files.cleanup()
+            self._model_files = None

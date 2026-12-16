@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: black_holder_with_handle
+      mass_kg: 0.5
+      com_m:
+      - -0.04073686525205774
+      - 0.010541446429446459
+      - 0.06315703735363842
+      inertia_kg_m2:
+      - - 0.0029770150727443123
+        - 0.00022183221366029715
+        - 0.0006910496850289109
+      - - 0.00022183221366029715
+        - 0.003023618627603936
+        - -0.0005961929512681906
+      - - 0.0006910496850289109
+        - -0.0005961929512681906
+        - 0.0015449327228830073
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_black_holder_with_handle (sanbens/Dexify@ed0f452); COM and inertia of
+        that mass spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: b2dbfcf7522e201fbff7d7f9153eaa910d8ddb924baf18e0fd907d8c91794360

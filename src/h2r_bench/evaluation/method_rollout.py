@@ -18,10 +18,11 @@ import h2r_io
 from h2r_io import method_rollout as package_format
 
 from ..robots.model import joint_addresses
+from h2r_io.arrays import write_arrays
 from h2r_io.files import sha256, write_json
 from .conditions import METHOD_SIM, method_sim_condition
 from .layout import bench_source
-from .episode import object_base_reference, write_npz
+from .episode import EXACT_RECORD_ARRAYS, object_base_reference
 from .execution_config import check_condition, resolve_initialization, resolve_termination
 from .initialization import InitialCollisionError, check_initial_collisions
 from .metrics import transform_pose
@@ -212,7 +213,7 @@ def import_method_rollout(package, task, spec, output, *, overrides=()):
         details[identity] = {"verdict": entry["verdict"], "resampling": resampling}
         (output / identity).mkdir()
         if arrays is not None:
-            write_npz(output / identity / "physical.npz", arrays)
+            write_arrays(output / identity / "physical.npz", arrays, exact=EXACT_RECORD_ARRAYS)
         write_json(output / identity / "result.json", results[identity])
     seeds = list(range(len(episodes)))
     run = {"format": FORMAT, "bench": bench_source(), "task_id": task["task_id"], "task_path": str(task_path),

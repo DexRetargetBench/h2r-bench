@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: standing_frame
+      mass_kg: 0.2383
+      com_m:
+      - -0.004535688230458828
+      - 0.00025090625140729484
+      - 0.008446491441275737
+      inertia_kg_m2:
+      - - 0.0009333859504165244
+        - 0.0001462326977333145
+        - 0.00037636651049049736
+      - - 0.0001462326977333145
+        - 0.0010476016404702224
+        - -3.469515921966003e-05
+      - - 0.00037636651049049736
+        - -3.469515921966003e-05
+        - 0.0005466142004819741
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_standing_frame (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: abbdf1bc3c164b66d47bf1baebac3d055ecb5c65a05ec0377cdc9a7769abd693

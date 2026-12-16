@@ -14,6 +14,7 @@ src/h2r_bench/
   robots/             # robot packages, scene assembly, robot viewer
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
       backends/       # physics stepping through UniSim (MuJoCo / MJWarp)
+  media/              # project page media: task scenes, 3D data, leaderboard rollout videos and tracks
   suite.py            # prepare-suite / freeze-suite-version / check-suite
   equivalence.py      # whether two builds of one recipe hold the same content
 packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite, plus the protocol client
@@ -46,6 +47,8 @@ export-leaderboard       frozen release -> project page leaderboard data (JSON)
 pack-submission          frozen release + cell rollouts + build records -> submission package (.tar.gz)
 check-submission         submission package + suite -> checks and a re-scored report
 view-evaluation-results  reports and releases -> dashboard
+export-task-media        suite -> display scenes and their 3D copies for the project page
+export-leaderboard-media frozen release + task scenes -> shown seed, video and 3D track per cell, manifest
 ```
 
 The package formats are in [formats.md](../formats.md), the conditions and recording rules in [evaluation/protocol.md](../evaluation/protocol.md), the metrics in [evaluation/metrics.md](../evaluation/metrics.md).
@@ -90,6 +93,12 @@ flowchart LR
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 
 **`data/`.** Download of the official raw data at pinned revisions ([download](../datasets/download.md)).
+
+**`media/`.** Display media for the project page; it reads sealed tasks and recorded rollouts and changes no
+result. `task_scene.py` writes a task's display scene (camera, objects, hands), `web3d.py` its copy for the page's
+3D viewer, `selection.py` the seed shown for each release cell, `rollout3d.py` the robot asset and a rollout's
+track for the viewer, and `leaderboard_media.py` the videos (through the evaluation videos' renderer, from the
+task scene's camera), tracks and manifests of a release ([leaderboard](../evaluation/leaderboard.md#rollout-media)).
 
 ## Dependency direction
 

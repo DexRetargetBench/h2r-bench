@@ -152,6 +152,7 @@ Suite 需要从原始数据集自行构建；每个 set 的页面列出所需数
 | DexLink | DexLink: Synthesizing Dexterous Behaviors from Chained Hand-Object Poses | [🌐 Project](https://dex-link.github.io/) · [📄 arXiv](https://arxiv.org/abs/2611.34936) |
 | Dexify | Dexify: Dexterous Hand-Object Retargeting Made Easy with a Differentiable World Model | [🌐 Project](https://sanbens.github.io/dexify/) · [📄 arXiv](https://arxiv.org/abs/2611.41056) |
 | Toccata | Toccata: Scaling Dexterous Hand-Object Tracking with Physics Simulation Gradients | [📄 arXiv](https://arxiv.org/abs/2612.06199) |
+| ContactForge | ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model | [🌐 Project](https://contactforge.github.io/) · [📄 arXiv](https://arxiv.org/abs/2612.11705) |
 
 ## 🗂️ 仓库结构
 

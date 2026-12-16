@@ -148,6 +148,7 @@ Suite 需要从原始数据集自行构建；每个 set 的页面列出所需数
 | FlashDexRetarget | FlashDexRetarget: Accelerating Dexterous Manipulation Data Generation through Multi-Motion Retargeting | [🌐 Project](https://holiday-robot.github.io/FlashDexRetarget/) · [📄 arXiv](https://arxiv.org/abs/2610.01849) |
 | GNR | Generative Neural Retargeting for Human-to-Robot Dexterous Manipulation | [🌐 Project](https://yy-gx.github.io/GNR/) · [📄 arXiv](https://arxiv.org/abs/2610.12440) |
 | DexMimic | DexMimic: A Generalist Dexterous Hand-Object Tracking Policy via Value-Guided Reset Allocation | [🌐 Project](https://zhexiluo.github.io/DexMimic/) · [📄 arXiv](https://arxiv.org/abs/2610.19089) |
+| DexDuet | DexDuet: Learning Contact-Preserving Bimanual Dexterity from Human Demonstrations | [🌐 Project](https://rcl-robotics.github.io/Dexduet.io/) · [📄 arXiv](https://arxiv.org/abs/2611.30495) |
 | DexLink | DexLink: Synthesizing Dexterous Behaviors from Chained Hand-Object Poses | [🌐 Project](https://dex-link.github.io/) · [📄 arXiv](https://arxiv.org/abs/2611.34936) |
 | Dexify | Dexify: Dexterous Hand-Object Retargeting Made Easy with a Differentiable World Model | [🌐 Project](https://sanbens.github.io/dexify/) · [📄 arXiv](https://arxiv.org/abs/2611.41056) |
 | Toccata | Toccata: Scaling Dexterous Hand-Object Tracking with Physics Simulation Gradients | [📄 arXiv](https://arxiv.org/abs/2612.06199) |

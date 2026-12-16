@@ -34,7 +34,9 @@ The package holds the release, its reports and evaluation sets, the rollouts of 
 It leaves out what scoring does not read (observation logs, rendered videos), and keeps only the timing, GPU names
 and artifact hash of each build record. Run records and reports keep the paths and host names of the machine they
 were made on. `check-submission` is the check the maintainers run: it rebuilds the metric specs from the suite,
-re-scores every episode and compares it with your reports.
+re-scores every episode and compares it with your reports. The leaderboard lists the maintainers' re-scored values. A
+suite built on another machine differs in last digits, and for a few meshes in the surface points sampled for
+scoring; such differences are reported as a warning, not a failure.
 
 1. Upload the package as a pull request to the Hugging Face dataset
    [unilabsim/DexRetargetBench-submissions](https://huggingface.co/datasets/unilabsim/DexRetargetBench-submissions);
@@ -96,21 +98,24 @@ tier how far it was verified; any tier applies to any contributor.
 
 ## Maintainers
 
-A suite version has one leaderboard release holding every listed method; each update freezes a new one. For a new
-entry, derive a draft from the previous release, add the method and fill it from the report `check-submission` wrote,
-which is scored with this bench's code:
+Each entry has its own leaderboard release, filled from the report `check-submission` wrote, which is scored with
+this bench's code; the page repository merges the entries of a suite version into one table. A new entry does not
+need the releases of the others:
 
 ```bash
 h2r-bench check-submission hf://datasets/unilabsim/DexRetargetBench-submissions@refs%2Fpr%2F<n>/submissions/... \
   --suite "$SUITE" --output runs/submissions/<method>     # hf:// needs the data extra
-h2r-bench create-release --from runs/results/leaderboard-v0.4-r1 --name leaderboard-v0.4-r2 --method <method>
-h2r-bench add-to-release runs/results/leaderboard-v0.4-r2 --report runs/submissions/<method>/check/report
-h2r-bench freeze-release runs/results/leaderboard-v0.4-r2
-h2r-bench export-leaderboard runs/results/leaderboard-v0.4-r2 --output leaderboard-v0.4-r2.json
+h2r-bench create-release --name leaderboard-v0.4-<method>-r1 --suite "$SUITE" --method <method> --modes sim \
+  --training-seeds <seed>
+h2r-bench add-to-release runs/results/leaderboard-v0.4-<method>-r1 --report runs/submissions/<method>/check/report
+h2r-bench freeze-release runs/results/leaderboard-v0.4-<method>-r1
+h2r-bench export-leaderboard runs/results/leaderboard-v0.4-<method>-r1 --output leaderboard-v0.4-<method>-r1.json
 ```
+
+Changing a listed entry freezes the method's next release (`-r2`), which replaces it on the page.
 
 `check-submission --replay` also re-runs every MuJoCo rollout on CPU from the controller commands it recorded
 (`controls.npz`) and requires the same states bit for bit, about two minutes per case. Keep the unpacked submission:
 the release reads its cells from there. The page repository merges the export with
-its display information (`tools/sync_leaderboard.py`). A tier upgrade replaces the cells with
-`add-to-release --replace --reason`.
+its display information (`tools/sync_leaderboard.py --keep-existing`). A tier upgrade is the method's next release
+with the re-run's cells.

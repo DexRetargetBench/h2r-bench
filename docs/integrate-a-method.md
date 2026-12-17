@@ -17,14 +17,19 @@ demo, robot = task.demo, task.robot
 demo.time_s, demo.hands[task.hand_sides[0]].joints_m   # 30 Hz reference; participating hands only
 demo.part_pose(demo.part_order[0])           # object part position (T, 3) and wxyz rotation (T, 4)
 robot.mjcf, robot.urdf, robot.semantics      # robot model, kinematics-only URDF, joint names and units
+delays_s = h2r_io.command_delays(robot.semantics)  # nominal command delay in seconds by joint
 task.scene_xml, task.initial_object_state    # the model the evaluation runs; object state at frame 0
 ```
 
-`h2r_io` (`packages/h2r-io/`) needs only NumPy and the standard library. Add it to your method's environment,
-pinned to a tag:
+Read the delays when building your method and model them in your simulator, including `method-sim`.
+Hold each joint's initial target until its first command arrives. The bench applies the delay during
+evaluation, so send commands at their submission ticks. Your controller may use future references to compensate.
+
+`h2r_io` needs only NumPy and the standard library. Install it from the matching bench checkout
+for `command_delays`, which is absent from the `h2r-io-v0.2.0` tag.
 
 ```bash
-uv add "h2r-io @ git+https://github.com/DexRetargetBench/h2r-bench.git@h2r-io-v0.2.0#subdirectory=packages/h2r-io"
+uv add /path/to/h2r-bench/packages/h2r-io
 ```
 
 Files, keys and arrays are specified in [formats.md](formats.md); the robot, its joint groups and control modes in
@@ -53,6 +58,7 @@ and `control_ticks`. The rules behind the fields are in the [evaluation protocol
 | `robot_name`, `hand_sides` | Robot name and the hands this task uses |
 | `dt_s`, `end_tick` | Physics step and last physics tick |
 | `joint_names`, `joint_units`, `joint_controls` | Robot joints in the order used for states and targets; unit `m`, `rad` or `pose_wxyz`; control `position`, `velocity` or `pose` |
+| `joint_command_delay_s` | Nominal seconds per joint in `joint_names` order, zero where unspecified. Excludes `sim-dr` offsets and `action_lag`. |
 | `ctrl_range`, `ctrl_limited` | Per-joint target range, applied only where `ctrl_limited` is true |
 | `object`, `environment` | Object roots, parts and joints (`object_q` order follows `object.joints`); static geometry such as `table.pos_m` |
 | `observation` | `bodies` you may request; whether `contacts` are available and their `contact_coverage` |

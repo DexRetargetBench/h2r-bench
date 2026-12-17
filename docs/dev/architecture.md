@@ -83,7 +83,7 @@ flowchart LR
 | Group | Modules | Responsibility |
 | --- | --- | --- |
 | Tasks | `task.py`, `initialization.py` | Assemble and load task packages; initial-state penetration admission |
-| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` declares a suite and runs its cases' servers in parallel |
+| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server` sends the joint controls and nominal command delays from `Episodes.hello()` and handles socket timeouts. `evaluate-suite` declares a suite and runs its cases' servers in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `command_delay.py`, `base_profile.py` | Per-seed lifecycle, observations, DR and seed disturbance, contact sensing. Each physics tick, `episode.py` applies group command delays after action delivery and before the mobile base reference. |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |

@@ -59,6 +59,9 @@ def test_arm_delay_on_physics_clock_and_immediate_fingers(tmp_path, monkeypatch,
     task = delayed_task(task_view, dt_s=1 / 300, end_tick=30)
     batch = episode.Episodes(tmp_path, task, "mujoco", [11], tmp_path / "run")
     try:
+        hello = batch.hello()
+        assert dict(zip(hello["joint_names"], hello["joint_command_delay_s"], strict=True)) == {
+            "wrist": .09, "finger": 0}
         batch.start(start_request(task, batch.ids))
         for tick in (0, 10, 20):
             batch.step(command(batch, tick))

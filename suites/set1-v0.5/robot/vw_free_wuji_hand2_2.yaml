@@ -1,4 +1,4 @@
-# Bare Wuji Hand 2.2 with two free wrists. The finger gains, torque limits and armature are in the MJCF; their sources
+# Wuji Hand 2.2 with gloves on two free wrists. The finger gains, torque limits and armature are in the MJCF; their sources
 # are in suites/_meshes/wuji_hand2_2/ATTRIBUTION.md.
 name: vw_free_wuji_hand2_2
 hand_selection: all
@@ -14,8 +14,8 @@ physics:
     kp: null
     kv: null
     dampratio: null
-    friction: null
-    damping: null
+    friction: 0.0
+    damping: 0.0
     armature: null
     max_torque_nm: null
     actgravcomp: null

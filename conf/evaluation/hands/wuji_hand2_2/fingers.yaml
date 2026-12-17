@@ -1,11 +1,16 @@
 fingers:
   thumb: ['{side}_thumb_proximal', '{side}_thumb_proximal_abd', '{side}_thumb_middle', '{side}_thumb_distal', '{side}_thumb_tip_sensor_frame',
-    '{side}_thumb_fingertip']
+    '{side}_thumb_fingertip',
+    '{side}_thumb_palm_cover', '{side}_thumb_middle_cover']
   index: ['{side}_index_finger_proximal', '{side}_index_finger_proximal_abd', '{side}_index_finger_middle', '{side}_index_finger_distal',
-    '{side}_index_finger_tip_sensor_frame', '{side}_index_fingertip']
+    '{side}_index_finger_tip_sensor_frame', '{side}_index_fingertip',
+    '{side}_index_palm_cover', '{side}_index_finger_proximal_abd_cover', '{side}_index_finger_middle_cover']
   middle: ['{side}_middle_finger_proximal', '{side}_middle_finger_proximal_abd', '{side}_middle_finger_middle', '{side}_middle_finger_distal',
-    '{side}_middle_finger_tip_sensor_frame', '{side}_middle_fingertip']
+    '{side}_middle_finger_tip_sensor_frame', '{side}_middle_fingertip',
+    '{side}_middle_palm_cover', '{side}_middle_finger_proximal_abd_cover', '{side}_middle_finger_middle_cover']
   ring: ['{side}_ring_finger_proximal', '{side}_ring_finger_proximal_abd', '{side}_ring_finger_middle', '{side}_ring_finger_distal',
-    '{side}_ring_finger_tip_sensor_frame', '{side}_ring_fingertip']
+    '{side}_ring_finger_tip_sensor_frame', '{side}_ring_fingertip',
+    '{side}_ring_palm_cover', '{side}_ring_finger_proximal_abd_cover', '{side}_ring_finger_middle_cover']
   pinky: ['{side}_pinky_proximal', '{side}_pinky_proximal_abd', '{side}_pinky_middle', '{side}_pinky_distal', '{side}_pinky_tip_sensor_frame',
-    '{side}_pinky_fingertip']
+    '{side}_pinky_fingertip',
+    '{side}_pinky_proximal_cover', '{side}_pinky_proximal_abd_cover', '{side}_pinky_middle_cover']

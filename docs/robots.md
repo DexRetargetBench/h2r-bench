@@ -40,7 +40,7 @@ The `physics` section of the robot configuration sets what the robot can do:
 
 - `pose_servo`: stiffness, damping ratio, and the carriage mass and inertia of the virtual wrist. The derived per-hand gains are in `pose_servos` of `semantics.json`. The wrist has no force or torque limit.
 - `finger_joints`: finger servo gains, passive dynamics and torque limit; `null` keeps the source hand's dynamics.
-- Optional `command_delay_s` sets the position command delay in seconds for `arm` and `fingers` on both sides.
+- Optional `command_delay_s` sets the position command delay in seconds for `arm` and `fingers` on both sides. The dual CRX uses 90 ms for the arms and 0 ms for the fingers pending measurement.
 - `contact_friction` of the robot's collision geometries.
 - `collision_mesh_simplification`: collision hulls are simplified; visual meshes are unchanged.
 
@@ -57,7 +57,7 @@ h2r-bench prepare-robot suite_version=v0.4 robot=vw_free_sharpa_wave \
 h2r-bench prepare-robot --cfg job --resolve suite_version=v0.4          # print the configuration only
 ```
 
-The command prints the package directory, by default under `runs/preprocess/robots/`. The same configuration and model files give the same `robot_id` in every suite version and on every machine. Suites prepare their robots themselves; `prepare-task` combines a robot with a demo ([formats](formats.md)).
+The command prints the package directory, by default under `runs/preprocess/robots/`. The same configuration and model files give the same `robot_id` in every suite version and on every machine. `prepare-suite` accepts the same physics overrides for all selected robots, e.g. `robot.physics.command_delay_s.arm=0.1` for set4. `prepare-task` combines a robot with a demo ([formats](formats.md)).
 
 `view-robot` shows a robot in Viser (extras `mujoco` and `viser`), with a slider per scalar joint and a drag handle per wrist pose. With `Simulate` checked, the robot alone follows these targets in plain MuJoCo; this shows the servo response but is not evaluation.
 

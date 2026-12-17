@@ -72,25 +72,10 @@
   </joint>
   <link name="right_wrist">
     <inertial>
-      <origin xyz="-0.00312758138040063 -0.00273537170837292 -0.0254390722122206" rpy="2.26903173052633 -1.46702928990879 2.46340473519252" />
-      <mass value="0.3013" />
-      <inertia ixx="0.000103440605359739" iyy="0.000233979004263709" izz="0.000298322552738621" ixy="0" ixz="0" iyz="0" />
+      <origin xyz="-0.00231824201091693 -0.00322567762473231 -0.036421313787917" rpy="0 0 0" />
+      <mass value="0.2323" />
+      <inertia ixx="9.17287928511134e-05" iyy="0.00014930760616802" izz="8.01448958785102e-05" ixy="-3.43522539399019e-07" ixz="5.14452052278035e-06" iyz="-6.63186957610382e-06" />
     </inertial>
-    <collision>
-      <origin xyz="-0.00300045189801953 4.90224586551019e-08 0.0284982808512" rpy="0 0 -1.63383584596365e-05" />
-      <geometry>
-        <mesh filename="../../../_meshes/wuji_hand2_2/meshes/right/r_mount.STL" />
-      </geometry>
-    </collision>
-    <visual>
-      <origin xyz="-0.00300045189801953 4.90224586551019e-08 0.0284982808512" rpy="0 0 -1.63383584596365e-05" />
-      <geometry>
-        <mesh filename="../../../_meshes/wuji_hand2_2/meshes/right/r_mount.STL" />
-      </geometry>
-      <material name="right_mount_visual">
-        <color rgba="0 0 0 1" />
-      </material>
-    </visual>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
@@ -134,7 +119,7 @@
     <child link="right_thumb_proximal" />
     <origin xyz="0.017734386 0.00843768025 -0.0158922191" rpy="-1.72071653519287 -1.0450089226286 2.04333934192628" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.187" upper="1.291" effort="0.6" velocity="20" />
+    <limit lower="-1.187" upper="1.291" effort="0.6204" velocity="20" />
   </joint>
   <link name="right_thumb_proximal_abd">
     <inertial>
@@ -163,7 +148,7 @@
     <child link="right_thumb_proximal_abd" />
     <origin xyz="0.000247878 -0.000536583 -0.0147535" rpy="0.205291639732485 0.700508745097557 0.0252375646425642" />
     <axis xyz="0 1 0" />
-    <limit lower="-1.484" upper="0.698" effort="0.6" velocity="20" />
+    <limit lower="-1.484" upper="0.698" effort="0.53175" velocity="20" />
   </joint>
   <link name="right_thumb_middle">
     <inertial>
@@ -192,7 +177,7 @@
     <child link="right_thumb_middle" />
     <origin xyz="-4.20091e-05 -2.67627e-05 -0.0324956" rpy="-2.04329538844306e-08 0.0872665057089226 0.567232679126828" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.3324" velocity="20" />
   </joint>
   <link name="right_thumb_distal">
     <inertial>
@@ -221,7 +206,7 @@
     <child link="right_thumb_distal" />
     <origin xyz="5e-05 0 -0.035" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.19935" velocity="20" />
   </joint>
   <link name="right_thumb_tip_sensor_frame">
     <inertial>
@@ -283,7 +268,7 @@
     <child link="right_index_finger_proximal" />
     <origin xyz="0.0249178987 -0.00302554712 -0.0692050191" rpy="-0.0430893633314206 -0.16931553278777 0.100892363842379" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="2" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.6204" velocity="20" />
   </joint>
   <link name="right_index_finger_proximal_abd">
     <inertial>
@@ -312,7 +297,7 @@
     <child link="right_index_finger_proximal_abd" />
     <origin xyz="0 -0.0012 -0.0145" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-0.698" upper="0.698" effort="0.2" velocity="20" />
+    <limit lower="-0.698" upper="0.698" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_index_finger_middle">
     <inertial>
@@ -341,7 +326,7 @@
     <child link="right_index_finger_middle" />
     <origin xyz="0 0 -0.0376" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="2.094" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="2.094" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_index_finger_distal">
     <inertial>
@@ -370,7 +355,7 @@
     <child link="right_index_finger_distal" />
     <origin xyz="0 0 -0.0295" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_index_finger_tip_sensor_frame">
     <inertial>
@@ -432,7 +417,7 @@
     <child link="right_middle_finger_proximal" />
     <origin xyz="0.00334815735 -0.0080030447 -0.0738467191" rpy="-0.0338901161187881 -0.0213930028482237 -0.000731668709149709" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="2" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.6204" velocity="20" />
   </joint>
   <link name="right_middle_finger_proximal_abd">
     <inertial>
@@ -461,7 +446,7 @@
     <child link="right_middle_finger_proximal_abd" />
     <origin xyz="0 -0.0012 -0.0145" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-0.698" upper="0.698" effort="0.2" velocity="20" />
+    <limit lower="-0.698" upper="0.698" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_middle_finger_middle">
     <inertial>
@@ -490,7 +475,7 @@
     <child link="right_middle_finger_middle" />
     <origin xyz="0 0 -0.0376" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="2.094" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="2.094" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_middle_finger_distal">
     <inertial>
@@ -519,7 +504,7 @@
     <child link="right_middle_finger_distal" />
     <origin xyz="0 0 -0.0295" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_middle_finger_tip_sensor_frame">
     <inertial>
@@ -581,7 +566,7 @@
     <child link="right_ring_finger_proximal" />
     <origin xyz="-0.0176129384 -0.00529262223 -0.0660070191" rpy="-0.0144275601111447 0.109278640471412 -0.0680572290508501" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="2" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.6204" velocity="20" />
   </joint>
   <link name="right_ring_finger_proximal_abd">
     <inertial>
@@ -610,7 +595,7 @@
     <child link="right_ring_finger_proximal_abd" />
     <origin xyz="0 -0.0012 -0.0145" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-0.698" upper="0.698" effort="0.2" velocity="20" />
+    <limit lower="-0.698" upper="0.698" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_ring_finger_middle">
     <inertial>
@@ -639,7 +624,7 @@
     <child link="right_ring_finger_middle" />
     <origin xyz="0 0 -0.0376" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="2.094" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="2.094" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_ring_finger_distal">
     <inertial>
@@ -668,7 +653,7 @@
     <child link="right_ring_finger_distal" />
     <origin xyz="0 0 -0.0295" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.25095" velocity="20" />
   </joint>
   <link name="right_ring_finger_tip_sensor_frame">
     <inertial>
@@ -730,7 +715,7 @@
     <child link="right_pinky_proximal" />
     <origin xyz="-0.035537959 -0.000433166368 -0.0564795191" rpy="-0.0253689432162001 0.216722901712488 -0.134998420919945" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="2" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.66915" velocity="20" />
   </joint>
   <link name="right_pinky_proximal_abd">
     <inertial>
@@ -759,7 +744,7 @@
     <child link="right_pinky_proximal_abd" />
     <origin xyz="0 -0.0012 -0.0145" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-0.698" upper="0.698" effort="0.2" velocity="20" />
+    <limit lower="-0.698" upper="0.698" effort="0.16725" velocity="20" />
   </joint>
   <link name="right_pinky_middle">
     <inertial>
@@ -788,7 +773,7 @@
     <child link="right_pinky_middle" />
     <origin xyz="0 0 -0.0336" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="2.094" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="2.094" effort="0.16725" velocity="20" />
   </joint>
   <link name="right_pinky_distal">
     <inertial>
@@ -817,7 +802,7 @@
     <child link="right_pinky_distal" />
     <origin xyz="0 0 -0.0275" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit lower="-1.047" upper="1.57" effort="0.3" velocity="20" />
+    <limit lower="-1.047" upper="1.57" effort="0.16725" velocity="20" />
   </joint>
   <link name="right_pinky_tip_sensor_frame">
     <inertial>

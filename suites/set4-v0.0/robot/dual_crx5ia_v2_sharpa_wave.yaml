@@ -7,6 +7,9 @@
 name: dual_crx5ia_v2_sharpa_wave
 hand_selection: all  # Packages always hold both hands; a task's hand_sides only selects the participating, scored hands
 physics:
+  command_delay_s:
+    arm: 0.09     # Midpoint of the 80–100 ms command dead time measured on the CRX-5iA.
+    fingers: 0.0  # Sharpa Wave delay has not been measured yet.
   # Contact friction [sliding, torsional, rolling] of the robot's colliding geoms.
   contact_friction: [1.0, 0.005, 0.0001]  # MuJoCo defaults, the same as objects
   # FANUC gives no reflected rotor inertia, and without one the wrist servo is unstable at practical timesteps: J6

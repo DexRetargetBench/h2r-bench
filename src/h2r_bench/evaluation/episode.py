@@ -263,6 +263,7 @@ class Episodes:
 
     def hello(self):
         p, t = self.physics, self.task
+        delays = h2r_io.command_delays(t["semantics"])
         observation = dict(t["observation"])
         observation["contacts"] = self.contact_observation_enabled
         if not self.contact_observation_enabled:
@@ -275,6 +276,7 @@ class Episodes:
                 "robot_name": t["robot_name"], "dt_s": t["dt_s"],
                 "end_tick": t["end_tick"],
                 "joint_names": p.names, "joint_units": t["semantics"]["joint_units"], "joint_controls": self.controls,
+                "joint_command_delay_s": [delays[name] for name in p.names],
                 # A pose joint has no control range.
                 "ctrl_range": [None if control == "pose" else bounds
                                for bounds, control in zip(p.ctrl_range.tolist(), self.controls)],

@@ -112,6 +112,7 @@ def test_a_pose_target_moves_the_wrist_to_its_world_pose(pose_task, tmp_path, ba
     try:
         hello = e.hello()
         assert hello["joint_units"] == ["pose_wxyz", "rad"] and hello["joint_controls"] == ["pose", "position"]
+        assert hello["joint_command_delay_s"] == [0, 0]  # One value per joint, including the seven-column pose.
         assert hello["ctrl_range"][0] is None and hello["ctrl_limited"] == [False, True]
         unnormalized = [*HOME[:3], 1.0005, 0.0, 0.0, 0.0]  # Within the tolerance: used normalized.
         first = start(e, {"wrist": unnormalized, "finger": .2})

@@ -194,6 +194,8 @@ def test_command_delay_adds_to_action_lag_and_records_delivery(physical_task, tm
     targets = []
     batch, _ = run_physics(path, task, tmp_path / backend, settings, backend,
                            probe=lambda e: targets.append(e.applied_targets.copy()))
+    # Even after sampling, the controller sees only the task's nominal delays.
+    assert batch.hello()["joint_command_delay_s"] == [6 * dt, 0]
     run = json.loads((batch.output / "run.json").read_text())
     for i, identity in enumerate(batch.ids):
         record = json.loads((batch.output / identity / "randomization.json").read_text())

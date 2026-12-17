@@ -265,7 +265,12 @@ def prepare_suite(config: dict) -> Path:
                     raise ValueError(f"{version} has no included segments of {dataset}; author its segment list "
                                      f"(preprocess/{dataset}/{SEGMENT_LIST}/) first")
             sequences.extend((dataset, profile) for profile in profiles)
-        overrides = [f"output_root={work}", *config["overrides"]]
+        overrides, robot_overrides = [f"output_root={work}"], []
+        for item in config["overrides"]:
+            if item.startswith("robot.physics."):
+                robot_overrides.append(item)
+            else:
+                overrides.append(item)
         demos = _run(_demo, [(version, dataset, profile, overrides) for dataset, profile in sequences], workers,
                      lambda item: print(f"{item[1]}/{item[2]}: demo ready", file=sys.stderr, flush=True))
         robots, jobs = {}, []
@@ -277,7 +282,8 @@ def prepare_suite(config: dict) -> Path:
                     robot = prepare_robot({"suite_version": version, "hands": list(hands),
                                            "output_root": str(work / "robots"),
                                            "robot": OmegaConf.to_container(
-                                               robot_config(version, [f"robot={name}"]).robot, resolve=True)})
+                                               robot_config(version, [f"robot={name}", *robot_overrides]).robot,
+                                               resolve=True)})
                     robots[name, hands] = _share(robot, staging / "robots" / robot.parent.name)
                 jobs.append((shared_demo, robots[name, hands], staging / "tasks" / dataset / profile / name))
         _run(_task, jobs, workers,
@@ -420,8 +426,10 @@ def main(arguments: list[str]) -> None:
     except ValueError as error:
         raise SystemExit(f"{error}\n{USAGE}") from None
     # Compose first and leave Hydra's context: preprocessing and robots compose their own configurations.
+    robot_overrides = [a for a in arguments if a.startswith("robot.physics.")]
     with initialize_config_dir(config_dir=str(config_directory()), version_base="1.3"):
-        composed = compose(config_name="prepare_suite", overrides=arguments)
+        composed = compose(config_name="prepare_suite", overrides=[a for a in arguments if a not in robot_overrides])
+    composed.overrides.extend(robot_overrides)
     if inspect:
         print(OmegaConf.to_yaml(composed, resolve=resolve), end="")
         return

@@ -33,11 +33,15 @@ def _number(value, label, *, positive=False):
     return float(value)
 
 
-def _range(value, label, *, positive=False):
+def _range(value, label, *, positive=False, signed=False):
     if not isinstance(value, list) or len(value) != 2:
         raise ValueError(f"{label} must be a two-element range")
     for v in value:
-        _number(v, label, positive=positive)
+        if signed:
+            if type(v) not in (int, float) or not math.isfinite(v):
+                raise ValueError(f"{label} must contain finite numbers")
+        else:
+            _number(v, label, positive=positive)
     if value[0] > value[1]:
         raise ValueError(f"{label} must be ordered")
 
@@ -63,6 +67,9 @@ def resolve_dr(value, mode, backend):
                     _number(v, f"{label}.{key}")
         if name == "observation_lag":
             _range(term["range_s"], f"{label}.range_s")
+        if name == "command_delay":
+            for key in ("arm_offset_range_s", "fingers_offset_range_s"):
+                _range(term[key], f"{label}.{key}", signed=True)
         if name == "action_lag":
             choices = term["choices_s"]
             if not isinstance(choices, list) or not choices:
@@ -165,6 +172,8 @@ def active(dr, name):
         return term["range_s"][1] > 0
     if name == "action_lag":
         return max(term["choices_s"]) > 0
+    if name == "command_delay":
+        return any(term["arm_offset_range_s"]) or any(term["fingers_offset_range_s"])
     if name == "object_com":
         return (any(term["half_range_m"]) if term["half_range_m"] is not None
                 else term["relative_half_range"] > 0 and term["max_half_range_m"] > 0)
@@ -262,6 +271,29 @@ class Samples:
         term = self.terms["action_lag"]
         choices = term["choices_s"]
         return float(choices[self.rng("action_lag", tick).integers(len(choices))])
+
+    def command_delays(self, semantics, dt):
+        """Per-side servo delivery times, fixed for the episode. Only sampled times may round up."""
+        if "command_delay_s" not in semantics:
+            return {}
+        randomized = active(self.dr, "command_delay")
+        delays = {side: {} for side in semantics["hands"]}
+        for group, nominal in semantics["command_delay_s"].items():
+            label = f"command_delay_s.{group}"
+            if not math.isclose(round(nominal / dt), nominal / dt, rel_tol=0, abs_tol=1e-12):
+                raise ValueError(f"{label} must be a multiple of the physics step {dt:g} s")
+            bounds = self.terms["command_delay"][f"{group}_offset_range_s"] if randomized else None
+            if bounds and nominal + bounds[0] < 0:
+                raise ValueError(f"{label} plus the minimum offset must be nonnegative")
+            for side, hand in semantics["hands"].items():
+                if hand[group]["control"] != "position" and (nominal or (randomized and any(bounds))):
+                    raise ValueError(f"{label} requires position control for a nonzero delay")
+                seconds = nominal
+                if randomized:
+                    seconds += float(self.uniform(bounds, "command_delay", side, group))
+                ticks = delivery_tick(seconds, dt)
+                delays[side][group] = {"requested_delay_s": seconds, "ticks": ticks, "actual_delay_s": ticks * dt}
+        return delays
 
     def force_events(self, dt, end_tick, body):
         """The pulse schedule of one free object, addressed by its root body."""

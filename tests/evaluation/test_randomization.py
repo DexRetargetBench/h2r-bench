@@ -47,6 +47,8 @@ def test_mode_defaults_and_backend_normalization(tmp_path, arguments, mode, back
     ["dr.shared.object_mass.multiplier_range=[1.2,0.8]"], ["dr.shared.object_mass.multiplier_range=[0,1]"],
     ["dr.shared.action_lag.choices_s=[]"], ["dr.shared.action_lag.choices_s=[0,-1]"],
     ["dr.shared.action_lag.choices_s=[0,0]"], ["dr.shared.observation_lag.groups=[hand,hand]"],
+    ["dr.shared.command_delay.arm_offset_range_s=[0,-0.1]"],
+    ["dr.shared.command_delay.fingers_offset_range_s=[0,.inf]"],
     ["dr.shared.object_force.interval_s=[0,0]"], ["dr.shared.object_force.duration_s=0"], ["workers=-1"]])
 def test_invalid_conditions_rejected_before_output(tmp_path, arguments):
     with pytest.raises(ValueError):
@@ -147,6 +149,66 @@ def test_fractional_delivery_initial_hold_and_stale_arrivals():
     r = queue.records[0]
     assert 0 <= r["actual_delay_s"] - r["requested_delay_s"] < .01
     assert r["delivery_tick"] == 2
+
+
+def test_command_delay_condition_and_independent_draws(tmp_path):
+    base = config(tmp_path, "mode=sim-dr")["dr"]
+    assert not base["shared"]["command_delay"]["enabled"]
+    # All previous defaults are active. Adding a disabled term preserves the previous condition.
+    previous = {k: v for k, v in base["shared"].items() if k != "command_delay"}
+    assert base["sha256"] == content_hash({"enabled": True, "terms": previous})
+    enabled = config(tmp_path, "mode=sim-dr", "dr.shared.command_delay.enabled=true")["dr"]
+    assert enabled["sha256"] != base["sha256"]
+    zero = config(tmp_path, "mode=sim-dr", "dr.shared.command_delay.enabled=true",
+                  "dr.shared.command_delay.arm_offset_range_s=[0,0]")["dr"]
+    assert zero["sha256"] == base["sha256"]
+    groups = {g: {"control": "position"} for g in ("arm", "fingers")}
+    semantics = {"hands": {"left": groups, "right": groups}, "command_delay_s": {"arm": .09, "fingers": 0}}
+    sample = Samples("task", 11, enabled)
+    assert sample.command_delays({"hands": semantics["hands"]}, 1 / 300) == {}
+    draws = sample.command_delays(semantics, 1 / 300)
+    assert draws["left"]["arm"] != draws["right"]["arm"]
+    other = resolve_dr(only("command_delay"), "sim-dr", "mjwarp")
+    assert draws == Samples("task", 11, other).command_delays(semantics, 1 / 300)
+    assert draws != Samples("task", 23, enabled).command_delays(semantics, 1 / 300)
+    assert draws != Samples("other", 11, enabled).command_delays(semantics, 1 / 300)
+    for side in draws.values():
+        assert .08 <= side["arm"]["requested_delay_s"] <= .1
+        assert side["fingers"]["ticks"] == 0
+    semantics["command_delay_s"]["arm"] = 0
+    with pytest.raises(ValueError, match="minimum offset"):
+        sample.command_delays(semantics, 1 / 300)
+
+
+@pytest.mark.parametrize("backend", ["mujoco", "mjwarp"])
+def test_command_delay_adds_to_action_lag_and_records_delivery(physical_task, tmp_path, backend):
+    if backend == "mjwarp" and not os.environ.get("H2R_TEST_GPU"):
+        pytest.skip("set H2R_TEST_GPU=1 for GPU batch checks")
+    path, task = physical_task
+    dt = task["dt_s"]
+    task["semantics"]["joint_groups"] = {}
+    task["semantics"]["hands"]["right"]["arm"]["joints"] = ["wrist"]
+    task["semantics"]["command_delay_s"] = {"arm": 6 * dt, "fingers": 0}
+    settings = only("command_delay", arm_offset_range_s=[-2 * dt, 2 * dt], fingers_offset_range_s=[.001, .001])
+    settings["shared"]["action_lag"].update(enabled=True, choices_s=[dt])
+    targets = []
+    batch, _ = run_physics(path, task, tmp_path / backend, settings, backend,
+                           probe=lambda e: targets.append(e.applied_targets.copy()))
+    run = json.loads((batch.output / "run.json").read_text())
+    for i, identity in enumerate(batch.ids):
+        record = json.loads((batch.output / identity / "randomization.json").read_text())
+        assert record["command_delay"] == run["command_delay"][identity]
+        for j, group in enumerate(("arm", "fingers")):
+            delay = record["command_delay"]["right"][group]
+            assert delay["actual_delay_s"] == delay["ticks"] * dt
+            assert 0 <= delay["actual_delay_s"] - delay["requested_delay_s"] < dt
+            if group == "fingers":
+                assert delay["ticks"] == 1
+            # targets[0] is initialization. Each later row follows the solve it describes.
+            arrival = 1 + delay["ticks"]
+            column = np.asarray(targets)[1:, i, j]
+            np.testing.assert_allclose(column[:arrival], (.1, .2)[j])
+            np.testing.assert_allclose(column[arrival:], (.3, .5)[j])
 
 
 @pytest.fixture

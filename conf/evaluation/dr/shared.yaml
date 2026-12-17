@@ -29,6 +29,11 @@ action_lag:
   enabled: true
   # One of these delays per control tick, equally likely, in seconds.
   choices_s: [0.0, 0.016666666666666666]
+command_delay:
+  enabled: false
+  # Uniform offsets in seconds per episode, side and group, added to the robot's command_delay_s.
+  arm_offset_range_s: [-0.01, 0.01]
+  fingers_offset_range_s: [0.0, 0.0]
 
 # Physical parameters, sampled per episode; multipliers scale the task's nominal values.
 material:

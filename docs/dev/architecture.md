@@ -74,7 +74,7 @@ flowchart LR
 
 **`robots/`.** `model.py` extracts the selected hands from a version's robot model and seals a robot package; `assembly.py` combines a demo scene and a robot into a task scene; `viewer.py` is a kinematic robot viewer, and `correspondence_viewer.py` adds the MANO hand of the bench's hand correspondence (`evaluation/correspondence.py`) to it. See [robots.md](../robots.md).
 
-**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite, recording the version's train/test split (`split.json`) beside it; `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
+**`suite.py`.** Forwards `robot.physics.*` overrides to each robot build, assembles demos and robots into tasks and seals the suite with its train/test split (`split.json`) beside it. `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
 
 **`equivalence.py`.** Package ids name recipes, so the demo and robot builders compare each result with earlier builds of the same recipe and refuse one whose content changed beyond floating-point noise.
 
@@ -85,7 +85,7 @@ flowchart LR
 | Tasks | `task.py`, `initialization.py` | Assemble and load task packages; initial-state penetration admission |
 | Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` declares a suite and runs its cases' servers in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
-| Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `base_profile.py` | Per-seed lifecycle, controller observations, DR and seed disturbance, contact sensing, mobile base reference |
+| Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `command_delay.py`, `base_profile.py` | Per-seed lifecycle, observations, DR and seed disturbance, contact sensing. Each physics tick, `episode.py` applies group command delays after action delivery and before the mobile base reference. |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |

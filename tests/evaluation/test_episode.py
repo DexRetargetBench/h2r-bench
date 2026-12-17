@@ -44,6 +44,47 @@ def test_fixed_endpoint_and_native_target_limits(batch):
         np.testing.assert_allclose(data["robot_q"][-1], [0.16, 0.08], rtol=1e-6)
 
 
+def delayed_task(task_view, **clock):
+    task = task_view(**clock)
+    hand = {"wrist_body": "top", "wrist_frame_in_body": [0, 0, 0, 1, 0, 0, 0],
+            "arm": {"joints": ["wrist"], "control": "position"},
+            "fingers": {"joints": ["finger"], "control": "position"}}
+    task["semantics"].update(joint_groups={}, command_delay_s={"arm": .09, "fingers": 0}, hands={"right": hand})
+    return task
+
+
+def test_arm_delay_on_physics_clock_and_immediate_fingers(tmp_path, monkeypatch, physics_backend,
+                                                         task_view, start_request):
+    monkeypatch.setattr(episode, "PhysicsBatch", physics_backend)
+    task = delayed_task(task_view, dt_s=1 / 300, end_tick=30)
+    batch = episode.Episodes(tmp_path, task, "mujoco", [11], tmp_path / "run")
+    try:
+        batch.start(start_request(task, batch.ids))
+        for tick in (0, 10, 20):
+            batch.step(command(batch, tick))
+        data = read_arrays(batch.output / "seed-11/physical.npz")
+        np.testing.assert_allclose(data["robot_q"], [[0, 0], [0, .1], [0, .2], [.06, .3]], rtol=1e-6)
+        controls = read_arrays(batch.output / "seed-11/controls.npz")
+        np.testing.assert_array_equal(controls["targets"], np.full((3, 2), 2))
+        recorded = json.loads((batch.output / "run.json").read_text())["command_delay"]["seed-11"]["right"]
+        assert recorded["arm"]["ticks"] == 27 and recorded["fingers"]["ticks"] == 0
+    finally:
+        batch.close()
+
+
+def test_fractional_nominal_delay_rejected_at_start(tmp_path, monkeypatch, physics_backend, task_view,
+                                                    start_request):
+    monkeypatch.setattr(episode, "PhysicsBatch", physics_backend)
+    task = delayed_task(task_view)  # 120 Hz
+    batch = episode.Episodes(tmp_path, task, "mujoco", [11], tmp_path / "run")
+    try:
+        with pytest.raises(ValueError, match="command_delay_s.arm.*multiple"):
+            batch.start(start_request(task, batch.ids))
+        assert not batch.started and batch.physics.steps == 0
+    finally:
+        batch.close()
+
+
 def test_an_unknown_backend_is_rejected_before_any_output(tmp_path, task_view):
     output = tmp_path / 'run'
     with pytest.raises(ValueError):

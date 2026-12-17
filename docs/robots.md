@@ -40,6 +40,7 @@ The `physics` section of the robot configuration sets what the robot can do:
 
 - `pose_servo`: stiffness, damping ratio, and the carriage mass and inertia of the virtual wrist. The derived per-hand gains are in `pose_servos` of `semantics.json`. The wrist has no force or torque limit.
 - `finger_joints`: finger servo gains, passive dynamics and torque limit; `null` keeps the source hand's dynamics.
+- Optional `command_delay_s` sets the position command delay in seconds for `arm` and `fingers` on both sides.
 - `contact_friction` of the robot's collision geometries.
 - `collision_mesh_simplification`: collision hulls are simplified; visual meshes are unchanged.
 

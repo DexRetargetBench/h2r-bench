@@ -56,6 +56,12 @@ def joint_roles(semantics):
     return {name: named[name] for name in semantics["joint_names"]}
 
 
+def command_delays(semantics):
+    """Nominal command delay in seconds by joint, in joint_names order. Unspecified delays are zero."""
+    delays = semantics.get("command_delay_s", {})
+    return {name: delays.get(role["group"], 0.0) for name, role in joint_roles(semantics).items()}
+
+
 POSE_UNIT = "pose_wxyz"  # A free joint commanded by its world pose (control: pose).
 WIDTHS = {POSE_UNIT: (7, 6)}  # Columns in the q and v layouts; a scalar joint (m, rad) takes one of each.
 

@@ -22,6 +22,7 @@ from .protocol import PROTOCOL, fields
 from .initialization import InitialCollisionError
 from .backends.unisim import PhysicsBatch
 from .base_profile import BaseProfile
+from .command_delay import CommandDelay
 from .conditions import BACKENDS, PHYSICAL_MODES
 from .execution_config import (check_condition, resolve_initialization, resolve_termination,
                                validate_seeds, validate_training_seed)
@@ -111,6 +112,7 @@ class Episodes:
         self.samples = [Samples(task["task_id"], seed, self.dr) for seed in seeds]
         self.observations = None
         self.action_queues = None
+        self.command_delay = None
         self.base_profile = None
         self.task, self.seeds = task, list(seeds)
         self.contact_observation_enabled = bool(task["observation"]["contacts"]
@@ -321,6 +323,10 @@ class Episodes:
         if ticks < 1 or not np.isclose(ticks * self.task["dt_s"], period, rtol=0, atol=1e-9):
             raise ValueError(f"control_dt_s must be a positive multiple of the physics step {self.task['dt_s']:g} s")
         fields(request["initial_robot"], self.ids, "start.initial_robot")
+        if "command_delay_s" in self.task["semantics"]:
+            self.manifest["command_delay"] = {
+                identity: sample.command_delays(self.task["semantics"], self.task["dt_s"])
+                for identity, sample in zip(self.ids, self.samples)}
         self.control_ticks = self.manifest["control_ticks"] = ticks
         qpos = []
         for i, identity in enumerate(self.ids):
@@ -349,6 +355,9 @@ class Episodes:
             self.physics.initialize(qpos)
             self.manifest["compiled_sha256"] = content_hash(self.physics.compiled)
             self.applied_targets = self.physics.effective_targets(self.targets)
+            if "command_delay" in self.manifest:
+                self.command_delay = CommandDelay.from_task(
+                    self.task, self.applied_targets, self.manifest["command_delay"].values())
             # A base with velocity and acceleration limits follows a reference towards its target.
             self.base_profile = BaseProfile.from_task(self.task, self.applied_targets, self.task["dt_s"])
             self.action_queues = [ActionQueue(target, sample, self.task["dt_s"])
@@ -395,6 +404,8 @@ class Episodes:
                 if all(self.done):
                     break
                 self.applied_targets = np.array([queue.at(self.tick) for queue in self.action_queues])
+                if self.command_delay is not None:
+                    self.applied_targets = self.command_delay.step(self.applied_targets)
                 self.physics.apply_forces(self.tick, self.done)
                 executed = self.applied_targets if self.base_profile is None else self.base_profile.step(self.applied_targets)
                 self.physics.step(executed - self.encoder_bias)
@@ -559,6 +570,8 @@ class Episodes:
                     "dr_config_sha256": self.dr["sha256"], "observation_lag_s": sample.observation_lags(),
                     "observation_bias": sample.observation_biases(self.task),
                     "action_delays": self.action_queues[i].records if self.action_queues is not None else [],
+                    **({"command_delay": self.manifest["command_delay"][self.ids[i]]}
+                       if "command_delay" in self.manifest and active(self.dr, "command_delay") else {}),
                     "force_events": physics.force_events[i] if physics is not None and physics.samples is not None else [],
                     "physics_parameters": "../effective_physics.npz" if (self.output / "effective_physics.npz").is_file() else None,
                     "physics_row": i})

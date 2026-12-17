@@ -10,9 +10,8 @@ official suite. Versions coexist; a new version does not retire an old one.
 | [Set 1: 50 diverse and challenging tasks](set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
 | [Set 3: Dexify's large-scale tasks](set3.md) | `set3-v0.0` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
-The experimental `wuji-v0.0` suite pairs all 50 [Set 1 demonstrations](set1.md) in v0.4 order with
-[Wuji Hand 2.2 Bare](../robots.md). Build it with `h2r-bench prepare-suite suite_version=wuji-v0.0`.
-The robot changes the task identities. Report this suite separately from the v0.4 leaderboard.
+`set1-v0.5` (in development) adds [Wuji Hand 2.2 Bare](../robots.md) to the 50 demonstrations of `v0.4`; its
+Sharpa Wave tasks are those of `v0.4` (same `task_id`).
 
 Each set's page lists its versions, the data to download and how to build it.
 

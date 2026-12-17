@@ -1,4 +1,5 @@
-# Bare Wuji Hand 2.2 with two free wrists. The MJCF supplies joint-specific gains and torque limits.
+# Bare Wuji Hand 2.2 with two free wrists. The finger gains, torque limits and armature are in the MJCF; their sources
+# are in suites/_meshes/wuji_hand2_2/ATTRIBUTION.md.
 name: vw_free_wuji_hand2_2
 hand_selection: all
 physics:
@@ -9,10 +10,7 @@ physics:
     rotation: {kp: 20.0, dampratio: 1.0, inertia: 0.2}
   actuator_ctrl_limited: true
   collision_mesh_simplification: {enabled: true, maxhullvert: 64}
-  # Scale the vendor gains per joint, preserving their relative stiffness and damping.
-  finger_joints:
-    kp_scale: 4.0
-    kv_scale: 2.8
+  finger_joints:  # null keeps the model's finger dynamics
     kp: null
     kv: null
     dampratio: null
@@ -22,9 +20,11 @@ physics:
     max_torque_nm: null
     actgravcomp: null
 hands:
+  # The wrist measurement frame lies 20.5 mm toward the forearm from the wrist body, so that it is as far from the
+  # middle finger's MCP joint as the MANO wrist is in the mean MANO hand (94.7 mm).
   left:
     wrist_body: left_wrist
-    wrist_frame_in_body: [0, 0, 0, 1, 0, 0, 0]
+    wrist_frame_in_body: [0, 0, 0.0205, 1, 0, 0, 0]
     arm:
       joints: [left_wrist_joint]
       control: pose
@@ -53,7 +53,7 @@ hands:
       control: position
   right:
     wrist_body: right_wrist
-    wrist_frame_in_body: [0, 0, 0, 1, 0, 0, 0]
+    wrist_frame_in_body: [0, 0, 0.0205, 1, 0, 0, 0]
     arm:
       joints: [right_wrist_joint]
       control: pose

@@ -49,6 +49,8 @@ named below live in [evaluate.yaml](../../conf/evaluation/evaluate.yaml).
 Gains, limits and contact parameters belong to the common model. Each control mode treats targets as follows:
 
 - **`position`**: a position servo. Targets are clipped only where the model limits the control range.
+  In both physical modes, arm and finger targets reach the servo after the robot's `command_delay_s`
+  (whole physics steps), in addition to any `action_lag`. The servo holds the initial target until delivery.
 - **`velocity`** (only a mobile base): a velocity servo, world-frame for `base_x` and `base_y`. Its first target is
   zero.
 - **Position-controlled base with `max_velocity` and `max_acceleration`**: the servo reference moves towards the
@@ -78,6 +80,7 @@ through `dr.shared.*`; `dr.enabled=false` turns all of them off.
 | `observation_bias` | A constant offset on observed finger and object states, per episode. A finger offset acts like an encoder zero offset: the robot executes the target minus the offset |
 | `observation_lag` | Delay of the object, wrist and hand observations, per episode |
 | `action_lag` | Delay of the submitted targets, per control tick |
+| `command_delay` | Off by default. For robots with `command_delay_s`, add a uniform offset in seconds per episode, side and group, rounding the total up to a physics tick. |
 | `material` | Friction of the hand-object and object-table contacts |
 | `object_mass`, `object_com` | Object mass and inertia; centre of mass of each object link |
 | `actuator_gains` | Stiffness and damping of each actuator (and of each half of a pose servo) |
@@ -108,7 +111,7 @@ result), the resolved configuration, and per seed:
   frame to `physical.jsonl`, which is removed once the NPZ is written; a run that dies keeps it;
 - `finger_contact_forces.npz`: the bench's own finger-object normal forces for the contact metrics, independent of
   what the method observes;
-- `controls.npz`: the initial pose and every control command as applied, enough to replay the run;
+- `controls.npz`: the initial pose and control commands at their submission ticks, before delays;
 - `result.json`: the end `reason` and the last valid tick;
 - `randomization.json` (only under DR): the draws and the applied DR forces.
 

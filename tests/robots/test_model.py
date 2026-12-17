@@ -53,6 +53,35 @@ def test_a_rebuilt_robot_keeps_its_identity_unless_its_content_changes(tmp_path,
     assert h2r_io.load_robot(prepare_robot(config(tmp_path))).robot_id != first.robot_id
 
 
+def test_command_delays_are_optional_and_part_of_the_recipe(tmp_path, monkeypatch, prepared_robot):
+    semantics = h2r_io.load_robot(prepared_robot).semantics
+    assert "command_delay_s" not in semantics
+    assert h2r_io.command_delays(semantics) == dict.fromkeys(semantics["joint_names"], 0)
+
+    # Give a temporary copy of the free-wrist configuration a delay block.
+    folder = tmp_path / "suites" / VERSION / "robot"
+    folder.mkdir(parents=True)
+    (folder / SOURCE.name).symlink_to(SOURCE)
+    template = OmegaConf.load(SOURCE.with_suffix(".yaml"))
+    template.physics.command_delay_s = {"arm": 0, "fingers": 0.01}
+    OmegaConf.save(template, folder / f"{SOURCE.name}.yaml")
+    monkeypatch.setattr("h2r_bench.config.suites_directory", lambda: tmp_path / "suites")
+    first = h2r_io.load_robot(prepare_robot(config(tmp_path)))
+    second = h2r_io.load_robot(prepare_robot(config(tmp_path, "robot.physics.command_delay_s.fingers=0.02")))
+    assert first.robot_id != second.robot_id
+    assert second.semantics["command_delay_s"] == {"arm": 0, "fingers": .02}
+    assert h2r_io.command_delays(second.semantics) == {
+        name: .02 if role["group"] == "fingers" else 0 for name, role in h2r_io.joint_roles(semantics).items()}
+    for override in ("arm=0.1", "fingers=-1", "fingers=true", "fingers=.nan"):
+        with pytest.raises(ValueError, match="command_delay_s"):
+            validate_robot(config(tmp_path, f"robot.physics.command_delay_s.{override}")["robot"], VERSION)
+    for block in ({"arm": 0}, {"arm": 0, "fingers": 0, "base": 1}):
+        template.physics.command_delay_s = block
+        OmegaConf.save(template, folder / f"{SOURCE.name}.yaml")
+        with pytest.raises(ValueError, match="command_delay_s"):
+            validate_robot(OmegaConf.to_container(template), VERSION)
+
+
 @pytest.mark.parametrize("damping", [None, "kv=0", "dampratio=0"])
 def test_finger_overrides_preserve_kv_and_apply_zero_false_and_dual_limits(tmp_path, source, damping):
     overrides = ["robot.physics.finger_joints." + item for item in

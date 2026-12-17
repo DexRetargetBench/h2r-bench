@@ -95,6 +95,7 @@ An object joint record gives a hinge's parts, axis, limits and passive dynamics,
 | `hands.<side>` | `wrist_body`, `wrist_frame_in_body` (xyz + wxyz), and the `arm` and `fingers` groups |
 | `actuator_names`, `actuator_joint_names` | Actuators and their joints; a pose joint has none |
 | `pose_servos` | Per pose joint: its body and the translation and rotation gains |
+| `command_delay_s` | Optional nominal delays for `arm` and `fingers` in seconds. `h2r_io.command_delays(semantics)` gives seconds by joint, zero where unspecified. |
 
 Groups and control modes are explained in [robots](robots.md). `h2r_io.joint_roles(semantics)` gives each joint's group, side and control; `h2r_io.joint_layout(semantics)` gives each joint's columns in the position layout (a pose joint takes 7: x, y, z, qw, qx, qy, qz) and in the velocity layout (a pose joint takes 6).
 

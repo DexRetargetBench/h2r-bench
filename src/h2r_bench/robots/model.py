@@ -132,6 +132,13 @@ def validate_robot(robot: dict, suite_version) -> None:
     if ("base" in robot or "body" in robot) and robot.get("hand_selection") != "all":
         raise ValueError("A robot with base or body joints is packaged whole (hand_selection: all)")
     physics = robot["physics"]
+    if "command_delay_s" in physics:
+        delays = physics["command_delay_s"]
+        _keys(delays, {"arm": None, "fingers": None}, "physics.command_delay_s")
+        for group, seconds in delays.items():
+            _number(seconds, f"command_delay_s.{group}")
+            if seconds and any(hand[group]["control"] != "position" for hand in robot["hands"].values()):
+                raise ValueError(f"command_delay_s.{group} requires position control for a nonzero delay")
     friction = physics["contact_friction"]
     if not isinstance(friction, list) or len(friction) != 3:
         raise ValueError("contact_friction must list sliding, torsional and rolling friction")
@@ -495,6 +502,8 @@ def model_semantics(model, robot: dict, hands: list[str], identity: dict) -> dic
     }
     if pose:
         semantics["pose_servos"] = pose_servos(model, semantics, robot["physics"]["pose_servo"])
+    if "command_delay_s" in robot.get("physics", {}):
+        semantics["command_delay_s"] = robot["physics"]["command_delay_s"]
     return semantics
 
 

@@ -5,7 +5,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 | Robot | Version | Arm | Hand | Per hand |
 | --- | --- | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0, set1-v0.5 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
-| `vw_free_wuji_hand2_2` | set1-v0.5 (in development) | `vw_free` | [Wuji Hand 2.2 Bare](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) | 1 wrist pose joint + 20 finger joints |
+| `vw_free_wuji_hand2_2` | set1-v0.5 (in development) | `vw_free` | [Wuji Hand 2.2 with gloves](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) | 1 wrist pose joint + 20 finger joints |
 
 ## Joint groups and control modes
 
@@ -39,8 +39,7 @@ The `physics` section of the robot configuration sets what the robot can do:
 
 The values are in the configuration file. Only these numeric values can be overridden when preparing a robot. Every robot body is gravity-compensated (`gravcomp="1"` in the model), so gravity acts on the objects but not on the robot.
 
-The Wuji finger gains, torque limits and armature are provisional values from the vendor's documentation and
-simulation package; their sources are in the [attribution](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md).
+See the [Wuji model sources](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) for glove geometry and finger dynamics.
 
 The robot gives a wrist measurement frame (`wrist_frame_in_body`, a pose in the `wrist_body` frame) and joint membership, but no tracking points: a method chooses its own and does its own MANO calibration and IK. The URDFs expand each free wrist into three translations from the hand's zero position and three revolute joints (X-Y-Z); these are not protocol coordinates, so a method converts them to the wrist world pose before sending.
 

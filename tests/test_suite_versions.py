@@ -7,7 +7,7 @@ from omegaconf import OmegaConf
 import pytest
 
 from h2r_bench.config import RELEASE, suite_version_directory, suite_version_sha256, suite_versions, suites_directory
-from h2r_bench.preprocess.config import check_keys, compose_config, preprocess_directory, sequence_groups
+from h2r_bench.preprocess.config import check_keys, compose_config, preprocess_directory
 from h2r_bench.preprocess.datasets import NAMES
 from h2r_bench.robots.model import compose_config as robot_config, robot_names, robot_source, validate_robot
 from h2r_io.files import read_json
@@ -17,15 +17,20 @@ REBUILD_ON_TAG_ONLY = set()
 VERSIONS = suite_versions()
 
 
-def test_wuji_uses_the_full_set_1_in_release_order():
-    version = "wuji-v0.0"
-    suite = OmegaConf.load(suite_version_directory(version) / "suite/default.yaml")
-    assert suite.robots == ["vw_free_wuji_hand2_2"]
-    assert set(suite.datasets.values()) == {"included"}
-    sequences = [f"{dataset}/{profile}" for dataset in suite.datasets
-                 for profile in sequence_groups(version, dataset)["included"]]
-    release = read_json(suite_version_directory("v0.4") / RELEASE)
-    assert sequences == [case.rsplit("/", 1)[0] for case in release["cases"]]
+def test_set1_v0_5_is_v0_4_plus_wuji():
+    """set1-v0.5 adds the Wuji hand to v0.4 and changes nothing else, so its Sharpa tasks stay those of v0.4."""
+    old, new = suite_version_directory("v0.4"), suite_version_directory("set1-v0.5")
+
+    def files(root, *parts):
+        return {path.relative_to(root).as_posix(): path.read_bytes() for part in parts
+                for path in sorted((root / part).rglob("*")) if path.is_file()}
+
+    shared = ("preprocess", "physics", "robot/vw_free_sharpa_wave")
+    assert files(new, *shared) == files(old, *shared)
+    assert (new / "robot/vw_free_sharpa_wave.yaml").read_bytes() == (old / "robot/vw_free_sharpa_wave.yaml").read_bytes()
+    suite = OmegaConf.load(new / "suite/default.yaml")
+    assert list(suite.robots) == ["vw_free_sharpa_wave", "vw_free_wuji_hand2_2"]
+    assert dict(suite.datasets) == dict(OmegaConf.load(old / "suite/default.yaml").datasets)
 
 
 @pytest.mark.parametrize("version", [v for v in VERSIONS if (suite_version_directory(v) / RELEASE).is_file()])

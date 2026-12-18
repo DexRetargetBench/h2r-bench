@@ -1,4 +1,4 @@
-"""Wuji Hand 2.2 Bare on two virtual wrists."""
+"""Wuji Hand 2.2 with gloves on two virtual wrists."""
 
 import numpy as np
 from omegaconf import OmegaConf
@@ -6,7 +6,7 @@ import pytest
 
 import h2r_io
 from h2r_bench.evaluation.correspondence import load_correspondence
-from h2r_bench.robots.model import compose_config, prepare_robot
+from h2r_bench.robots.model import compose_config, finger_regions, prepare_robot
 
 mj = pytest.importorskip("mujoco")
 VERSION = "set1-v0.5"
@@ -58,7 +58,41 @@ def test_wuji_finger_actuators_follow_the_documented_sources(package):
             np.testing.assert_allclose([actuator.gainprm[0], -actuator.biasprm[1], -actuator.biasprm[2]], [kp, kp, kv])
             np.testing.assert_allclose(actuator.forcerange, [-torque, torque])
             np.testing.assert_allclose(model.jnt_actfrcrange[joint.id], [-torque, torque])
-            np.testing.assert_allclose(model.dof_armature[joint.dofadr[0]], armature)
+            dof = joint.dofadr[0]
+            np.testing.assert_allclose(model.dof_armature[dof], armature)
+            assert model.dof_frictionloss[dof] == model.dof_damping[dof] == 0
+
+
+def test_wuji_glove_collisions_and_finger_contacts(package):
+    model = mj.MjModel.from_xml_path(str(package.mjcf))
+    hands = package.semantics["hands"]
+    regions = finger_regions(model, package.semantics["hand"], hands)["regions"]
+    fingers = {body: region["name"] for region in regions for body in region["bodies"]}
+
+    def can_collide(a, b):
+        return (a.contype[0] & b.conaffinity[0]) or (b.contype[0] & a.conaffinity[0])
+
+    for side, other in (("left", "right"), ("right", "left")):
+        wrist = hands[side]["wrist_body"]
+        covers = [name for name in package.semantics["body_names"]
+                  if name.startswith(f"{side}_") and name.endswith("_cover")]
+        assert len(covers) == 21
+        assert sum(model.body(name).mass[0] for name in covers) == pytest.approx(0.0958)
+        assert sum(name in fingers for name in covers) == 14
+        for name in covers:
+            body = model.body(name)
+            parent = model.body(body.parentid[0]).name
+            assert body.jntnum[0] == 0
+            if parent == wrist:
+                assert name not in fingers
+            else:
+                assert fingers[name] == fingers[parent]
+            geom = model.geom(name)
+            assert geom.bodyid[0] == body.id and geom.conaffinity[0] & 1  # Scene objects use bit 1.
+            assert not can_collide(geom, model.geom(wrist))
+            assert not can_collide(geom, model.geom(f"{side}_midpalm_cover"))
+            assert can_collide(geom, model.geom(hands[other]["wrist_body"]))
+            assert can_collide(geom, model.geom(f"{other}_midpalm_cover"))
 
 
 def test_wuji_has_no_mount_and_a_wrist_frame_at_the_mano_wrist(package):

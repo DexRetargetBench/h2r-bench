@@ -343,8 +343,40 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
 
     The server runs the bench's default condition on the run's seeds; the recorded requests
     (`recorded_requests`) are sent in order, each answered by the frames the recorded controller saw. Returns
-    None when every seed's `physical.npz` is identical, else what differs.
+    (difference, same_model): difference is None when every seed's `physical.npz` is identical, else what
+    differs; same_model is whether the replay compiled the task to the model the run recorded
+    (`compiled_sha256`), None when the replay did not record one.
     """
+    difference = replay_difference(run, task, spec, output, timeout_s=timeout_s)
+    replayed = Path(output) / "run.json"
+    compiled = json.loads(replayed.read_text()).get("compiled_sha256") if replayed.is_file() else None
+    recorded = json.loads((Path(run) / "run.json").read_text()).get("compiled_sha256")
+    return difference, None if compiled is None or recorded is None else compiled == recorded
+
+
+def replay_check(outcomes, skipped=0):
+    """(status, detail) of the replays: `outcomes` are (case_id, difference, same_model) of `replay_run`.
+
+    A rollout must replay bit for bit on the model it was made on. A suite built on another machine has the same
+    task ids but may compile some tasks to a model that differs in the last digits, and contact makes such a
+    difference grow; those rollouts are reported, not failed.
+    """
+    failures = [(case, why) for case, why, same in outcomes if why and same is not False]
+    elsewhere = [case for case, why, same in outcomes if why and same is False]
+    detail = (f"{len(outcomes) - len(failures) - len(elsewhere)} of {len(outcomes)} rollouts reproduced bit for bit "
+              "from their recorded controller requests")
+    if elsewhere:
+        detail += (f"; {len(elsewhere)} differ on a task compiled to another model than the submitter's (a suite built "
+                   f"on another machine differs in the last digits), not compared (e.g. {elsewhere[0]})")
+    if failures:
+        detail += "; " + "; ".join(f"{case}: {why}" for case, why in failures[:5])
+    if skipped:
+        detail += f"; {skipped} MJWarp rollouts not replayed"
+    return ("fail" if failures else "warn" if elsewhere else "pass"), detail
+
+
+def replay_difference(run, task, spec, output, *, timeout_s=600.0):
+    """What differs when `run` is replayed into `output` (see `replay_run`), or None."""
     import sys
     import time
 
@@ -531,18 +563,12 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
 
         def one(item):
             cell, entry = item
-            return cell["record"]["case_id"], replay_run(cell["run"], Path(entry["task"]), Path(entry["spec"]),
-                                                         work / "replay" / cell["run"].name)
+            return (cell["record"]["case_id"], *replay_run(cell["run"], Path(entry["task"]), Path(entry["spec"]),
+                                                           work / "replay" / cell["run"].name))
 
         with ThreadPoolExecutor(max(1, workers)) as pool:
-            failures = [(case, why) for case, why in pool.map(one, runs) if why]
-        detail = (f"{len(runs) - len(failures)} of {len(runs)} rollouts reproduced bit for bit from their recorded "
-                  "controller requests")
-        if failures:
-            detail += "; " + "; ".join(f"{case}: {why}" for case, why in failures[:5])
-        if skipped:
-            detail += f"; {len(skipped)} MJWarp rollouts not replayed"
-        note("replay", "fail" if failures else "pass", detail)
+            outcomes = list(pool.map(one, runs))
+        note("replay", *replay_check(outcomes, len(skipped)))
 
     # Build records: the latest successful training artifact against the evaluated checkpoint.
     builds = [source["resources"]["build"] for source in report["inputs"] if source.get("evaluation_mode") != METHOD_SIM]

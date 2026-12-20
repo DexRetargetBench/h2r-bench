@@ -135,7 +135,8 @@ h2r-bench export-leaderboard runs/results/leaderboard-v0.4-<method>-r1 --output 
 Changing a listed entry freezes the method's next release (`-r2`), which replaces it on the page.
 
 `check-submission --replay` also re-runs every MuJoCo rollout on CPU from the controller commands it recorded
-(`controls.npz`) and requires the same states bit for bit, about two minutes per case. Keep the unpacked submission:
+(`controls.npz`) and requires the same states bit for bit, about two minutes per case; a task that compiles to
+another model than the submitter's (a suite built on another machine) is only reported. Keep the unpacked submission:
 the release reads its cells from there. The page repository merges the export with
 its display information (`tools/sync_leaderboard.py --keep-existing`). A tier upgrade is the method's next release
 with the re-run's cells.

@@ -17,16 +17,19 @@ REBUILD_ON_TAG_ONLY = set()
 VERSIONS = suite_versions()
 
 
-def test_set1_v0_5_is_v0_4_plus_wuji():
-    """set1-v0.5 adds the Wuji hand to v0.4 and changes nothing else, so its Sharpa tasks stay those of v0.4."""
+def test_set1_v0_5_adds_wuji_and_raises_the_solver_limit():
+    """Both robots keep the v0.4 demonstrations and share the new solver limit."""
     old, new = suite_version_directory("v0.4"), suite_version_directory("set1-v0.5")
 
     def files(root, *parts):
         return {path.relative_to(root).as_posix(): path.read_bytes() for part in parts
                 for path in sorted((root / part).rglob("*")) if path.is_file()}
 
-    shared = ("preprocess", "physics", "robot/vw_free_sharpa_wave")
+    shared = ("preprocess", "robot/vw_free_sharpa_wave")
     assert files(new, *shared) == files(old, *shared)
+    physics = OmegaConf.load(old / "physics/mujoco.yaml")
+    physics.iterations = 100
+    assert OmegaConf.load(new / "physics/mujoco.yaml") == physics
     assert (new / "robot/vw_free_sharpa_wave.yaml").read_bytes() == (old / "robot/vw_free_sharpa_wave.yaml").read_bytes()
     suite = OmegaConf.load(new / "suite/default.yaml")
     assert list(suite.robots) == ["vw_free_sharpa_wave", "vw_free_wuji_hand2_2"]

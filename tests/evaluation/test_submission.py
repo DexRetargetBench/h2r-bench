@@ -102,6 +102,17 @@ def test_replayed_states_must_match_bit_for_bit(tmp_path):
     assert not same_arrays(tmp_path / "a.npz", tmp_path / "d.npz")
 
 
+def test_replays_on_another_compiled_model_only_warn():
+    from h2r_bench.evaluation.submission import replay_check
+
+    assert replay_check([("a", None, True), ("b", None, False)])[0] == "pass"
+    status, detail = replay_check([("a", None, True), ("b", "states differ on seed-3", False)])
+    assert status == "warn" and detail.startswith("1 of 2 rollouts") and "(e.g. b)" in detail
+    assert replay_check([("a", "states differ on seed-0", True), ("b", "x", False)])[0] == "fail"
+    # Without a recorded model (e.g. the replay server did not start) a difference still fails.
+    assert replay_check([("a", "the server stopped", None)])[0] == "fail"
+
+
 def test_specs_are_compared_by_recipe_not_bytes():
     from h2r_bench.evaluation.submission import spec_recipe_check
 

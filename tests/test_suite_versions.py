@@ -17,8 +17,7 @@ REBUILD_ON_TAG_ONLY = set()
 VERSIONS = suite_versions()
 
 
-def test_set1_v0_5_is_v0_4_plus_wuji():
-    """set1-v0.5 adds the Wuji hand to v0.4 and changes nothing else, so its Sharpa tasks stay those of v0.4."""
+def test_set1_v0_5_adds_wuji_and_adjusts_five_table_heights():
     old, new = suite_version_directory("v0.4"), suite_version_directory("set1-v0.5")
 
     def files(root, *parts):
@@ -26,7 +25,23 @@ def test_set1_v0_5_is_v0_4_plus_wuji():
                 for path in sorted((root / part).rglob("*")) if path.is_file()}
 
     shared = ("preprocess", "physics", "robot/vw_free_sharpa_wave")
-    assert files(new, *shared) == files(old, *shared)
+    before, after = files(old, *shared), files(new, *shared)
+    adjustments_mm = {
+        "arctic/sequences/s10-phone_use_01_retake.yaml": 2.5,
+        "hot3d/sequences/P0001_9b6feab7_seg017.yaml": -3.9,
+        "hot3d/sequences/P0001_a9d6c83d_seg017.yaml": 0.9,
+        "hot3d/sequences/P0010_086ff32a_seg002.yaml": 3.0,
+        "hot3d/sequences/P0013_a2b36677_seg007.yaml": 2.9,
+    }
+    for sequence, delta in adjustments_mm.items():
+        path = f"preprocess/{sequence}"
+        original = OmegaConf.create(before.pop(path).decode())
+        updated = OmegaConf.create(after.pop(path).decode())
+        assert (updated.scene.table.height_m - original.scene.table.height_m) * 1000 == pytest.approx(delta)
+        original.scene.table.height_m = updated.scene.table.height_m
+        original.evidence.table.note = updated.evidence.table.note
+        assert updated == original, path
+    assert after == before
     assert (new / "robot/vw_free_sharpa_wave.yaml").read_bytes() == (old / "robot/vw_free_sharpa_wave.yaml").read_bytes()
     suite = OmegaConf.load(new / "suite/default.yaml")
     assert list(suite.robots) == ["vw_free_sharpa_wave", "vw_free_wuji_hand2_2"]

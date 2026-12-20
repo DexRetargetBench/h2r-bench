@@ -10,8 +10,8 @@ official suite. Versions coexist; a new version does not retire an old one.
 | [Set 1: 50 diverse and challenging tasks](set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
 | [Set 3: Dexify's large-scale tasks](set3.md) | `set3-v0.0` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
-`set1-v0.5` (in development) adds [Wuji Hand 2.2 with gloves](../robots.md) to the 50 demonstrations of `v0.4`; its
-Sharpa Wave tasks are those of `v0.4` (same `task_id`).
+`set1-v0.5` (in development) adds [Wuji Hand 2.2 with gloves](../robots.md) to the 50 demonstrations of `v0.4`.
+Both robots use a higher Newton iteration limit, so the Sharpa Wave tasks also have new task IDs.
 
 Each set's page lists its versions, the data to download and how to build it.
 

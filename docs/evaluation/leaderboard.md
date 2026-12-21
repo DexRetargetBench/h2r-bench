@@ -14,13 +14,14 @@ shows how far the maintainers have verified it:
 
 Each tier includes the ones before it. Below Training-reproduced, the processing time is reported by the authors
 from their [`time-stage`](README.md#build-time-time-stage) records, with the recorded GPUs and the number of cases
-whose checkpoint hash matches.
+whose checkpoint hash matches. Set 1 optionally reports online control time on the authors' machine for
+Self-evaluated entries and on the maintainers' machine for re-runs.
 
 ## Submitting
 
 Run the bench from a commit of the public repository with a clean working tree; each rollout records the commit.
-Declare all cases of the suite in `sim` with your build records, run them, and summarize (see
-[a whole suite](README.md#a-whole-suite)). Then:
+Evaluate [the whole suite](README.md#a-whole-suite) in `sim` with your build records. On set 1, use
+`evaluate-suite --timing` to include online control time. Missing timing gives a warning and leaves the column blank.
 
 ```bash
 h2r-bench create-release --name my-method-v0.4 --suite "$SUITE" --method my-method --modes sim
@@ -30,7 +31,7 @@ h2r-bench pack-submission runs/results/my-method-v0.4 --output my-method-v0.4.ta
 h2r-bench check-submission my-method-v0.4.tar.gz --suite "$SUITE" --output /tmp/my-method-check
 ```
 
-The package holds the release, its reports and evaluation sets, the rollouts of its cells and the build records.
+The package holds the release, reports, evaluation sets, rollouts, timing runs and build records.
 It leaves out what scoring does not read (observation logs, rendered videos), and keeps only the timing, GPU names
 and artifact hash of each build record. Run records and reports keep the paths and host names of the machine they
 were made on. `check-submission` is the check the maintainers run: it rebuilds the metric specs from the suite,
@@ -69,7 +70,7 @@ for the re-run. Test your image with it on the Quickstart task first:
 ```bash
 BATCH=$(h2r-bench create-evaluation-batch --label my-method-image)
 examples/submission/evaluate_image.sh --image my-controller --method my-method --batch "$BATCH" \
-  --task "$TASK" --case pour --artifacts /path/to/artifacts --gpus all
+  --task "$TASK" --case pour --timing --artifacts /path/to/artifacts --gpus all
 ```
 
 The maintainers re-run all cases with this script (`--suite`, `--jobs` for several cases at a time) on seeds 0-9,

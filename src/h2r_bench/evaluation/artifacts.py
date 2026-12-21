@@ -136,7 +136,7 @@ def check_artifacts(artifacts, submission, output, *, submission_sha256=None, ar
     list of check results. The expected digests, when given, must match the files."""
     output = Path(output).resolve()
     if output.exists():
-        raise FileExistsError(output)
+        raise FileExistsError(f"{output} exists; choose a new --output")
     output.mkdir(parents=True)
     results = []
 
@@ -162,7 +162,11 @@ def check_artifacts(artifacts, submission, output, *, submission_sha256=None, ar
     archive_digest = sha256(archive)
     sources = {"submission": {"source": str(submission), "sha256": package_digest},
                "artifacts": {"source": str(artifacts), "sha256": archive_digest}}
-    index, unsafe = index_archive(archive)
+    try:
+        index, unsafe = index_archive(archive)
+    except tarfile.TarError:
+        note("archive", "fail", "not a tar file; pack the directory with `tar czf <archive> -C <directory> .`")
+        return finish(**sources)
     n_files = sum(len(paths) for paths in index.values())
     if artifacts_sha256 and artifacts_sha256 != archive_digest:
         note("archive", "fail", f"the archive's sha256 {archive_digest} is not the given {artifacts_sha256}")

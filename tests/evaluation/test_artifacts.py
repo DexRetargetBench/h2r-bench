@@ -104,6 +104,12 @@ def test_a_wrong_digest_or_an_unsafe_archive_is_rejected_before_matching(package
     _, problems = index_archive(unsafe)
     assert [p.split(":")[0] for p in problems] == ["../escape", "/abs", "box/reference.npz", "dup/inner"]
 
+    import zipfile
+    with zipfile.ZipFile(tmp_path / "a.zip", "w") as packed:
+        packed.writestr("policy.pt", POLICY)
+    results = check_artifacts(tmp_path / "a.zip", package, tmp_path / "z")
+    assert by_check(results) == {"submission": "pass", "archive": "fail"} and "tar czf" in results[-1]["detail"]
+
     duplicate = tmp_path / "dup.tar"
     with tarfile.open(duplicate, "w") as tar:
         for data in (b"1", b"2"):

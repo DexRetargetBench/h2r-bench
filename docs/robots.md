@@ -39,7 +39,10 @@ The `physics` section of the robot configuration sets what the robot can do:
 
 The values are in the configuration file. Only these numeric values can be overridden when preparing a robot. Every robot body is gravity-compensated (`gravcomp="1"` in the model), so gravity acts on the objects but not on the robot.
 
-See the [Wuji model sources](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) for glove geometry and finger dynamics.
+For Wuji in `set1-v0.5`, each finger joint uses the lower of the vendor's MIT_V2 Base stiffness and the
+corresponding Sharpa Wave stiffness. The MJCF stores the per-hand `kv` values compiled with MuJoCo
+`dampratio=0.9` and the configured virtual wrists. The [Wuji model sources](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md)
+describe the original gains, glove geometry, armature and torque limits.
 
 The robot gives a wrist measurement frame (`wrist_frame_in_body`, a pose in the `wrist_body` frame) and joint membership, but no tracking points: a method chooses its own and does its own MANO calibration and IK. The URDFs expand each free wrist into three translations from the hand's zero position and three revolute joints (X-Y-Z); these are not protocol coordinates, so a method converts them to the wrist world pose before sending.
 

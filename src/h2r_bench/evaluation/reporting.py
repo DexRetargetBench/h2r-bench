@@ -242,6 +242,7 @@ def resource_lines(group):
                      matches[build["verification"]] if build else "unrecorded",
                      number(online.get("controller_step_ms"), 2), number(online.get("controller_s_per_simulated_s"), 3),
                      number(online.get("controller_start_wait_s")),
+                     statistic(sequence["resources"].get("online_control_time"), "first_step_wait_s", 3),
                      statistic(sequence["metrics"].get("online_control_time_ratio"), "mean", 3)])
     build, online = resources["build"], resources["online"]
     stages = build["stages"]
@@ -251,10 +252,10 @@ def resource_lines(group):
                  f"{build['n_verified']} / {build['n_recorded']} / {resources['n_sequences']}",
                  statistic(online["controller_step_ms"], "mean", 2),
                  statistic(online["controller_s_per_simulated_s"], "mean", 3),
-                 statistic(online["controller_start_wait_s"], "mean"), "—"])
+                 statistic(online["controller_start_wait_s"], "mean"), "—", "—"])
     rows.append(["Total", statistic(stages.get("prepare"), "total"), statistic(stages.get("train"), "total"),
                  statistic(build["wall_s"], "total"), number(efficiency.get("processing_s")),
-                 number(efficiency.get("human_s"), 2), "", "—", "—", "—",
+                 number(efficiency.get("human_s"), 2), "", "—", "—", "—", "—",
                  statistic(group["metrics"].get("online_control_time_ratio"), "mean", 3)])
     timed = group["metrics"].get("online_control_time_ratio", {}).get("n_timed", 0)
     gpus = ", ".join(build["visible_gpus"]) or "unrecorded"
@@ -267,11 +268,12 @@ def resource_lines(group):
             f"latest training artifact has the evaluated checkpoint's hash (mean row: verified / recorded / sequences). "
             f"Visible GPUs: {markdown_cell(gpus)}. Controller time is the evaluator's wait for the commands of all "
             "episodes of a run, stepped together. Online control time measures one episode separately, "
-            f"excluding setup, physics and recording. Timed {timed} of {resources['n_sequences']} cases.", "",
+            "excluding setup, physics, recording and the first command with its task interval. "
+            f"Timed {timed} of {resources['n_sequences']} cases.", "",
             *markdown_table(["Sequence", "Prepare (s)", "Train (s)", "Build (s)", "Processing (s)", "Human input (s)",
                              "Checkpoint match",
                              "Batch controller (ms/step)", "Batch controller (s/simulated s)", "Controller setup (s)",
-                             "Online control time (× task)"], rows)]
+                             "First command wait (s)", "Online control time (× task)"], rows)]
 
 
 def method_sim_lines(report):

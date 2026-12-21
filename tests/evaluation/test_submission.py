@@ -179,24 +179,39 @@ def test_timing_package_and_validation(report_factory, tmp_path):
               "end_tick": 300, "control_ticks": 10, "seeds": [0, 1], "num_trajectories": 2}
     measured = {**record, "status": "finished", "seeds": [0], "num_trajectories": 1,
                 "host": {"cpu": "test", "cpu_count": 4, "gpus": []}, "control_steps": 2, "physics_ticks": 15,
-                "controller_step_wait_s": .03, "controller_step_wait_max_s": .02,
+                "controller_step_wait_s": 3.02, "controller_step_wait_max_s": 3.,
                 "episodes": {"seed-0": {"seed": 0, "ended_tick": 15, "reason": "object_deviation"}}}
-    assert online_control_time(measured, record)["simulated_s"] == pytest.approx(.05)
+    trace = tmp_path / "controller_wait.npz"
+    np.savez(trace, wait_s=np.array([3., .02], dtype=np.float32))
+    data = online_control_time(measured, record, trace)
+    assert data["first_step_wait_s"] == 3.
+    assert data["control_steps"] == 1
+    assert data["wait_s"] == data["step_max_s"] == pytest.approx(.02)
+    assert data["simulated_s"] == pytest.approx(5 / 300)
+    first = {**measured, "control_steps": 1, "physics_ticks": 4, "controller_step_wait_s": 3.,
+             "episodes": {"seed-0": {"seed": 0, "ended_tick": 4, "reason": "object_deviation"}}}
+    np.savez(trace, wait_s=np.array([3.], dtype=np.float32))
+    data = online_control_time(first, record, trace)
+    assert data["first_step_wait_s"] == 3.
+    assert data["wait_s"] == data["simulated_s"] == data["control_steps"] == 0
     rejected = {**measured, "control_steps": 0, "physics_ticks": 0, "controller_step_wait_s": 0.,
                 "controller_step_wait_max_s": 0., "episodes": {"seed-0": {"seed": 0, "ended_tick": 0,
                                                                           "reason": "initial_collision"}}}
-    assert online_control_time(rejected, record)["simulated_s"] == 0
+    np.savez(trace, wait_s=np.array([], dtype=np.float32))
+    data = online_control_time(rejected, record, trace)
+    assert data["simulated_s"] == 0 and data["first_step_wait_s"] is None
+    np.savez(trace, wait_s=np.array([3., .02], dtype=np.float32))
     for change in (dict(seeds=[1]), dict(num_trajectories=2), dict(status="running"), dict(task_id="other"),
                    dict(dt_s=.01), dict(dr_samples={"0": "different"}), dict(binding={"method": "x"}), dict(control_ticks=5),
                    dict(binding={"method": "method-a", "controller": {"checkpoint_sha256": "xyz"}})):
         with pytest.raises(ValueError):
-            online_control_time({**measured, **change}, record)
+            online_control_time({**measured, **change}, record, trace)
     (timing / "seed-0").mkdir(parents=True)
     (main / "seed-0").mkdir(exist_ok=True)
     (main / "run.json").write_text(json.dumps(record))
     (timing / "run.json").write_text(json.dumps(measured))
     (timing / "seed-0/physical.npz").write_text("excluded")
-    np.savez(timing / "controller_wait.npz", wait_s=np.array([.01, .02], dtype=np.float32))
+    trace.rename(timing / "controller_wait.npz")
     for folder in (main, timing):
         np.savez(folder / "seed-0/controls.npz", targets=[1., 2.])
     files = pack_submission(release, tmp_path / "timed.tar.gz")["files"]
@@ -209,6 +224,8 @@ def test_timing_package_and_validation(report_factory, tmp_path):
     np.savez(timing / "seed-0/controls.npz", targets=[0., 2.])
     status, detail = timing_check([check], tmp_path)
     assert status == "pass" and "0 of 1 compared controls identical" in detail
+    np.savez(timing / "controller_wait.npz", wait_s=np.array([2., .02], dtype=np.float32))
+    assert timing_check([dict(check)], tmp_path)[0] == "fail"
     np.savez(timing / "controller_wait.npz", wait_s=np.array([.01], dtype=np.float32))
     assert timing_check([dict(check)], tmp_path)[0] == "fail"
     (timing / "run.json").write_text(json.dumps({**measured, "task_id": "other"}))

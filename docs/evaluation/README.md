@@ -102,7 +102,8 @@ record options are those of `declare-evaluation`. `--resume` continues an interr
 rollout finished, whatever the result, and runs a rollout whose server did not finish again.
 
 Add `--timing` to measure online control on each case's first declared seed, one case at a time before the
-scored runs. Keep the machine free of other evaluations. Use `--resume --timing` to add timing to a completed batch.
+scored runs. The report shows the first command wait separately and measures online control from the second
+command onward. Keep the machine free of other evaluations. Use `--resume --timing` to add timing to a completed batch.
 For manual runs, use `declare-evaluation --timing` and run an extra server with `name=<run>-timing` and `seeds=[<first>]`.
 
 Each case's `<name>` is its `case_id` with `/` replaced by `-` and `+` by `_`; metric specs go to

@@ -269,9 +269,15 @@ def test_online_control_time_pools_executed_seconds_and_requires_coverage():
         return with_efficiency({"metrics": {}}, [{"online_control_time": v} for v in values])["metrics"][
             "online_control_time_ratio"]
 
-    a = dict(wait_s=2., simulated_s=1., control_steps=10)
-    b = dict(wait_s=1., simulated_s=5., control_steps=50)
-    rejected = dict(wait_s=0., simulated_s=0., control_steps=0)
+    a = dict(first_step_wait_s=5., wait_s=2., simulated_s=1., control_steps=10)
+    b = dict(first_step_wait_s=1., wait_s=1., simulated_s=5., control_steps=50)
+    rejected = dict(first_step_wait_s=None, wait_s=0., simulated_s=0., control_steps=0)
+    first = {**rejected, "first_step_wait_s": 3.}
+    assert ratio(first)["status"] == "first_step_only"
+    assert ratio(first, a)["mean"] == 2.
+    assert ratio(first, a)["n_excluded_first_step_only"] == 1
+    with pytest.raises(ValueError, match="Recompute"):
+        ratio(a, dict(wait_s=1., simulated_s=5., control_steps=50))
     pooled = ratio(a, rejected, b)
     assert (pooled["mean"], pooled["n_timed"], pooled["n_excluded_not_executed"]) == (.5, 3, 1)
     assert ratio(rejected)["status"] == "not_executed"

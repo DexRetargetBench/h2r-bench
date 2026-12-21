@@ -30,6 +30,7 @@ NOTES = {
     "no_contact": "No finger touched the object",
     "unavailable": "Not recorded",
     "incomplete_coverage": "Not available for every case or seed",
+    "first_step_only": "No task time after the first command",
     "not_timed": "No single-episode timing run",
     "unrecorded": "No build record",
     "incomplete_build": "Build incomplete",

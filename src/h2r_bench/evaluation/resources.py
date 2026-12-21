@@ -283,7 +283,7 @@ def artifact_hashes(run):
     return {k: v for k, v in controller.items() if k.endswith("sha256")} if isinstance(controller, dict) else {}
 
 
-def online_control_time(run, main_run, trace_path, *, seed=None):
+def online_control_time(run, main_run, trace_path, *, main_path, seed=None):
     """Validate all waits, then exclude the first command and the ticks it actually drove."""
     if not isinstance(run, dict) or run.get("status") != "finished":
         raise ValueError("Timing run is unfinished")
@@ -296,6 +296,14 @@ def online_control_time(run, main_run, trace_path, *, seed=None):
         raise ValueError("Timing run has a different evaluation condition")
     if run.get("dr_samples", {}).get(str(seed)) != main_run.get("dr_samples", {}).get(str(seed)):
         raise ValueError("Timing run has a different randomization sample")
+    # v2 kept the controller's observation requirements in its first request.
+    if main_run.get("format") == "h2r-rollout-v2":
+        with (main_path / "events.jsonl").open() as events:
+            start = json.loads(events.readline())
+        if (start.get("type") != "start" or start.get("task_id") != main_run["task_id"]
+                or start.get("binding") != main_run["binding"] or not isinstance(start.get("requirements"), dict)):
+            raise ValueError("Invalid start request in the scored rollout")
+        main_run = {**main_run, "requirements": start["requirements"]}
     for field in ("task_id", "simulator", "training_seed", "control_ticks", "requirements"):
         if run.get(field) != main_run.get(field):
             raise ValueError(f"Timing run differs in {field}")

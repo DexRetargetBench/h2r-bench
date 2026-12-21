@@ -71,15 +71,17 @@ def serve(task_path, simulator, seeds, output, socket_path, *, timeout_s=120.0, 
         with connection:
             connection.settimeout(timeout_s)
             send(connection, batch.hello())
+            wait_s = 0.0
             while not all(batch.done):
                 started = time.monotonic()
                 request = receive(connection)
                 if batch.started:
-                    batch.step_wait_s += time.monotonic() - started
+                    wait_s += time.monotonic() - started
                 else:
                     batch.start_wait_s += time.monotonic() - started
                 try:
-                    response = batch.step(request) if batch.started else batch.start(request)
+                    response = batch.step(request, wait_s=wait_s) if batch.started else batch.start(request)
+                    wait_s = 0.0  # A rejected request and its retry belong to the same control step.
                 except (ValueError, TypeError, KeyError) as error:
                     # A rejected request does not advance any physical world.
                     send(connection, {"type": "error", "message": str(error)})

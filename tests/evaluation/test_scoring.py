@@ -381,7 +381,8 @@ def test_declared_missing_runs_seed_first_and_pairing(scoring_case, tmp_path):
     label = fixture["sequences"][0]["label"]
     listed = {row[1] for row in coverage if row[0] == f"| {label}"}
     assert "add_auc_10_success_pct" in listed and "success_rate_pct" not in listed
-    assert {row[1] for row in coverage if row[0] == "| Overall"} == set(fixture["metrics"]) - {"synthesis_time_ratio"}
+    efficiency = {"synthesis_time_ratio", "online_control_time_ratio"}
+    assert {row[1] for row in coverage if row[0] == "| Overall"} == set(fixture["metrics"]) - efficiency
     # The only case of the group has the group's metrics; where the group lists the counts of each seed, the
     # case holds their totals, and its per-seed summaries are its episodes.
     case = fixture["sequences"][0]

@@ -31,7 +31,7 @@ named below live in [evaluate.yaml](../../conf/evaluation/evaluate.yaml).
   period may be shorter. Methods in one comparison may use different periods.
 - **Recording grid**: every method is recorded at the same `record_hz`, at ticks `0, stride, ..., end_tick`,
   independent of its control period. The scoring grid of a metric spec must be a subset of it.
-- Waiting for the controller does not advance physics. Connecting and each exchange have a timeout (`timeout_s`).
+- The server times its wait for each command while physics stays paused. Connecting and each exchange have a timeout (`timeout_s`).
 
 ## Initialization
 

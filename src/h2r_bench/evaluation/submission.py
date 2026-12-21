@@ -506,7 +506,8 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     def note(check, status, detail):
         results.append({"check": check, "status": status, "detail": detail})
 
-    manifest = unpack(fetch(package), output)
+    local = fetch(package)
+    manifest = unpack(local, output)
     listed = set(manifest["files"])
     present = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()} - {MANIFEST}
     wrong = sorted(name for name in listed & present if sha256(output / name) != manifest["files"][name])
@@ -626,6 +627,7 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     recorded = sum(1 for b in builds if b)
     note("build records", "pass" if recorded == len(builds) else "warn",
          f"{recorded} of {len(builds)} cells have a build record; {verified} match the evaluated checkpoint")
-    write_json(output / CHECK / "check.json", {"package": str(package), "checked_at": utc_now().isoformat(),
-                                               "bench": bench_source(), "results": results})
+    write_json(output / CHECK / "check.json", {"package": str(package), "package_sha256": sha256(local),
+                                               "checked_at": utc_now().isoformat(), "bench": bench_source(),
+                                               "results": results})
     return results

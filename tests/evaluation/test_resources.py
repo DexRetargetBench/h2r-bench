@@ -7,6 +7,7 @@ import socket
 import sys
 import time
 
+import numpy as np
 import pytest
 
 from h2r_bench.evaluation import episode, server
@@ -250,6 +251,36 @@ def test_controller_setup_and_control_steps_are_timed_separately(tmp_path, monke
         future.result(timeout=5)
     run = json.loads((output / "run.json").read_text())
     assert (run["control_steps"], run["physics_ticks"]) == (2, 8)
+    assert set(run["host"]) == {"cpu", "cpu_count", "gpus"}
+    with np.load(output / "controller_wait.npz") as trace:
+        waits = trace["wait_s"]
+        assert waits.dtype == np.float32 and waits.shape == (2,)
+        assert waits.sum() == pytest.approx(run["controller_step_wait_s"])
+        assert waits.max() == pytest.approx(run["controller_step_wait_max_s"])
     assert .3 <= run["controller_start_wait_s"] < .3 + 1
     assert .1 <= run["controller_step_wait_s"] < run["controller_start_wait_s"]
     assert run["controller_wait_s"] == pytest.approx(run["controller_start_wait_s"] + run["controller_step_wait_s"])
+
+
+def test_online_control_time_pools_executed_seconds_and_requires_coverage():
+    from h2r_bench.evaluation.aggregate import with_efficiency
+
+    def ratio(*values):
+        return with_efficiency({"metrics": {}}, [{"online_control_time": v} for v in values])["metrics"][
+            "online_control_time_ratio"]
+
+    a = dict(first_step_wait_s=5., wait_s=2., simulated_s=1., control_steps=10)
+    b = dict(first_step_wait_s=1., wait_s=1., simulated_s=5., control_steps=50)
+    rejected = dict(first_step_wait_s=None, wait_s=0., simulated_s=0., control_steps=0)
+    first = {**rejected, "first_step_wait_s": 3.}
+    assert ratio(first)["status"] == "first_step_only"
+    assert ratio(first, a)["mean"] == 2.
+    assert ratio(first, a)["n_excluded_first_step_only"] == 1
+    with pytest.raises(ValueError, match="Recompute"):
+        ratio(a, dict(wait_s=1., simulated_s=5., control_steps=50))
+    pooled = ratio(a, rejected, b)
+    assert (pooled["mean"], pooled["n_timed"], pooled["n_excluded_not_executed"]) == (.5, 3, 1)
+    assert ratio(rejected)["status"] == "not_executed"
+    assert ratio(None)["status"] == "not_timed"
+    gap = ratio(a, None)
+    assert (gap["status"], gap["mean"], gap["n_timed"]) == ("incomplete_coverage", None, 1)

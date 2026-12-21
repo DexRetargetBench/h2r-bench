@@ -31,6 +31,7 @@ from .contacts import FINGER_FORCES_FILE, resolve_contact_sensing
 from .randomization import (default_dr, resolve_dr, resolve_disturbance, disturbance_ticks, Samples,
                             ActionQueue, active)
 from .layout import bench_source
+from .resources import timing_host
 from .recording import FLOAT32_CLOCK, FORMAT, RECORD_HZ, physics_time_grid
 
 
@@ -155,8 +156,10 @@ class Episodes:
         # Waiting for the controller: before start (its setup) and for accepted control steps.
         self.start_wait_s = self.step_wait_s = 0.0
         self.control_steps = 0
+        self.waits = []
+        self.step_wait_max_s = 0.0
         self.step_s = 0.0
-        self.manifest = {"format": FORMAT, "bench": bench_source(), "task_id": task["task_id"],
+        self.manifest = {"format": FORMAT, "bench": bench_source(), "host": timing_host(), "task_id": task["task_id"],
                          "task_path": str(task_path),
                          "simulator": simulator, "seeds": self.seeds,
                          "training_seed": training_seed, "num_trajectories": len(seeds),
@@ -253,6 +256,9 @@ class Episodes:
         self.manifest["controller_wait_s"] = self.start_wait_s + self.step_wait_s
         self.manifest["controller_start_wait_s"] = self.start_wait_s
         self.manifest["controller_step_wait_s"] = self.step_wait_s
+        self.manifest["controller_step_wait_max_s"] = self.step_wait_max_s
+        if self.manifest["status"] == "finished":
+            np.savez(self.output / "controller_wait.npz", wait_s=np.asarray(self.waits, dtype=np.float32))
         self.manifest["control_steps"] = self.control_steps
         self.manifest["physics_ticks"] = self.tick
         self.manifest["physics_and_recording_s"] = self.step_s
@@ -373,7 +379,7 @@ class Episodes:
         self._summary()
         return self.frames()
 
-    def step(self, request):
+    def step(self, request, *, wait_s=0.0):
         if isinstance(request, dict) and request.get("type") == "start":
             raise ValueError("The episodes have already started; send step messages")
         fields(request, {"type", "commands"}, "step")
@@ -388,6 +394,9 @@ class Episodes:
                 raise ValueError(f"Stale or out-of-order control tick: step.commands.{identity}.tick is "
                                  f"{command['tick']!r}, the current tick is {self.tick}")
         self.control_steps += 1
+        self.waits.append(wait_s)
+        self.step_wait_s += wait_s
+        self.step_wait_max_s = max(self.step_wait_max_s, wait_s)
         for i, identity in enumerate(self.ids):
             if not self.done[i]:
                 try:

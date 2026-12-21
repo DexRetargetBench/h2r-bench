@@ -35,6 +35,7 @@ from .conditions import METHOD_SIM
 from .layout import bench_source, directory_name, utc_now
 from .release import is_frozen, load_release, report_of, target_cells
 from .reporting import EPISODES_FILE, SCORING_FILES, read_report
+from .resources import online_control_time
 
 FORMAT = "h2r-submission-v1"
 MANIFEST = "submission.json"
@@ -136,6 +137,12 @@ def pack_submission(release, output):
                 files[cell["report"] / name] = cell["report"] / name
         for item in run_files(cell["run"]):
             files[item] = item
+        if cell["entry"].get("timing_run"):
+            timing = (cell["manifest"].parent / cell["entry"]["timing_run"]).resolve()
+            seed = cell["entry"]["seeds"][0]
+            for item in (timing / "run.json", timing / "controller_wait.npz", timing / f"seed-{seed}/controls.npz"):
+                if item.is_file():
+                    files[item] = item
         for key in ("build_record", "shared_build_record"):
             if cell["entry"].get(key):
                 record = (cell["manifest"].parent / cell["entry"][key]).resolve()
@@ -343,8 +350,40 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
 
     The server runs the bench's default condition on the run's seeds; the recorded requests
     (`recorded_requests`) are sent in order, each answered by the frames the recorded controller saw. Returns
-    None when every seed's `physical.npz` is identical, else what differs.
+    (difference, same_model): difference is None when every seed's `physical.npz` is identical, else what
+    differs; same_model is whether the replay compiled the task to the model the run recorded
+    (`compiled_sha256`), None when the replay did not record one.
     """
+    difference = replay_difference(run, task, spec, output, timeout_s=timeout_s)
+    replayed = Path(output) / "run.json"
+    compiled = json.loads(replayed.read_text()).get("compiled_sha256") if replayed.is_file() else None
+    recorded = json.loads((Path(run) / "run.json").read_text()).get("compiled_sha256")
+    return difference, None if compiled is None or recorded is None else compiled == recorded
+
+
+def replay_check(outcomes, skipped=0):
+    """(status, detail) of the replays: `outcomes` are (case_id, difference, same_model) of `replay_run`.
+
+    A rollout must replay bit for bit on the model it was made on. A suite built on another machine has the same
+    task ids but may compile some tasks to a model that differs in the last digits, and contact makes such a
+    difference grow; those rollouts are reported, not failed.
+    """
+    failures = [(case, why) for case, why, same in outcomes if why and same is not False]
+    elsewhere = [case for case, why, same in outcomes if why and same is False]
+    detail = (f"{len(outcomes) - len(failures) - len(elsewhere)} of {len(outcomes)} rollouts reproduced bit for bit "
+              "from their recorded controller requests")
+    if elsewhere:
+        detail += (f"; {len(elsewhere)} differ on a task compiled to another model than the submitter's (a suite built "
+                   f"on another machine differs in the last digits), not compared (e.g. {elsewhere[0]})")
+    if failures:
+        detail += "; " + "; ".join(f"{case}: {why}" for case, why in failures[:5])
+    if skipped:
+        detail += f"; {skipped} MJWarp rollouts not replayed"
+    return ("fail" if failures else "warn" if elsewhere else "pass"), detail
+
+
+def replay_difference(run, task, spec, output, *, timeout_s=600.0):
+    """What differs when `run` is replayed into `output` (see `replay_run`), or None."""
     import sys
     import time
 
@@ -403,6 +442,48 @@ def replay_run(run, task, spec, output, *, timeout_s=600.0):
     return f"states differ on {', '.join(changed)}" if changed else None
 
 
+def timing_check(entries, root):
+    """Check optional timing evidence, dropping invalid links from the entries before re-scoring."""
+    from zipfile import BadZipFile
+    from zlib import error as ZlibError
+
+    checked = compared = identical = total = 0
+    problems = []
+    for entry in entries:
+        path = entry.pop("timing_run", None)
+        if entry.get("evaluation_mode") == METHOD_SIM:
+            continue
+        total += 1
+        if not path:
+            continue
+        timing = Path(path)
+        main = Path(entry["run"])
+        seed = entry["seeds"][0]
+        try:
+            if not timing.is_relative_to(root) or timing == main:
+                raise ValueError("Expected a separate timing run inside the package")
+            if not timing.exists():
+                continue
+            data = online_control_time(json.loads((timing / "run.json").read_text()),
+                                       json.loads((main / "run.json").read_text()),
+                                       timing / "controller_wait.npz", main_path=main, seed=seed)
+            controls = Path(f"seed-{seed}/controls.npz")
+            if data["first_step_wait_s"] is not None and not (timing / controls).is_file():
+                raise ValueError("Missing timing controls")
+            if (timing / controls).is_file() and (main / controls).is_file():
+                identical += same_arrays(timing / controls, main / controls)
+                compared += 1
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, BadZipFile, ZlibError, EOFError) as error:
+            problems.append(f"{entry['case_id']}: {error}")
+            continue
+        entry["timing_run"] = path
+        checked += 1
+    detail = f"{checked} of {total} cells timed, {identical} of {compared} compared controls identical"
+    if problems:
+        return "fail", f"{detail}, {len(problems)} invalid (e.g. {problems[0]})"
+    return ("pass" if checked == total else "warn"), detail
+
+
 def check_submission(package, suite, output, *, replay=False, workers=4):
     """Unpack `package` into `output` and check it against `suite`; return the list of check results.
 
@@ -425,7 +506,8 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     def note(check, status, detail):
         results.append({"check": check, "status": status, "detail": detail})
 
-    manifest = unpack(fetch(package), output)
+    local = fetch(package)
+    manifest = unpack(local, output)
     listed = set(manifest["files"])
     present = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()} - {MANIFEST}
     wrong = sorted(name for name in listed & present if sha256(output / name) != manifest["files"][name])
@@ -472,7 +554,7 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     filled = {(c["record"]["evaluation_mode"], c["record"]["case_id"], c["record"]["method"],
                c["record"]["training_seed"]) for c in cells}
     missing = [key for key in targets if key not in filled]
-    seeds = {tuple(c["entry"]["seeds"]) for c in cells if c["record"]["evaluation_mode"] != METHOD_SIM}
+    seeds = {tuple(sorted(c["entry"]["seeds"])) for c in cells if c["record"]["evaluation_mode"] != METHOD_SIM}
     if seeds and seeds != {tuple(spec["evaluation_seeds"])}:
         note("cells", "fail", f"evaluation seeds {sorted(seeds)} differ from the release's {spec['evaluation_seeds']}")
     elif missing:
@@ -496,10 +578,11 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     for cell in cells:
         case = cell["record"]["case_id"]
         entry = {**cell["entry"], "task": str(tasks[case]), "spec": str(specs[case]), "run": str(cell["run"])}
-        for key in ("build_record", "shared_build_record"):
+        for key in ("build_record", "shared_build_record", "timing_run"):
             if entry.get(key):
                 entry[key] = str((cell["manifest"].parent / cell["entry"][key]).resolve())
         entries.append(entry)
+    note("timing", *timing_check(entries, output))
     # The submitted reports record what each cell was scored with.
     submitted = {cell["report"]: read_report(cell["report"] / "summary.json") for cell in cells}
     sources = {cell_key_of(source): source for summary in submitted.values() for source in summary["inputs"]}
@@ -531,18 +614,12 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
 
         def one(item):
             cell, entry = item
-            return cell["record"]["case_id"], replay_run(cell["run"], Path(entry["task"]), Path(entry["spec"]),
-                                                         work / "replay" / cell["run"].name)
+            return (cell["record"]["case_id"], *replay_run(cell["run"], Path(entry["task"]), Path(entry["spec"]),
+                                                           work / "replay" / cell["run"].name))
 
         with ThreadPoolExecutor(max(1, workers)) as pool:
-            failures = [(case, why) for case, why in pool.map(one, runs) if why]
-        detail = (f"{len(runs) - len(failures)} of {len(runs)} rollouts reproduced bit for bit from their recorded "
-                  "controller requests")
-        if failures:
-            detail += "; " + "; ".join(f"{case}: {why}" for case, why in failures[:5])
-        if skipped:
-            detail += f"; {len(skipped)} MJWarp rollouts not replayed"
-        note("replay", "fail" if failures else "pass", detail)
+            outcomes = list(pool.map(one, runs))
+        note("replay", *replay_check(outcomes, len(skipped)))
 
     # Build records: the latest successful training artifact against the evaluated checkpoint.
     builds = [source["resources"]["build"] for source in report["inputs"] if source.get("evaluation_mode") != METHOD_SIM]
@@ -550,6 +627,7 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     recorded = sum(1 for b in builds if b)
     note("build records", "pass" if recorded == len(builds) else "warn",
          f"{recorded} of {len(builds)} cells have a build record; {verified} match the evaluated checkpoint")
-    write_json(output / CHECK / "check.json", {"package": str(package), "checked_at": utc_now().isoformat(),
-                                               "bench": bench_source(), "results": results})
+    write_json(output / CHECK / "check.json", {"package": str(package), "package_sha256": sha256(local),
+                                               "checked_at": utc_now().isoformat(), "bench": bench_source(),
+                                               "results": results})
     return results

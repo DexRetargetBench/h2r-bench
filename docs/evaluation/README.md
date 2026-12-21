@@ -95,11 +95,16 @@ h2r-bench evaluate-suite --batch "$BATCH" --suite "$SUITE" --method my-method --
 ```
 
 `evaluate-suite` declares every case first (so a case that fails still counts), runs one `evaluate-server` per case,
-`--jobs` at a time, and summarizes the batch. The controller command runs once per case; a controller that serves
+`--jobs` at a time, and summarizes the batch. The controller command runs once per rollout; a controller that serves
 many cases at once can instead watch `--socket-dir` (leave out `--controller-command`). `--case`/`--cases-file` try a
 few cases first, and `--override` takes the same condition overrides as `declare-evaluation`. The build
 record options are those of `declare-evaluation`. `--resume` continues an interrupted run: it skips the cases whose
 rollout finished, whatever the result, and runs a rollout whose server did not finish again.
+
+Add `--timing` to measure online control on each case's first declared seed, one case at a time before the
+scored runs. The report shows the first command wait separately and measures online control from the second
+command onward. Keep the machine free of other evaluations. Use `--resume --timing` to add timing to a completed batch.
+For manual runs, use `declare-evaluation --timing` and run an extra server with `name=<run>-timing` and `seeds=[<first>]`.
 
 Each case's `<name>` is its `case_id` with `/` replaced by `-` and `+` by `_`; metric specs go to
 `inputs/metric-specs/<name>/` and are shared by all methods, and rollouts are named `<method>-<name>-<mode>`. For
@@ -181,7 +186,8 @@ h2r-bench freeze-release runs/results/my-release   # --allow-incomplete to freez
   version into data for the project page [leaderboard](leaderboard.md).
 - `h2r-bench pack-submission <release> --output <file>.tar.gz` packs a frozen release with the rollouts of its cells
   for a leaderboard submission; `h2r-bench check-submission <file> --suite <suite> --output <dir>` unpacks it, checks
-  it against the suite and re-scores it.
+  it against the suite and re-scores it. `h2r-bench check-artifacts <archive> --submission <file> --output <dir>`
+  checks the archive of its [deployment artifacts](leaderboard.md#deployment-artifacts).
 
 ## Trajectory replay
 

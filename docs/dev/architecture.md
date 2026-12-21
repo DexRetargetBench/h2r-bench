@@ -47,6 +47,7 @@ create-release, add-to-release, freeze-release    reports -> release
 export-leaderboard       frozen release -> project page leaderboard data (JSON)
 pack-submission          frozen release + cell rollouts + build records -> submission package (.tar.gz)
 check-submission         submission package + suite -> checks and a re-scored report
+check-artifacts          deployment artifact archive + submission package -> per-case coverage of the deployed files
 view-evaluation-results  reports and releases -> dashboard
 export-task-media        suite -> display scenes and their 3D copies for the project page
 export-leaderboard-media frozen release + task scenes -> shown seed, video and 3D track per cell, manifest
@@ -83,14 +84,14 @@ flowchart LR
 | Group | Modules | Responsibility |
 | --- | --- | --- |
 | Tasks | `task.py`, `initialization.py` | Assemble and load task packages; initial-state penetration admission |
-| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server` sends the joint controls and nominal command delays from `Episodes.hello()` and handles socket timeouts. `evaluate-suite` declares a suite and runs its cases' servers in parallel |
+| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server` sends the joint controls and nominal command delays from `Episodes.hello()` and handles socket timeouts. `evaluate-suite` optionally times one episode per case serially before running scored cases in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `command_delay.py`, `base_profile.py` | Per-seed lifecycle, observations, DR and seed disturbance, contact sensing. Each physics tick, `episode.py` applies group command delays after action delivery and before the mobile base reference. |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
-| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) |
-| Releases | `release.py`, `leaderboard.py`, `submission.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check |
+| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) and validation and pooling of single-episode control times |
+| Releases | `release.py`, `leaderboard.py`, `submission.py`, `artifacts.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check; deployment artifact archives checked against a package's bindings and build records |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 
 **`data/`.** Download of the official raw data at pinned revisions ([download](../datasets/download.md)).

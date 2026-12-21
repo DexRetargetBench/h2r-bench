@@ -17,7 +17,7 @@ REBUILD_ON_TAG_ONLY = set()
 VERSIONS = suite_versions()
 
 
-def test_set1_v0_5_adds_wuji_and_adjusts_five_table_heights():
+def test_set1_v0_5_adds_wuji_and_updates_solver_limit_and_five_table_heights():
     old, new = suite_version_directory("v0.4"), suite_version_directory("set1-v0.5")
 
     def files(root, *parts):
@@ -26,6 +26,10 @@ def test_set1_v0_5_adds_wuji_and_adjusts_five_table_heights():
 
     shared = ("preprocess", "physics", "robot/vw_free_sharpa_wave")
     before, after = files(old, *shared), files(new, *shared)
+    physics = OmegaConf.create(before.pop("physics/mujoco.yaml").decode())
+    physics.iterations = 100
+    assert OmegaConf.create(after.pop("physics/mujoco.yaml").decode()) == physics
+
     adjustments_mm = {
         "arctic/sequences/s10-phone_use_01_retake.yaml": 2.5,
         "hot3d/sequences/P0001_9b6feab7_seg017.yaml": -3.9,

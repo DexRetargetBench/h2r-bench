@@ -52,10 +52,7 @@ def index_archive(path):
             seen[name] = "dir" if member.isdir() else "file"
             if member.isfile():
                 files.add(name)
-                digest = hashlib.sha256()
-                source = archive.extractfile(member)
-                for block in iter(lambda: source.read(1 << 20), b""):
-                    digest.update(block)
+                digest = hashlib.file_digest(archive.extractfile(member), "sha256")
                 index.setdefault(digest.hexdigest(), []).append(name)
     for name in files:  # a file that is also a parent of another entry
         if any(parent.as_posix() in files for parent in PurePosixPath(name).parents):

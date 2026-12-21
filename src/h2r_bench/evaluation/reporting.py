@@ -58,7 +58,7 @@ METRIC_GROUPS = {
         "grip_force_to_weight": "Grip force (× object weight)",
     },
     "Efficiency": {
-        "synthesis_time_ratio": "Processing time (× human time) ↓",
+        "synthesis_time_ratio": "Offline time (× human time) ↓",
         "online_control_time_ratio": "Online control time (× task) ↓",
     },
 }
@@ -262,7 +262,7 @@ def resource_lines(group):
     return ["Wall-clock resources (not scores). Build stages are timed outside the method with `time-stage`. "
             "Build stages repeat "
             "in every condition of a case; failed attempts are counted separately. A shared part (one build serving "
-            "several cases) appears in full in each case it serves and counts once in the totals; Processing is the "
+            "several cases) appears in full in each case it serves and counts once in the totals. Offline time is the "
             "case's own successful time plus its human-duration share of each shared run, the numerator of the "
             "efficiency metric. Checkpoint match: the record's "
             f"latest training artifact has the evaluated checkpoint's hash (mean row: verified / recorded / sequences). "
@@ -270,7 +270,7 @@ def resource_lines(group):
             "episodes of a run, stepped together. Online control time measures one episode separately, "
             "excluding setup, physics, recording and the first command with its task interval. "
             f"Timed {timed} of {resources['n_sequences']} cases.", "",
-            *markdown_table(["Sequence", "Prepare (s)", "Train (s)", "Build (s)", "Processing (s)", "Human input (s)",
+            *markdown_table(["Sequence", "Prepare (s)", "Train (s)", "Build (s)", "Offline time (s)", "Human input (s)",
                              "Checkpoint match",
                              "Batch controller (ms/step)", "Batch controller (s/simulated s)", "Controller setup (s)",
                              "First command wait (s)", "Online control time (× task)"], rows)]
@@ -365,7 +365,7 @@ def render_markdown(report):
              "includes them at zero.",
              "Complete means a complete valid recording, not task success. Empty values retain their status; "
              "a single valid seed has no sample standard deviation.",
-             "Processing time measures successful build time (preparation and training, CPU and GPU stages; "
+             "Offline time measures successful build time (preparation and training, CPU and GPU stages; "
              "failed attempts and evaluation rollouts excluded) per second of human input over every declared "
              "sequence; a build shared by several cases is split by their human duration. It has no seed spread "
              "and depends on the recorded hardware.", ""]

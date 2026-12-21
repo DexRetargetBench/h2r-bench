@@ -4,7 +4,7 @@ One leaderboard group per evaluation mode of the release (`method-sim` is self-r
 of a suite with a train/test split (`split`: "train" or "test", null without a split), one entry per method and
 training seed. Each entry holds the metrics of every dataset, taken from the release's frozen
 comparison report, and of all cases together, pooled by trajectory with the same seed-first aggregation.
-The processing time comes from the authors' build records even when the maintainers re-ran the controller, so
+The offline time comes from the authors' build records even when the maintainers re-ran the controller, so
 each entry also carries where it comes from: the GPUs the records name and how many cases match the evaluated
 checkpoint by hash.
 Only a frozen release of a released suite version is exported, and by default only a complete one; with
@@ -49,7 +49,7 @@ def metric_values(metrics):
 
 
 def build_provenance(resources):
-    """Source of an entry's processing time: the authors' build records, never re-run by the bench."""
+    """The authors' build records provide the offline time."""
     builds = [r["build"] for r in resources if r.get("build")]
     return {"reported_by": "authors", "gpus": sorted({gpu for b in builds for gpu in b.get("visible_gpus") or []}),
             "n_cases": len(resources), "n_recorded": len(builds),

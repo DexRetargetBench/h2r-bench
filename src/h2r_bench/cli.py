@@ -128,6 +128,8 @@ def main():
     suite_run.add_argument("--mode", choices=("sim", "sim-dr"), default="sim")
     suite_run.add_argument("--seeds", type=int, nargs="+", default=list(range(10)))
     for declaring in (declare, suite_run):  # what both commands declare
+        declaring.add_argument("--timing", action="store_true",
+                               help="Time online control separately on the first seed of each physical run")
         declaring.add_argument("--training-seed", type=int)
         declaring.add_argument("--training-backend")
         declaring.add_argument("--group-prefix", help="Groups are <prefix>-<mode>; default: the mode")
@@ -287,7 +289,7 @@ def main():
                            training_seed=args.training_seed, training_backend=args.training_backend,
                            group_prefix=args.group_prefix, variant=args.variant, overrides=args.override,
                            checkpoint_environment_steps=args.checkpoint_environment_steps, build_record=args.build_record,
-                           shared_build_record=args.shared_build_record)
+                           timing=args.timing, shared_build_record=args.shared_build_record)
             if args.suite:
                 entries = declare_suite(args.batch, args.suite, **options)
             else:
@@ -338,7 +340,7 @@ def main():
                                     case_timeout_s=args.case_timeout_s, resume=args.resume,
                                     summarize=not args.no_summary, group_prefix=args.group_prefix,
                                     variant=args.variant, build_record=args.build_record,
-                                    shared_build_record=args.shared_build_record,
+                                    timing=args.timing, shared_build_record=args.shared_build_record,
                                     checkpoint_environment_steps=args.checkpoint_environment_steps)
             if report is not None:
                 print(report)

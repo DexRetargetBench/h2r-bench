@@ -82,13 +82,13 @@ flowchart LR
 | Group | Modules | Responsibility |
 | --- | --- | --- |
 | Tasks | `task.py`, `initialization.py` | Assemble and load task packages; initial-state penetration admission |
-| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` declares a suite and runs its cases' servers in parallel |
+| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` optionally times one episode per case serially before running scored cases in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `base_profile.py` | Per-seed lifecycle, controller observations, DR and seed disturbance, contact sensing, mobile base reference |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
-| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) |
+| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) and validation and pooling of single-episode control times |
 | Releases | `release.py`, `leaderboard.py`, `submission.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 

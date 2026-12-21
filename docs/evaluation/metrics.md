@@ -62,8 +62,9 @@ All of these are averaged over complete rollouts (the whole task was run, whethe
 
 A complete rollout in which no finger ever touches the target object has no CCR, contact force fluctuation or grip force: it is left out of their means and counted separately as `no_contact`. Its contact coverage is 0 and enters the mean, and the acceleration and jerk metrics include it as usual.
 
-### Efficiency: the cost of processing human data
+### Efficiency
 
 | Metric | Field | Unit | Direction | Definition | Sequences |
 | --- | --- | --- | --- | --- | --- |
 | Processing time | `synthesis_time_ratio` | s/s (shown as × in the dashboard) | ↓ | Wall-clock time of the successful runs of the method's build (preparation and training), divided by the duration of the human clip | From each case's build record: sequences with a deployable artifact that was executed |
+| Online control time | `online_control_time_ratio` | s/s (× task) | ↓ | Total server wait from observation to command, including communication, divided by total executed task time. Both totals omit the first control step of each episode. Above 1 is slower than real time on average. | One separate episode per case. Episodes with no time after the first step contribute nothing. Missing timing leaves the value blank. |

@@ -159,3 +159,74 @@ def test_rescored_episodes_differing_only_warn():
 
     missing = compare_episodes(original, {k: v for k, v in original.items() if k[3] == 0})
     assert len(missing["missing"]) == 2 and rescoring_check(missing, True, "r")[0] == "fail"
+
+
+def test_timing_package_and_validation(report_factory, tmp_path):
+    import numpy as np
+    from h2r_bench.evaluation.resources import online_control_time
+    from h2r_bench.evaluation.submission import timing_check
+
+    release = submitted_release(report_factory, tmp_path)
+    manifest = tmp_path / "a/evaluation_set.json"
+    declaration = json.loads(manifest.read_text())
+    entry = declaration["entries"][0]
+    entry["timing_run"] = entry["run"] + "-timing"
+    manifest.write_text(json.dumps(declaration))
+    main = (manifest.parent / entry["run"]).resolve()
+    timing = (manifest.parent / entry["timing_run"]).resolve()
+    record = {**test_comparison.CONDITION, "mode": "sim", "simulator": "mujoco", "training_seed": 42,
+              "task_id": "box", "binding": {"method": "method-a", "controller": {"checkpoint_sha256": "abc"}},
+              "end_tick": 300, "control_ticks": 10, "seeds": [0, 1], "num_trajectories": 2}
+    measured = {**record, "status": "finished", "seeds": [0], "num_trajectories": 1,
+                "host": {"cpu": "test", "cpu_count": 4, "gpus": []}, "control_steps": 2, "physics_ticks": 15,
+                "controller_step_wait_s": 3.02, "controller_step_wait_max_s": 3.,
+                "episodes": {"seed-0": {"seed": 0, "ended_tick": 15, "reason": "object_deviation"}}}
+    trace = tmp_path / "controller_wait.npz"
+    np.savez(trace, wait_s=np.array([3., .02], dtype=np.float32))
+    data = online_control_time(measured, record, trace)
+    assert data["first_step_wait_s"] == 3.
+    assert data["control_steps"] == 1
+    assert data["wait_s"] == data["step_max_s"] == pytest.approx(.02)
+    assert data["simulated_s"] == pytest.approx(5 / 300)
+    first = {**measured, "control_steps": 1, "physics_ticks": 4, "controller_step_wait_s": 3.,
+             "episodes": {"seed-0": {"seed": 0, "ended_tick": 4, "reason": "object_deviation"}}}
+    np.savez(trace, wait_s=np.array([3.], dtype=np.float32))
+    data = online_control_time(first, record, trace)
+    assert data["first_step_wait_s"] == 3.
+    assert data["wait_s"] == data["simulated_s"] == data["control_steps"] == 0
+    rejected = {**measured, "control_steps": 0, "physics_ticks": 0, "controller_step_wait_s": 0.,
+                "controller_step_wait_max_s": 0., "episodes": {"seed-0": {"seed": 0, "ended_tick": 0,
+                                                                          "reason": "initial_collision"}}}
+    np.savez(trace, wait_s=np.array([], dtype=np.float32))
+    data = online_control_time(rejected, record, trace)
+    assert data["simulated_s"] == 0 and data["first_step_wait_s"] is None
+    np.savez(trace, wait_s=np.array([3., .02], dtype=np.float32))
+    for change in (dict(seeds=[1]), dict(num_trajectories=2), dict(status="running"), dict(task_id="other"),
+                   dict(dt_s=.01), dict(dr_samples={"0": "different"}), dict(binding={"method": "x"}), dict(control_ticks=5),
+                   dict(binding={"method": "method-a", "controller": {"checkpoint_sha256": "xyz"}})):
+        with pytest.raises(ValueError):
+            online_control_time({**measured, **change}, record, trace)
+    (timing / "seed-0").mkdir(parents=True)
+    (main / "seed-0").mkdir(exist_ok=True)
+    (main / "run.json").write_text(json.dumps(record))
+    (timing / "run.json").write_text(json.dumps(measured))
+    (timing / "seed-0/physical.npz").write_text("excluded")
+    trace.rename(timing / "controller_wait.npz")
+    for folder in (main, timing):
+        np.savez(folder / "seed-0/controls.npz", targets=[1., 2.])
+    files = pack_submission(release, tmp_path / "timed.tar.gz")["files"]
+    assert {k.split("box-timing/")[1] for k in files if "box-timing/" in k} == {
+        "controller_wait.npz", "run.json", "seed-0/controls.npz"}
+    check = {**entry, "evaluation_mode": "sim", "run": str(main), "timing_run": str(timing)}
+    assert timing_check([{**check, "timing_run": None}], tmp_path)[0] == "warn"
+    status, detail = timing_check([check], tmp_path)
+    assert status == "pass" and "1 of 1 compared controls identical" in detail
+    np.savez(timing / "seed-0/controls.npz", targets=[0., 2.])
+    status, detail = timing_check([check], tmp_path)
+    assert status == "pass" and "0 of 1 compared controls identical" in detail
+    np.savez(timing / "controller_wait.npz", wait_s=np.array([2., .02], dtype=np.float32))
+    assert timing_check([dict(check)], tmp_path)[0] == "fail"
+    np.savez(timing / "controller_wait.npz", wait_s=np.array([.01], dtype=np.float32))
+    assert timing_check([dict(check)], tmp_path)[0] == "fail"
+    (timing / "run.json").write_text(json.dumps({**measured, "task_id": "other"}))
+    assert timing_check([check], tmp_path)[0] == "fail" and "timing_run" not in check

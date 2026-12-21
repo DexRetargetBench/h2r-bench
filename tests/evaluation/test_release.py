@@ -335,6 +335,8 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     assert entry["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(75)
     assert entry["results"]["all"] == entry["results"]["fixture"]
     assert entry["results"]["all"]["synthesis_time_ratio"] == {"mean": None, "sd": None, "note": "No build record"}
+    assert entry["online"]["n_timed"] == 0
+    assert entry["results"]["all"]["online_control_time_ratio"]["mean"] is None
     assert entry["build"] == {"reported_by": "authors", "gpus": [], "n_cases": 2, "n_recorded": 0,
                               "n_checkpoint_verified": 0}
 
@@ -365,3 +367,11 @@ def test_leaderboard_reports_the_train_and_test_cases_of_a_split_suite_as_separa
     assert train["n_cases"] == test["n_cases"] == 1 and train["ranked"] and test["ranked"]
     assert train["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(100)
     assert test["results"]["all"]["success_rate_pct"]["mean"] == pytest.approx(50)
+
+
+def test_online_provenance_keeps_gpu_counts_and_missing_coverage():
+    from h2r_bench.evaluation.leaderboard import online_provenance
+
+    timed = {"online_control_time": {"host": {"cpu": "cpu", "cpu_count": 16, "gpus": ["A100", "A100"]}}}
+    assert online_provenance([timed, timed, {}]) == {
+        "cpu": "cpu", "cpu_count": 16, "gpus": ["2 × A100"], "n_cases": 3, "n_timed": 2}

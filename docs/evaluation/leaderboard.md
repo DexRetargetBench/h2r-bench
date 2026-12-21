@@ -71,10 +71,11 @@ artifacts/my-method/my-method-v0.4.tar.gz     # deployment artifacts
 The archive's root is the controller's read-only `/artifacts`. Choose the layout inside, for example one
 `<case_id>/` directory per case and a shared checkpoint once, and include only files you may share. They are
 optional for Self-evaluated, also after the entry is listed, and required for Bench-evaluated and
-Training-reproduced. Adding them changes neither the tier nor the scores. Check the archive against the package,
-then upload it as a pull request like the package:
+Training-reproduced. Adding them changes neither the tier nor the scores. Pack the directory, check the archive
+against the package, then upload it as a pull request like the package:
 
 ```bash
+tar czf my-method-artifacts.tar.gz -C /path/to/artifacts .
 h2r-bench check-artifacts my-method-artifacts.tar.gz --submission my-method-v0.4.tar.gz --output /tmp/my-method-artifacts
 hf upload unilabsim/DexRetargetBench-submissions my-method-artifacts.tar.gz \
   artifacts/my-method/my-method-v0.4.tar.gz --repo-type dataset --create-pr
@@ -90,8 +91,9 @@ cases it covers and how case ids map to files.
 The image provides `controller --socket <path> --case <case_id> --method <name>`, which connects to the bench and
 controls one case. It runs without network as an arbitrary non-root user and may write only to `/tmp`. The unpacked
 [artifact archive](#deployment-artifacts) is mounted read-only at `/artifacts`.
-[examples/submission/](../../examples/submission/) holds an example image for the [hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use
-for the re-run. Test your image with it on the Quickstart task first:
+[examples/submission/](../../examples/submission/) holds an example image for the
+[hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use for
+the re-run. Test your image with it on the Quickstart task first:
 
 ```bash
 BATCH=$(h2r-bench create-evaluation-batch --label my-method-image)

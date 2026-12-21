@@ -183,7 +183,7 @@ def test_timing_package_and_validation(report_factory, tmp_path):
                 "episodes": {"seed-0": {"seed": 0, "ended_tick": 15, "reason": "object_deviation"}}}
     trace = tmp_path / "controller_wait.npz"
     np.savez(trace, wait_s=np.array([3., .02], dtype=np.float32))
-    data = online_control_time(measured, record, trace)
+    data = online_control_time(measured, record, trace, main_path=main)
     assert data["first_step_wait_s"] == 3.
     assert data["control_steps"] == 1
     assert data["wait_s"] == data["step_max_s"] == pytest.approx(.02)
@@ -191,21 +191,21 @@ def test_timing_package_and_validation(report_factory, tmp_path):
     first = {**measured, "control_steps": 1, "physics_ticks": 4, "controller_step_wait_s": 3.,
              "episodes": {"seed-0": {"seed": 0, "ended_tick": 4, "reason": "object_deviation"}}}
     np.savez(trace, wait_s=np.array([3.], dtype=np.float32))
-    data = online_control_time(first, record, trace)
+    data = online_control_time(first, record, trace, main_path=main)
     assert data["first_step_wait_s"] == 3.
     assert data["wait_s"] == data["simulated_s"] == data["control_steps"] == 0
     rejected = {**measured, "control_steps": 0, "physics_ticks": 0, "controller_step_wait_s": 0.,
                 "controller_step_wait_max_s": 0., "episodes": {"seed-0": {"seed": 0, "ended_tick": 0,
                                                                           "reason": "initial_collision"}}}
     np.savez(trace, wait_s=np.array([], dtype=np.float32))
-    data = online_control_time(rejected, record, trace)
+    data = online_control_time(rejected, record, trace, main_path=main)
     assert data["simulated_s"] == 0 and data["first_step_wait_s"] is None
     np.savez(trace, wait_s=np.array([3., .02], dtype=np.float32))
     for change in (dict(seeds=[1]), dict(num_trajectories=2), dict(status="running"), dict(task_id="other"),
                    dict(dt_s=.01), dict(dr_samples={"0": "different"}), dict(binding={"method": "x"}), dict(control_ticks=5),
                    dict(binding={"method": "method-a", "controller": {"checkpoint_sha256": "xyz"}})):
         with pytest.raises(ValueError):
-            online_control_time({**measured, **change}, record, trace)
+            online_control_time({**measured, **change}, record, trace, main_path=main)
     (timing / "seed-0").mkdir(parents=True)
     (main / "seed-0").mkdir(exist_ok=True)
     (main / "run.json").write_text(json.dumps(record))
@@ -221,6 +221,19 @@ def test_timing_package_and_validation(report_factory, tmp_path):
     assert timing_check([{**check, "timing_run": None}], tmp_path)[0] == "warn"
     status, detail = timing_check([check], tmp_path)
     assert status == "pass" and "1 of 1 compared controls identical" in detail
+    # A v2 run records the request in events.jsonl, including the observation requirements.
+    (main / "run.json").write_text(json.dumps({**record, "format": "h2r-rollout-v2"}))
+    requirements = {"bodies": ["box"], "contacts": True, "control_dt_s": 1 / 30}
+    start = {"type": "start", "task_id": "box", "binding": record["binding"], "requirements": requirements}
+    (timing / "run.json").write_text(json.dumps({**measured, "requirements": requirements}))
+    assert timing_check([dict(check)], tmp_path)[0] == "fail"
+    (main / "events.jsonl").write_text(json.dumps(start) + '\n{"type":"step"}\n')
+    assert timing_check([dict(check)], tmp_path)[0] == "pass"
+    for change in ({"task_id": "other"}, {"binding": {}}, {"requirements": {**requirements, "contacts": False}}):
+        (main / "events.jsonl").write_text(json.dumps({**start, **change}))
+        assert timing_check([dict(check)], tmp_path)[0] == "fail"
+    (main / "run.json").write_text(json.dumps(record))
+    (timing / "run.json").write_text(json.dumps(measured))
     np.savez(timing / "seed-0/controls.npz", targets=[0., 2.])
     status, detail = timing_check([check], tmp_path)
     assert status == "pass" and "0 of 1 compared controls identical" in detail

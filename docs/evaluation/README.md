@@ -186,7 +186,8 @@ h2r-bench freeze-release runs/results/my-release   # --allow-incomplete to freez
   version into data for the project page [leaderboard](leaderboard.md).
 - `h2r-bench pack-submission <release> --output <file>.tar.gz` packs a frozen release with the rollouts of its cells
   for a leaderboard submission; `h2r-bench check-submission <file> --suite <suite> --output <dir>` unpacks it, checks
-  it against the suite and re-scores it.
+  it against the suite and re-scores it. `h2r-bench check-artifacts <archive> --submission <file> --output <dir>`
+  checks the archive of its [deployment artifacts](leaderboard.md#deployment-artifacts).
 
 ## Trajectory replay
 

@@ -60,6 +60,7 @@ COMMANDS = [
         ("export-leaderboard", "Export a frozen release as project page leaderboard data (JSON)", None),
         ("pack-submission", "Pack a frozen release and its rollouts into one leaderboard submission file", None),
         ("check-submission", "Unpack a submission, check it against a suite and re-score it", None),
+        ("check-artifacts", "Check a submission's deployment artifact archive against its build records", None),
         ("view-evaluation-results", "Browse reports and releases in a local dashboard", None),
         ("view-evaluation", "Replay a rollout in the browser", None),
         ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
@@ -234,6 +235,14 @@ def main():
     checked.add_argument("--replay", action="store_true",
                          help="Also re-run every MuJoCo rollout from its recorded controller requests (CPU, minutes per case)")
     checked.add_argument("--workers", type=int, default=4, help="Rollouts replayed at a time (default: 4)")
+    deployed = parsers["check-artifacts"]
+    deployed.add_argument("artifacts", help="Artifact archive (tar), or hf://datasets/<owner>/<repo>[@<revision>]/<file>")
+    deployed.add_argument("--submission", required=True, help="The submission package the artifacts belong to, as a "
+                          "file or hf:// path")
+    deployed.add_argument("--output", type=Path, required=True,
+                          help="Directory for the package's metadata and the check (artifacts.json)")
+    deployed.add_argument("--submission-sha256", help="Expected sha256 of the submission package")
+    deployed.add_argument("--artifacts-sha256", help="Expected sha256 of the artifact archive")
     results = parsers["view-evaluation-results"]
     results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
     results.add_argument("--releases", type=Path, default=Path("runs/results"),
@@ -419,6 +428,16 @@ def main():
                 print(f"{r['status'].upper():4}  {r['check']:{width}}  {r['detail']}")
             if any(r["status"] == "fail" for r in results):
                 parser.exit(1, "The submission failed a check\n")
+        elif args.command == "check-artifacts":
+            from .evaluation.artifacts import check_artifacts
+            results = check_artifacts(args.artifacts, args.submission, args.output,
+                                      submission_sha256=args.submission_sha256, artifacts_sha256=args.artifacts_sha256)
+            width = max(len(r["check"]) for r in results)
+            for r in results:
+                print(f"{r['status'].upper():4}  {r['check']:{width}}  {r['detail']}")
+            print(args.output / "artifacts.json")
+            if any(r["status"] == "fail" for r in results):
+                parser.exit(1, "The artifacts failed a check\n")
         elif args.command == "view-evaluation-results":
             from .config import config_directory
             from .evaluation.visualization.results_server import serve

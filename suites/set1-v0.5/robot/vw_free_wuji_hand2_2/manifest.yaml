@@ -7,7 +7,7 @@ hand_urdfs:
   right: right.urdf
 files_sha256:
   bimanual.urdf: ade1b567764205be1ba0ae16db379316be068590620eb91967773ed20b3b17ba
-  bimanual.xml: 2f3e1a34349be8fc0641a544289becbd1f5fba6467ba367bea91460e89644e72
+  bimanual.xml: ab9d60c716b6dc80a7ec073e95ed34d9e754969ccff7481c01714ccc73075b9b
   left.urdf: 5b1503d5849672cbfb4c36e94333235c70d434a4bb05b1aa96cb0c76ad76d16f
   right.urdf: c52024e91049a35e1b2bda3893c60517429b70cb9dd45ba352e9e37d912162b3
 shared_files_sha256:

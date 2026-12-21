@@ -9,7 +9,7 @@ scene:
   table:
     center_xy_m: [0.05, -0.015]
     size_xy_m: [0.17, 0.10]
-    height_m: 0.9767122630267914
+    height_m: 0.9792122630267914
 hinge:
   limits_rad: [0.0, 3.141592653589793]
   friction: 0.1
@@ -24,7 +24,8 @@ evidence:
   table:
     height_source: derived
     source_frame: 0
-    note: Height comes from the lowest initial vertex of the open phone. The finite support accommodates both parts and the reversed final base orientation. The bottom part initially has a small source-geometry gap above the support.
+    note: Raised 2.5 mm above the height derived from the lowest initial vertex of the open phone
+      to reduce the initial collision gap while keeping clearance at the final placement.
   joints:
     source: agent_tested
     source_limits_rad: [0.0, 2.5]

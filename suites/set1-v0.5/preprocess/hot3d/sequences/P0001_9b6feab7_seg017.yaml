@@ -81,7 +81,7 @@ physical:
       Unrelated recorded objects are excluded.
 scene:
   table:
-    height_m: -0.6540943227892606
+    height_m: -0.6579943227892606
     center_xy_m:
     - -0.24660431021815588
     - -0.28454318807077505
@@ -101,6 +101,6 @@ evidence:
       '117658302265452': -0.6521986049071471
       '265826671143948': -0.653976330340009
       '232501673989606': -0.6544920299980329
-    note: Median of the largest 2 cm cluster of low-speed, low-angular-speed source
-      object bottom heights in the fixed window. Finite footprint encloses recorded
-      geometry plus 15 cm.
+    note: Lowered 3.9 mm from the median of the largest 2 cm cluster of low-speed,
+      low-angular-speed object bottom heights to prevent initial keyboard penetration
+      and rebound. Finite footprint encloses recorded geometry plus 15 cm.

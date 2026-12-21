@@ -81,7 +81,7 @@ physical:
       Unrelated recorded objects are excluded.
 scene:
   table:
-    height_m: 0.765
+    height_m: 0.768
     center_xy_m:
     - -0.4
     - -0.24
@@ -102,7 +102,6 @@ evidence:
       '204462113746498': 0.9384492213973256
       '70709727230291': 0.6255893970436541
     note: Finite tabletop fitted to the vegetable rest footprints and nearby plate/masher
-      workspace. Top is below observed target bottoms (0.768-0.770 m); the positive-X
-      hand workspace and unrelated background height groups are outside this table.
-      Manually selected finite support geometry, not a measured HOT3D table. Checked
-      against both MANO meshes and the target over every output frame.
+      workspace. Raised 3 mm to the low end of the observed bottom heights (0.768-0.770 m)
+      to reduce the initial drop. This allows slight overlap with the vegetable collision
+      mesh and the left hand near the end of the clip.

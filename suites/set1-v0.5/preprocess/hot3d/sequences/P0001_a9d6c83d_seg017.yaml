@@ -81,7 +81,7 @@ physical:
       Unrelated recorded objects are excluded.
 scene:
   table:
-    height_m: -0.5098325262621958
+    height_m: -0.5089325262621958
     center_xy_m:
     - -0.2838932766259157
     - -0.12691625211372298
@@ -101,6 +101,6 @@ evidence:
       '204462113746498': -0.5118192936480598
       '238686662724712': -0.5100475354774406
       '125863066770940': -0.820604730282239
-    note: Median of the largest 2 cm cluster of low-speed, low-angular-speed source
-      object bottom heights in the fixed window. Finite footprint encloses recorded
-      geometry plus 15 cm.
+    note: Raised 0.9 mm from the median of the largest 2 cm cluster of low-speed,
+      low-angular-speed object bottom heights to reduce the initial gap under the
+      mustard bottle. Finite footprint encloses recorded geometry plus 15 cm.

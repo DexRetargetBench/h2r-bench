@@ -59,6 +59,7 @@ METRIC_GROUPS = {
     },
     "Efficiency": {
         "synthesis_time_ratio": "Processing time (× human time) ↓",
+        "online_control_time_ratio": "Online control time (× task) ↓",
     },
 }
 
@@ -240,7 +241,9 @@ def resource_lines(group):
                      number(sequence["resources"].get("human_s"), 2),
                      matches[build["verification"]] if build else "unrecorded",
                      number(online.get("controller_step_ms"), 2), number(online.get("controller_s_per_simulated_s"), 3),
-                     number(online.get("controller_start_wait_s"))])
+                     number(online.get("controller_start_wait_s")),
+                     statistic(sequence["resources"].get("online_control_time"), "first_step_wait_s", 3),
+                     statistic(sequence["metrics"].get("online_control_time_ratio"), "mean", 3)])
     build, online = resources["build"], resources["online"]
     stages = build["stages"]
     efficiency = group["metrics"].get("synthesis_time_ratio") or {}
@@ -249,10 +252,12 @@ def resource_lines(group):
                  f"{build['n_verified']} / {build['n_recorded']} / {resources['n_sequences']}",
                  statistic(online["controller_step_ms"], "mean", 2),
                  statistic(online["controller_s_per_simulated_s"], "mean", 3),
-                 statistic(online["controller_start_wait_s"], "mean")])
+                 statistic(online["controller_start_wait_s"], "mean"), "—", "—"])
     rows.append(["Total", statistic(stages.get("prepare"), "total"), statistic(stages.get("train"), "total"),
                  statistic(build["wall_s"], "total"), number(efficiency.get("processing_s")),
-                 number(efficiency.get("human_s"), 2), "", "—", "—", "—"])
+                 number(efficiency.get("human_s"), 2), "", "—", "—", "—", "—",
+                 statistic(group["metrics"].get("online_control_time_ratio"), "mean", 3)])
+    timed = group["metrics"].get("online_control_time_ratio", {}).get("n_timed", 0)
     gpus = ", ".join(build["visible_gpus"]) or "unrecorded"
     return ["Wall-clock resources (not scores). Build stages are timed outside the method with `time-stage`. "
             "Build stages repeat "
@@ -262,10 +267,13 @@ def resource_lines(group):
             "efficiency metric. Checkpoint match: the record's "
             f"latest training artifact has the evaluated checkpoint's hash (mean row: verified / recorded / sequences). "
             f"Visible GPUs: {markdown_cell(gpus)}. Controller time is the evaluator's wait for the commands of all "
-            "episodes of a run, stepped together; it excludes physics and recording.", "",
+            "episodes of a run, stepped together. Online control time measures one episode separately, "
+            "excluding setup, physics, recording and the first command with its task interval. "
+            f"Timed {timed} of {resources['n_sequences']} cases.", "",
             *markdown_table(["Sequence", "Prepare (s)", "Train (s)", "Build (s)", "Processing (s)", "Human input (s)",
                              "Checkpoint match",
-                             "Controller (ms/step)", "Controller (s/simulated s)", "Controller setup (s)"], rows)]
+                             "Batch controller (ms/step)", "Batch controller (s/simulated s)", "Controller setup (s)",
+                             "First command wait (s)", "Online control time (× task)"], rows)]
 
 
 def method_sim_lines(report):
@@ -357,7 +365,7 @@ def render_markdown(report):
              "includes them at zero.",
              "Complete means a complete valid recording, not task success. Empty values retain their status; "
              "a single valid seed has no sample standard deviation.",
-             "Efficiency: successful build time (preparation and training, CPU and GPU stages; "
+             "Processing time measures successful build time (preparation and training, CPU and GPU stages; "
              "failed attempts and evaluation rollouts excluded) per second of human input over every declared "
              "sequence; a build shared by several cases is split by their human duration. It has no seed spread "
              "and depends on the recorded hardware.", ""]
@@ -425,7 +433,7 @@ def render_markdown(report):
         for overall, row in [*((False, sequence) for sequence in group["sequences"]),
                              (True, {**group, "label": "Overall"})]:
             for name, metric in row["metrics"].items():
-                if name == "synthesis_time_ratio":
+                if name in METRIC_GROUPS["Efficiency"]:
                     continue
                 totals = seed_totals(metric)
                 if not (overall or totals["n_excluded"] or totals["n_invalid"]):

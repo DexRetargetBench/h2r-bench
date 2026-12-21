@@ -35,6 +35,7 @@ from .conditions import METHOD_SIM
 from .layout import bench_source, directory_name, utc_now
 from .release import is_frozen, load_release, report_of, target_cells
 from .reporting import EPISODES_FILE, SCORING_FILES, read_report
+from .resources import online_control_time
 
 FORMAT = "h2r-submission-v1"
 MANIFEST = "submission.json"
@@ -136,6 +137,12 @@ def pack_submission(release, output):
                 files[cell["report"] / name] = cell["report"] / name
         for item in run_files(cell["run"]):
             files[item] = item
+        if cell["entry"].get("timing_run"):
+            timing = (cell["manifest"].parent / cell["entry"]["timing_run"]).resolve()
+            seed = cell["entry"]["seeds"][0]
+            for item in (timing / "run.json", timing / "controller_wait.npz", timing / f"seed-{seed}/controls.npz"):
+                if item.is_file():
+                    files[item] = item
         for key in ("build_record", "shared_build_record"):
             if cell["entry"].get(key):
                 record = (cell["manifest"].parent / cell["entry"][key]).resolve()
@@ -435,6 +442,48 @@ def replay_difference(run, task, spec, output, *, timeout_s=600.0):
     return f"states differ on {', '.join(changed)}" if changed else None
 
 
+def timing_check(entries, root):
+    """Check optional timing evidence, dropping invalid links from the entries before re-scoring."""
+    from zipfile import BadZipFile
+    from zlib import error as ZlibError
+
+    checked = compared = identical = total = 0
+    problems = []
+    for entry in entries:
+        path = entry.pop("timing_run", None)
+        if entry.get("evaluation_mode") == METHOD_SIM:
+            continue
+        total += 1
+        if not path:
+            continue
+        timing = Path(path)
+        main = Path(entry["run"])
+        seed = entry["seeds"][0]
+        try:
+            if not timing.is_relative_to(root) or timing == main:
+                raise ValueError("Expected a separate timing run inside the package")
+            if not timing.exists():
+                continue
+            data = online_control_time(json.loads((timing / "run.json").read_text()),
+                                       json.loads((main / "run.json").read_text()),
+                                       timing / "controller_wait.npz", seed=seed)
+            controls = Path(f"seed-{seed}/controls.npz")
+            if data["first_step_wait_s"] is not None and not (timing / controls).is_file():
+                raise ValueError("Missing timing controls")
+            if (timing / controls).is_file() and (main / controls).is_file():
+                identical += same_arrays(timing / controls, main / controls)
+                compared += 1
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, BadZipFile, ZlibError, EOFError) as error:
+            problems.append(f"{entry['case_id']}: {error}")
+            continue
+        entry["timing_run"] = path
+        checked += 1
+    detail = f"{checked} of {total} cells timed, {identical} of {compared} compared controls identical"
+    if problems:
+        return "fail", f"{detail}, {len(problems)} invalid (e.g. {problems[0]})"
+    return ("pass" if checked == total else "warn"), detail
+
+
 def check_submission(package, suite, output, *, replay=False, workers=4):
     """Unpack `package` into `output` and check it against `suite`; return the list of check results.
 
@@ -504,7 +553,7 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     filled = {(c["record"]["evaluation_mode"], c["record"]["case_id"], c["record"]["method"],
                c["record"]["training_seed"]) for c in cells}
     missing = [key for key in targets if key not in filled]
-    seeds = {tuple(c["entry"]["seeds"]) for c in cells if c["record"]["evaluation_mode"] != METHOD_SIM}
+    seeds = {tuple(sorted(c["entry"]["seeds"])) for c in cells if c["record"]["evaluation_mode"] != METHOD_SIM}
     if seeds and seeds != {tuple(spec["evaluation_seeds"])}:
         note("cells", "fail", f"evaluation seeds {sorted(seeds)} differ from the release's {spec['evaluation_seeds']}")
     elif missing:
@@ -528,10 +577,11 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     for cell in cells:
         case = cell["record"]["case_id"]
         entry = {**cell["entry"], "task": str(tasks[case]), "spec": str(specs[case]), "run": str(cell["run"])}
-        for key in ("build_record", "shared_build_record"):
+        for key in ("build_record", "shared_build_record", "timing_run"):
             if entry.get(key):
                 entry[key] = str((cell["manifest"].parent / cell["entry"][key]).resolve())
         entries.append(entry)
+    note("timing", *timing_check(entries, output))
     # The submitted reports record what each cell was scored with.
     submitted = {cell["report"]: read_report(cell["report"] / "summary.json") for cell in cells}
     sources = {cell_key_of(source): source for summary in submitted.values() for source in summary["inputs"]}

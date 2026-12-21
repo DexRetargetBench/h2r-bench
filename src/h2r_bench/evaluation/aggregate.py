@@ -13,7 +13,8 @@ from .layout import bench_source, utc_now
 from .metrics import ACCELERATION, CONTACT, HUMAN_HAND, JERK, SUCCESS_RATES, UNITS, metric
 from .reporting import (AGGREGATION_POLICY, FORMAT, METRIC_GROUPS, checkpoint_metadata, file_sha256,
                         read_evaluation_set, seed_name, sequence_label, write_report)
-from .resources import build_resources, efficiency, group_resources, online_resources, read_build_record, sequence_resources
+from .resources import (artifact_hashes, build_resources, efficiency, group_resources, online_control_time,
+                        online_efficiency, online_resources, read_build_record, sequence_resources)
 from .scoring import Scorer, code_hashes
 from .conditions import BACKENDS, CONDITION_FIELDS, METHOD_SIM, condition_metadata
 
@@ -213,12 +214,6 @@ def method_rollout_summary(run):
             "interpolated": any((episode["resampling"] or {}).get("interpolated_frames") for episode in episodes)}
 
 
-def artifact_hashes(run):
-    """The hashes a controller reported for what it deployed (checkpoint, plan, archive)."""
-    controller = (run.get("binding") or {}).get("controller")
-    return {k: v for k, v in controller.items() if k.endswith("sha256")} if isinstance(controller, dict) else {}
-
-
 def shared_durations(record, case_id, task_path, known, cache):
     """Human seconds of the cases a shared build serves with this case: from the evaluation set when it holds
     them (`known`), otherwise from the suite holding this case's task."""
@@ -243,8 +238,9 @@ def shared_durations(record, case_id, task_path, known, cache):
 
 
 def with_efficiency(summary, resources):
-    """A trajectory summary with the build-time metric of its cases added."""
-    return {**summary, "metrics": {**summary["metrics"], "synthesis_time_ratio": efficiency(resources)}}
+    """Add the build and single-episode timing metrics at case level only."""
+    return {**summary, "metrics": {**summary["metrics"], "synthesis_time_ratio": efficiency(resources),
+                                   "online_control_time_ratio": online_efficiency(resources)}}
 
 
 def executed(rows):
@@ -433,9 +429,18 @@ def summarize_set(manifest_path, output, *, workers=None, split_suite=None):
         build, shared_build = paths.get("build_record"), paths.get("shared_build_record")
         with located(entry):
             served = (shared_durations(shared_build, case, scorer.task_path, human, suites) if shared_build else None)
+            timing = None
+            if not error and "timing_run" in paths and (paths["timing_run"] / "run.json").is_file():
+                measured = json.loads((paths["timing_run"] / "run.json").read_text())
+                if paths["timing_run"] == paths["run"]:
+                    raise ValueError("Timing requires a separate run")
+                if measured.get("status") == "finished":
+                    timing = online_control_time(measured, run, paths["timing_run"] / "controller_wait.npz",
+                                                 seed=entry["seeds"][0])
             source["resources"] = {"build": build_resources(build, source["checkpoint"]["sha256"], shared=shared_build,
                                                             case_id=case, durations=served)
                                    if build or shared_build else None,
+                                   "online_control_time": timing,
                                    "online": None if error else online_resources(run),
                                    "human_s": human[case]}
         inputs.append(source)
@@ -514,7 +519,7 @@ def prepare_entry(entry, manifest_path, output, scorers, conditions, protocols, 
     # Build records are optional: a case whose build stages were timed with time-stage, on its own
     # and/or as one of the cases of a shared build.
     paths = {key: (manifest_path.parent / entry[key]).resolve()
-             for key in ("spec", "run", "build_record", "shared_build_record") if key in entry}
+             for key in ("spec", "run", "timing_run", "build_record", "shared_build_record") if key in entry}
     task_path = (manifest_path.parent / entry["task"]).resolve() if "task" in entry else None
     scorer_key = (paths["spec"], task_path)
     if scorer_key not in scorers:

@@ -97,13 +97,18 @@ def test_evaluate_server_settings_must_match_the_declared_run(batch):
     from h2r_bench.evaluation.task import load_task
 
     declare(batch, method="mine", case_id="demo", task="inputs/tasks/demo", spec="inputs/metric-specs/demo",
-            run_prefix="mine", backend="mujoco", modes=["sim"], seeds=[0, 1], training_seed=3,
+            run_prefix="mine", backend="mujoco", modes=["sim"], seeds=[0, 1], training_seed=3, timing=True,
             overrides=["termination.object_deviation_m=2.0"])
     entry = declared_run(batch, "mine-sim")
     assert entry["method"] == "mine" and declared_run(batch, "other-sim") is None
     task = load_task(batch / "inputs/tasks/demo")[1]
     config = {"mode": "sim", "backend": "mujoco", "dr": resolve_dr(default_dr(), "sim", "mujoco"),
               "initialization": None, "disturbance": None, "termination": {"object_deviation_m": 2.0}}
+    timing = declared_run(batch, "mine-sim-timing")
+    assert timing["run"] == entry["timing_run"] == "rollouts/mine-sim-timing"
+    check_declared_run(timing, task, config, training_seed=3, seeds=[0])
+    with pytest.raises(ValueError, match="seeds"):
+        check_declared_run(timing, task, config, training_seed=3, seeds=[1])
     check_declared_run(entry, task, config, training_seed=3, seeds=[0, 1])
     check_declared_run(entry, task, config, training_seed=3, seeds=[1, 0])  # Order does not matter, as in the summary.
     with pytest.raises(ValueError, match=r"mine-sim: training_seed is 4, declared 3; termination is"):
@@ -150,7 +155,8 @@ def test_build_records_are_declared_per_case(batch, tmp_path):
 def test_method_sim_is_declared_with_its_own_trajectories_and_no_bench_physics(batch):
     sim, own = declare(batch, method="spider", case_id="demo", task="inputs/tasks/demo",
                        spec=batch / "inputs/metric-specs/demo", run_prefix="spider", backend="mujoco",
-                       modes=("sim", "method-sim"), method_sim_trajectories=1)
+                       modes=("sim", "method-sim"), method_sim_trajectories=1, timing=True)
+    assert "timing_run" in sim and "timing_run" not in own
     assert (own["run"], own["group"], own["seeds"], own["simulator"]) == ("rollouts/spider-method-sim", "method-sim", [0], "method")
     condition = condition_metadata({}, own)
     assert (condition["evaluation_mode"], condition["backend_implementation"], condition["dr_config_sha256"],
@@ -159,3 +165,36 @@ def test_method_sim_is_declared_with_its_own_trajectories_and_no_bench_physics(b
     assert own["dt_s"] == sim["dt_s"] and own["initialization"] == sim["initialization"]
     with pytest.raises(ValueError, match="no bench backend"):
         condition_metadata({}, {**own, "dr_config_sha256": "abc"})
+
+
+def test_suite_times_serially_before_main_and_backfills_finished_cases(batch, monkeypatch):
+    from threading import current_thread
+    from types import SimpleNamespace
+    from h2r_bench.evaluation import suite_run
+
+    cases = [SimpleNamespace(case_id=c) for c in ("a", "b")]
+    monkeypatch.setattr(suite_run, "suite_cases", lambda *_: cases)
+    calls = []
+    caller = current_thread()
+
+    def run_case(case, run, socket, *, server_args, **kwargs):
+        calls.append((run, next(arg for arg in server_args if arg.startswith("seeds=")), current_thread() == caller))
+        path = batch / "rollouts" / run
+        path.mkdir()
+        write_json(path / "run.json", {"status": "finished"})
+        return "done", True
+
+    monkeypatch.setattr(suite_run, "_run_case", run_case)
+    for case in cases:
+        declare(batch, method="m", case_id=case.case_id, task="inputs/tasks/demo", spec="inputs/metric-specs/demo",
+                run_prefix=f"m-{case.case_id}", backend="mujoco", modes=["sim"], seeds=[8, 0])
+    options = dict(method="m", resume=True, timing=True, jobs=2, summarize=False)
+    suite_run.evaluate_suite(batch, "suite", **options)
+    assert calls[:2] == [("m-a-sim-timing", "seeds=[8]", True), ("m-b-sim-timing", "seeds=[8]", True)]
+    assert sorted(calls[2:]) == [("m-a-sim", "seeds=[8,0]", False), ("m-b-sim", "seeds=[8,0]", False)]
+    assert [e["timing_run"] for e in json.loads((batch / "evaluation_set.json").read_text())["entries"]] == [
+        "rollouts/m-a-sim-timing", "rollouts/m-b-sim-timing"]
+    calls.clear()
+    (batch / "rollouts/m-b-sim-timing/run.json").unlink()
+    suite_run.evaluate_suite(batch, "suite", **options)
+    assert calls == [("m-b-sim-timing", "seeds=[8]", True)]

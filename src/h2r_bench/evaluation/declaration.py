@@ -58,20 +58,47 @@ def _append(batch, entries):
         cell = (entry["method"], entry["case_id"], entry["group"])
         if entry["run"] in runs or cell in cells:
             raise ValueError(f"Evaluation set already declares {entry['run']} or {'/'.join(map(str, cell))}")
-        if (batch / entry["run"]).exists():
-            raise ValueError(f"Declare before running; rollout already exists: {entry['run']}")
+        for key in ("run", "timing_run"):
+            if key in entry and (batch / entry[key]).exists():
+                raise ValueError(f"Declare before running; rollout already exists: {entry[key]}")
         runs.add(entry["run"])
         cells.add(cell)
     manifest["entries"].extend(entries)
+    _save_manifest(manifest_path, manifest)
+
+
+def _save_manifest(manifest_path, manifest):
     temporary = manifest_path.with_suffix(".tmp")
     write_json(temporary, manifest)
     temporary.replace(manifest_path)
 
 
+def resume_entries(batch, runs, *, timing):
+    """Look up the selected suite runs, optionally adding timing to an existing declaration."""
+    path = batch / "evaluation_set.json"
+    manifest = json.loads(path.read_text())
+    declared = {entry["run"]: entry for entry in manifest["entries"]}
+    entries = []
+    changed = False
+    for run in runs:
+        entry = declared.get(f"rollouts/{run}")
+        if entry is None:
+            raise ValueError(f"{run} is not declared in {batch}; --resume continues a declared evaluation")
+        if timing and "timing_run" in entry and entry["timing_run"] != entry["run"] + "-timing":
+            raise ValueError(f"Unexpected timing run for {run}")
+        if timing and "timing_run" not in entry:
+            entry["timing_run"] = entry["run"] + "-timing"
+            changed = True
+        entries.append(entry)
+    if changed:
+        _save_manifest(path, manifest)
+    return entries
+
+
 def declaration_entries(batch, *, method, case_id, task, spec, run_prefix, backend, modes=DEFAULT_MODES,
                         seeds=tuple(range(10)), method_sim_trajectories=10, training_seed=None, training_backend=None,
                         group_prefix=None, variant=None, overrides=(), checkpoint_environment_steps=None,
-                        build_record=None, shared_build_record=None, config=None):
+                        build_record=None, shared_build_record=None, timing=False, config=None):
     """The checked evaluation-set entries of one case, one per mode; nothing is written.
 
     `method-sim` declares the method's own-simulator rollout, imported with import-method-rollout: its
@@ -149,6 +176,8 @@ def declaration_entries(batch, *, method, case_id, task, spec, run_prefix, backe
                          seeds=list(range(method_sim_trajectories)), dr_enabled=False,
                          has_nonzero_randomization=False)
         else:
+            if timing:
+                entry["timing_run"] = entry["run"] + "-timing"
             dr = resolve_dr(config["dr"], mode, backend)
             entry.update(evaluation_mode=mode, backend_implementation="unisim", dr_config_sha256=dr["sha256"],
                          **shared, disturbance=disturbances[mode], dr_enabled=dr["enabled"],
@@ -225,7 +254,12 @@ def declare_suite(batch, suite, *, method, backend, overrides=(), workers=None, 
 def declared_run(batch, name):
     """The entry of the batch's evaluation set that declares `rollouts/<name>`, or None."""
     manifest = json.loads((batch_path(batch) / "evaluation_set.json").read_text())
-    return next((entry for entry in manifest["entries"] if entry["run"] == f"rollouts/{name}"), None)
+    for entry in manifest["entries"]:
+        if entry["run"] == f"rollouts/{name}":
+            return entry
+        if entry.get("timing_run") == f"rollouts/{name}":
+            return {**entry, "run": entry["timing_run"], "seeds": entry["seeds"][:1]}
+    return None
 
 
 def check_declared_run(entry, task, config, *, training_seed, seeds):

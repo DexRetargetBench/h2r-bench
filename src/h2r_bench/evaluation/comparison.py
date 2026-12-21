@@ -11,7 +11,7 @@ from .reporting import (AGGREGATION_POLICY, FORMAT, METRIC_GROUPS, checkpoint_la
 from .conditions import CONDITION_FIELDS, condition_metadata
 
 # Paths kept relative to the file that contains them; a build record is optional.
-PATH_FIELDS = ('run', 'spec', 'task', 'build_record', 'shared_build_record')
+PATH_FIELDS = ('run', 'timing_run', 'spec', 'task', 'build_record', 'shared_build_record')
 
 
 def canonical(value):

@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .cli import summary_line
-from .declaration import case_name, declare_suite, suite_cases
+from .declaration import case_name, declare_suite, resume_entries, suite_cases
 from .layout import batch_path, resolve_output
 
 # Library thread pools default to every core; with many servers at once that oversubscribes the machine.
@@ -98,7 +98,7 @@ def _run_case(case, run, socket_path, *, batch, server_args, controller_command,
 
 def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=tuple(range(10)), training_seed=None,
                    training_backend=None, overrides=(), server_options=(), jobs=1, workers=None, socket_dir=None,
-                   controller_command=None, case_timeout_s=None, resume=False, summarize=True, case_ids=None,
+                   controller_command=None, case_timeout_s=None, resume=False, timing=False, summarize=True, case_ids=None,
                    log=print, **declaration):
     """Evaluate one method on every case of `suite` in `batch` and return the report directory (or None).
 
@@ -106,9 +106,10 @@ def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=
     further options of `declare_suite` (build records, variant, group prefix). `resume` instead continues a
     declared evaluation: every case must be declared already, a case whose rollout finished is skipped
     (whatever its result), and a rollout whose server did not finish (interrupted or killed) is removed and
-    run again. `server_options` are further evaluate-server settings that are not part of the condition
+    run again. With `timing`, run the first seed separately, one case at a time, before the scored cases.
+    `server_options` are further evaluate-server settings that are not part of the condition
     (for example `timeout_s=300` or `contact_sensing.include_robot_robot=true`). `workers` caps the CPU
-    threads of each server. `controller_command` is run once per case after its socket is ready, with
+    threads of each server. `controller_command` is run once per rollout after its socket is ready, with
     {socket}, {case_id}, {method} and {task} replaced; without it the sockets wait in `socket_dir` for a
     controller that serves the directory. `case_timeout_s` ends a case, its server and controller command,
     that takes longer. `case_ids` evaluates only those cases of the suite (a trial or a subset; the summary
@@ -120,60 +121,75 @@ def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=
         raise ValueError("The controller command must contain {socket}")
     runs = [f"{method}-{case_name(case.case_id)}-{mode}" for case in cases]
     if resume:
-        declared = {entry["run"] for entry in json.loads((batch / "evaluation_set.json").read_text())["entries"]}
-        missing = [case.case_id for case, run in zip(cases, runs) if f"rollouts/{run}" not in declared]
-        if missing:
-            raise ValueError(f"{len(missing)} cases are not declared for {method} ({mode}) in {batch}, e.g. "
-                             f"{missing[0]}; --resume continues a declared evaluation")
+        entries = resume_entries(batch, runs, timing=timing)
     else:
-        declare_suite(batch, suite, case_ids=case_ids, method=method, backend=backend, modes=[mode], seeds=list(seeds),
-                      training_seed=training_seed, training_backend=training_backend, overrides=list(overrides),
-                      **declaration)
+        entries = declare_suite(batch, suite, case_ids=case_ids, method=method, backend=backend, modes=[mode],
+                                seeds=list(seeds), timing=timing, training_seed=training_seed,
+                                training_backend=training_backend, overrides=list(overrides), **declaration)
         log(f"Declared {len(cases)} cases of {suite} for {method} ({mode}, {backend}, seeds {list(seeds)})")
-    if resume:
-        # A run that is not finished is no result: its server was interrupted or killed, whatever the method did.
-        unfinished = [path for path in (batch / "rollouts" / run for run in runs)
-                      if path.exists() and _recorded(path).get("status") != "finished"]
-        for path in unfinished:
-            shutil.rmtree(path)
-    pending = [(index, case, run) for index, (case, run) in enumerate(zip(cases, runs))
-               if not (batch / "rollouts" / run).exists()]
-    if resume:
-        log(f"Resuming: {len(cases) - len(pending)} of {len(cases)} cases have a finished rollout"
-            + (f"; removed {len(unfinished)} unfinished rollouts to run them again" if unfinished else ""))
+
+    def pending(timed):
+        todo = []
+        removed = 0
+        for index, (case, run, entry) in enumerate(zip(cases, runs, entries)):
+            if timed:
+                run += "-timing"
+            path = batch / "rollouts" / run
+            if resume and path.exists() and _recorded(path).get("status") != "finished":
+                shutil.rmtree(path)
+                removed += 1
+            if not path.exists():
+                todo.append((index, case, run, entry["seeds"][:1] if timed else entry["seeds"]))
+        if resume:
+            phase = "timing" if timed else "main"
+            log(f"Resuming {phase}: {len(cases) - len(todo)} of {len(cases)} cases have a finished rollout"
+                + (f"; removed {removed} unfinished rollouts to run them again" if removed else ""))
+        return todo
+
+    timings = pending(True) if timing else []
+    main = pending(False)
+    total = len(timings) + len(main)
     created = None if socket_dir else tempfile.TemporaryDirectory(prefix="h2r-sockets-")
     socket_dir = Path(socket_dir or created.name)
     socket_dir.mkdir(parents=True, exist_ok=True)
     if len(str(socket_dir / "00000.sock")) > 100:
         raise ValueError(f"Socket directory path too long for a Unix socket: {socket_dir}")
     (batch / "logs").mkdir(exist_ok=True)
-    server_args = [f"mode={mode}", f"backend={backend}", "seeds=[" + ",".join(map(str, seeds)) + "]",
+    server_args = [f"mode={mode}", f"backend={backend}",
                    "video.enabled=false", *overrides, *server_options]
-    for key, value in (("training_seed", training_seed), ("training_backend", training_backend),
-                       ("workers", workers or None)):
-        if value is not None:
-            server_args.append(f"{key}={value}")
-    log(f"Sockets in {socket_dir}; {jobs} cases at a time")
+    if workers:
+        server_args.append(f"workers={workers}")
+    if timings:
+        log(f"Timing {len(timings)} cases one at a time before scored runs")
+    log(f"Sockets in {socket_dir}; up to {jobs} scored cases at a time")
     lock, stop, progress, incomplete = threading.Lock(), threading.Event(), itertools.count(1), []
     started = time.monotonic()
 
     def one(item):
-        index, case, run = item
+        index, case, run, run_seeds = item
         if stop.is_set():
             return
+        args = [*server_args, "seeds=[" + ",".join(map(str, run_seeds)) + "]"]
+        for key, option in (("training_seed", training_seed), ("training_backend", training_backend)):
+            value = entries[index].get(key) if option is None else option
+            if value is not None:
+                args.append(f"{key}={value}")
         began = time.monotonic()
         status, complete = _run_case(case, run, socket_dir / f"{index:05d}.sock", batch=batch,
-                                     server_args=server_args, controller_command=controller_command, method=method,
+                                     server_args=args, controller_command=controller_command, method=method,
                                      timeout_s=case_timeout_s, stop=stop)
         with lock:
             if not complete:
                 incomplete.append(case.case_id)
-            log(f"[{next(progress)}/{len(pending)}] {case.case_id}: {status} "
+            phase = "timing " if run.endswith("-timing") else ""
+            log(f"[{next(progress)}/{total}] {phase}{case.case_id}: {status} "
                 f"({time.monotonic() - began:.1f} s, {time.monotonic() - started:.0f} s elapsed)")
 
     pool = ThreadPoolExecutor(max_workers=jobs)
     try:
-        for _ in pool.map(one, pending):
+        for item in timings:
+            one(item)
+        for _ in pool.map(one, main):
             pass
     except BaseException:
         stop.set()  # The running cases kill their processes; the queued ones do not start.
@@ -183,7 +199,7 @@ def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=
         if created is not None:
             created.cleanup()
     if incomplete:
-        log(f"{len(incomplete)} cases have episodes that did not reach the task end (failures, or errors: "
+        log(f"{len(set(incomplete))} cases have episodes that did not reach the task end (failures, or errors: "
             f"see {batch / 'logs'})")
     if not summarize:
         return None

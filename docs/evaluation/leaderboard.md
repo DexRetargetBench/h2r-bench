@@ -10,9 +10,9 @@ shows how far the maintainers have verified it:
 | --- | --- | --- |
 | **Self-evaluated** | A submission package that passes `check-submission` | The results follow from the submitted rollouts; the suite, condition, seeds and cases are complete; the bench commit was public and clean |
 | **Bench-evaluated** | A controller image, re-run by the maintainers on seeds 0-9 and on unpublished seeds; the authors accept the re-run | The results come from a closed-loop controller that sees only the bench's observations and does not depend on knowing the seeds |
-| **Training-reproduced** | The build code; the maintainers rebuild some or all cases on their hardware and evaluate them as above; the authors accept the comparison | The method reproduces, not only this set of checkpoints; the processing time is measured by the maintainers |
+| **Training-reproduced** | The build code; the maintainers rebuild some or all cases on their hardware and evaluate them as above; the authors accept the comparison | The method reproduces, not only this set of checkpoints; the offline time is measured by the maintainers |
 
-Each tier includes the ones before it. Below Training-reproduced, the processing time is reported by the authors
+Each tier includes the ones before it. Below Training-reproduced, the offline time is reported by the authors
 from their [`time-stage`](README.md#build-time-time-stage) records, with the recorded GPUs and the number of cases
 whose checkpoint hash matches. Set 1 optionally reports online control time on the authors' machine for
 Self-evaluated entries and on the maintainers' machine for re-runs.

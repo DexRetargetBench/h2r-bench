@@ -466,7 +466,7 @@ def timing_check(entries, root):
                 continue
             data = online_control_time(json.loads((timing / "run.json").read_text()),
                                        json.loads((main / "run.json").read_text()),
-                                       timing / "controller_wait.npz", seed=seed)
+                                       timing / "controller_wait.npz", main_path=main, seed=seed)
             controls = Path(f"seed-{seed}/controls.npz")
             if data["first_step_wait_s"] is not None and not (timing / controls).is_file():
                 raise ValueError("Missing timing controls")

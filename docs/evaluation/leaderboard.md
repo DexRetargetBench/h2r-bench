@@ -53,19 +53,47 @@ scoring; such differences are reported as a warning, not a failure.
 2. Open a "Leaderboard submission" issue on [GitHub](https://github.com/DexRetargetBench/h2r-bench/issues/new/choose)
    with the method information, the tier you apply for, deviations of your own recipe across cases (or "none"), and
    the link to the pull request. The evaluation protocol cannot deviate; such results belong to another comparison.
-3. For Bench-evaluated, also provide a controller image; for Training-reproduced, also the build code. Both may be
-   shared privately.
+3. For Bench-evaluated, also provide a controller image and its [deployment artifacts](#deployment-artifacts); for
+   Training-reproduced, also the build code. All may be shared privately.
 
 An entry with fewer cases is listed with its case count, without a rank.
+
+## Deployment artifacts
+
+The files the controller loads (checkpoints, plans, references, normalization data) form a second archive, next to
+the package under the same method and file name:
+
+```text
+submissions/my-method/my-method-v0.4.tar.gz   # results
+artifacts/my-method/my-method-v0.4.tar.gz     # deployment artifacts
+```
+
+The archive's root is the controller's read-only `/artifacts`. Choose the layout inside, for example one
+`<case_id>/` directory per case and a shared checkpoint once, and include only files you may share. They are
+optional for Self-evaluated, also after the entry is listed, and required for Bench-evaluated and
+Training-reproduced. Adding them changes neither the tier nor the scores. Pack the directory, check the archive
+against the package, then upload it as a pull request like the package:
+
+```bash
+tar czf my-method-artifacts.tar.gz -C /path/to/artifacts .
+h2r-bench check-artifacts my-method-artifacts.tar.gz --submission my-method-v0.4.tar.gz --output /tmp/my-method-artifacts
+hf upload unilabsim/DexRetargetBench-submissions my-method-artifacts.tar.gz \
+  artifacts/my-method/my-method-v0.4.tar.gz --repo-type dataset --create-pr
+```
+
+`check-artifacts` matches the files by sha256 against the controller bindings and build records of each case and
+reports verified, missing, mismatched and unverifiable files; a case is supported only when its files are verified.
+In the submission issue, or in a comment on it for a later upload, give the pull request, the archive's sha256, the
+cases it covers and how case ids map to files.
 
 ## Controller image
 
 The image provides `controller --socket <path> --case <case_id> --method <name>`, which connects to the bench and
-controls one case. It runs without network as an arbitrary non-root user and may write only to `/tmp`. Each case's
-artifacts (checkpoint and the method's own references) are mounted read-only at `/artifacts`; their hashes are
-checked against the build records. [examples/submission/](../../examples/submission/) holds an example image for
-the [hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use
-for the re-run. Test your image with it on the Quickstart task first:
+controls one case. It runs without network as an arbitrary non-root user and may write only to `/tmp`. The unpacked
+[artifact archive](#deployment-artifacts) is mounted read-only at `/artifacts`.
+[examples/submission/](../../examples/submission/) holds an example image for the
+[hold-pose client](../../examples/clients/hold_pose.py) and `evaluate_image.sh`, the script the maintainers use for
+the re-run. Test your image with it on the Quickstart task first:
 
 ```bash
 BATCH=$(h2r-bench create-evaluation-batch --label my-method-image)
@@ -141,3 +169,12 @@ another model than the submitter's (a suite built on another machine) is only re
 the release reads its cells from there. The page repository merges the export with
 its display information (`tools/sync_leaderboard.py --keep-existing`). A tier upgrade is the method's next release
 with the re-run's cells.
+
+Deployment artifacts are checked against the package they belong to, both at the dataset revision that was
+accepted, and the coverage is recorded on the pull request:
+
+```bash
+h2r-bench check-artifacts hf://datasets/unilabsim/DexRetargetBench-submissions@<revision>/artifacts/... \
+  --submission hf://datasets/unilabsim/DexRetargetBench-submissions@<revision>/submissions/... \
+  --output runs/submissions/<method>-artifacts
+```

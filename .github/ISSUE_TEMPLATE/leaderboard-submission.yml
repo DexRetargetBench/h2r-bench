@@ -83,7 +83,7 @@ body:
     id: controller
     attributes:
       label: Controller image, artifacts and build code
-      description: For Bench-evaluated, the image reference and artifacts (or "shared privately") and GPU needs; for Training-reproduced, also the build code.
+      description: For Bench-evaluated, the image reference and GPU needs; for Training-reproduced, also the build code. Deployment artifacts (required for these tiers, optional for Self-evaluated) — the pull request adding artifacts/<method>/<package file name>, the archive's sha256, the cases covered and how case ids map to files; or "shared privately".
   - type: checkboxes
     id: checks
     attributes:

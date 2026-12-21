@@ -435,7 +435,8 @@ def summarize_set(manifest_path, output, *, workers=None, split_suite=None):
                 if paths["timing_run"] == paths["run"]:
                     raise ValueError("Timing requires a separate run")
                 if measured.get("status") == "finished":
-                    timing = online_control_time(measured, run, seed=entry["seeds"][0])
+                    timing = online_control_time(measured, run, paths["timing_run"] / "controller_wait.npz",
+                                                 seed=entry["seeds"][0])
             source["resources"] = {"build": build_resources(build, source["checkpoint"]["sha256"], shared=shared_build,
                                                             case_id=case, durations=served)
                                    if build or shared_build else None,

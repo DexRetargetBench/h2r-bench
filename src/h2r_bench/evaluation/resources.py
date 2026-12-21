@@ -283,8 +283,8 @@ def artifact_hashes(run):
     return {k: v for k, v in controller.items() if k.endswith("sha256")} if isinstance(controller, dict) else {}
 
 
-def online_control_time(run, main_run, *, seed=None):
-    """Validate the separate, single-episode run against its scored run. Only executed ticks count."""
+def online_control_time(run, main_run, trace_path, *, seed=None):
+    """Validate all waits, then exclude the first command and the ticks it actually drove."""
     if not isinstance(run, dict) or run.get("status") != "finished":
         raise ValueError("Timing run is unfinished")
     if seed is None:
@@ -332,26 +332,41 @@ def online_control_time(run, main_run, *, seed=None):
             or host["gpus"] is not None and (not isinstance(host["gpus"], list)
                                              or not all(isinstance(gpu, str) for gpu in host["gpus"]))):
         raise ValueError("Invalid timing hardware")
-    return {"wait_s": wait, "simulated_s": ticks * run["dt_s"], "control_steps": steps,
-            "step_max_s": maximum, "host": host}
+    with np.load(trace_path) as trace:
+        waits = trace["wait_s"]
+    if (waits.shape != (steps,) or waits.dtype != np.float32 or (waits < 0).any()
+            or not np.isclose(waits.sum(dtype=float), wait, atol=0, rtol=1e-6)
+            or not np.isclose(waits.max(initial=0), maximum, atol=0, rtol=1e-6)):
+        raise ValueError("Wait trace differs from run.json")
+    remaining = waits[1:]
+    first_ticks = min(ticks, run["control_ticks"])
+    return {"first_step_wait_s": float(waits[0]) if steps else None,
+            "wait_s": float(remaining.sum(dtype=float)), "simulated_s": (ticks - first_ticks) * run["dt_s"],
+            "control_steps": len(remaining), "step_max_s": float(remaining.max(initial=0)), "host": host}
 
 
 def online_efficiency(resources):
     """Pool waits and executed seconds only with complete timing coverage."""
     timed = [r["online_control_time"] for r in resources if r.get("online_control_time")]
-    executed = [t for t in timed if t["control_steps"]]
+    if any("first_step_wait_s" not in t for t in timed):
+        raise ValueError("Recompute timing summaries from raw waits to exclude the first command")
+    executed = [t for t in timed if t["simulated_s"] > 0]
+    first_only = sum(t["first_step_wait_s"] is not None and not t["simulated_s"] for t in timed)
     wait = sum(t["wait_s"] for t in executed)
     simulated = sum(t["simulated_s"] for t in executed)
     if not timed:
         status = "not_timed"
     elif len(timed) != len(resources):
         status = "incomplete_coverage"
+    elif simulated:
+        status = "valid"
     else:
-        status = "valid" if simulated else "not_executed"
+        status = "first_step_only" if first_only else "not_executed"
     return {"mean": wait / simulated if status == "valid" else None, "std": None,
             "unit": "s/s", "direction": "lower", "population": "executed", "status": status,
             "wait_s": wait, "simulated_s": simulated, "n_sequences": len(resources),
-            "n_timed": len(timed), "n_excluded_not_executed": len(timed) - len(executed)}
+            "n_timed": len(timed), "n_excluded_first_step_only": first_only,
+            "n_excluded_not_executed": len(timed) - len(executed) - first_only}
 
 
 def online_resources(run):

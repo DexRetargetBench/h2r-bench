@@ -447,8 +447,6 @@ def timing_check(entries, root):
     from zipfile import BadZipFile
     from zlib import error as ZlibError
 
-    import numpy as np
-
     checked = compared = identical = total = 0
     problems = []
     for entry in entries:
@@ -467,15 +465,10 @@ def timing_check(entries, root):
             if not timing.exists():
                 continue
             data = online_control_time(json.loads((timing / "run.json").read_text()),
-                                       json.loads((main / "run.json").read_text()), seed=seed)
-            with np.load(timing / "controller_wait.npz") as trace:
-                waits = trace["wait_s"]
-                if (waits.shape != (data["control_steps"],) or waits.dtype != np.float32 or (waits < 0).any()
-                        or not np.isclose(waits.sum(dtype=float), data["wait_s"], atol=0, rtol=1e-6)
-                        or not np.isclose(waits.max(initial=0), data["step_max_s"], atol=0, rtol=1e-6)):
-                    raise ValueError("Wait trace differs from run.json")
+                                       json.loads((main / "run.json").read_text()),
+                                       timing / "controller_wait.npz", seed=seed)
             controls = Path(f"seed-{seed}/controls.npz")
-            if data["control_steps"] and not (timing / controls).is_file():
+            if data["first_step_wait_s"] is not None and not (timing / controls).is_file():
                 raise ValueError("Missing timing controls")
             if (timing / controls).is_file() and (main / controls).is_file():
                 identical += same_arrays(timing / controls, main / controls)

@@ -32,6 +32,8 @@ named below live in [evaluate.yaml](../../conf/evaluation/evaluate.yaml).
 - **Recording grid**: every method is recorded at the same `record_hz`, at ticks `0, stride, ..., end_tick`,
   independent of its control period. The scoring grid of a metric spec must be a subset of it.
 - The server times its wait for each command while physics stays paused. Connecting and each exchange have a timeout (`timeout_s`).
+  Online control time excludes the first command and the task time it drives in each timing episode.
+  The first wait is reported separately and includes any planning on the first observation. Scoring starts at tick 0.
 
 ## Initialization
 

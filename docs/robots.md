@@ -6,6 +6,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 | --- | --- | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
 | `dual_crx5ia_v2_sharpa_wave` | set4-v0.0 (in development) | `dual_crx5ia_v2`: two [FANUC CRX-5iA](../suites/_meshes/fanuc_crx5ia/ATTRIBUTION.md) arms fixed in task coordinates | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 6 arm joints + 22 finger joints |
+| `dual_crx5ia_lab_v1_sharpa_wave` | set4-v0.0 (in development, not in the suite's task list) | `dual_crx5ia_lab_v1`: the same arms and hands with the arm bases and hand mounts of the physical installation, and the left pinky metacarpal's inertial mirrored from the right hand | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 6 arm joints + 22 finger joints |
 
 ## Joint groups and control modes
 

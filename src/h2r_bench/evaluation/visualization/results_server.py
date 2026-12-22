@@ -12,7 +12,8 @@ from threading import RLock
 from urllib.parse import parse_qs, urlsplit
 
 from .. import conditions
-from ..reporting import FORMAT, METRIC_GROUPS, SCORING_FILES, checkpoint_label, file_sha256, seed_name
+from ..reporting import (FORMAT, FORMATS, METRIC_GROUPS, SCORING_FILES, checkpoint_label, file_sha256, read_report,
+                         seed_name)
 
 # Results are grouped by context (robot, backend, protocol) and, within it, by condition. Results scored by
 # different code cannot share one aggregate.
@@ -152,8 +153,8 @@ class ResultsStore:
             if cached and cached[0] == stamp:
                 self.cache.move_to_end(path)
                 return cached[1]
-        data = json.loads(path.read_text())
-        if not isinstance(data, dict) or data.get("format") != FORMAT:
+        data = read_report(path)
+        if not isinstance(data, dict) or data.get("format") not in FORMATS:
             raise ValueError(f"Unsupported report format; regenerate it as {FORMAT}")
         for field in ("groups", "inputs", "episodes", "paired_jerk"):
             if not isinstance(data.get(field), list):

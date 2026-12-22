@@ -1,0 +1,27 @@
+# Correspondence between the MANO hand of a demo and this hand, fixed by the bench for evaluations that compare the
+# robot hand with the human hand. Methods are free to use their own correspondence internally.
+# `view-hand-correspondence` shows it on the robot.
+#
+# Wrist: the MANO wrist joint (position `mano_trans`, rotation `mano_quat[:, 0]`) corresponds to each hand's wrist
+# measurement frame, with no position offset. Per side, the columns of the matrix are the MANO x, y and z axes
+# expressed in the wrist measurement frame: the signed axis permutation that aligns the flat mean MANO hand
+# (finger direction, thumb side, palm normal) with the hand at its zero pose, 5 degrees from the exact fit.
+wrist:
+  mano_axes_in_wrist_frame:
+    right: [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]
+    left: [[0, -1, 0], [0, 0, -1], [1, 0, 0]]
+# Fingertips: the middle of each fingertip's pad arc, on the finger's mid-plane, where the surface normal lies
+# halfway between the pad direction and the tip direction.
+fingertips:
+  # Vertices of the 778-vertex MANO mesh (`vertices_m`), the same for both hands. Chosen on the flat mean hand: on the
+  # distal segment's mid-plane, the vertex whose normal is nearest to 45 degrees; the pad direction is the minor axis
+  # of the segment's cross-section.
+  mano_vertices: {thumb: 766, index: 327, middle: 442, ring: 578, pinky: 694}
+  # A point (m) in a body frame; `{side}` is left or right. On the elastomer pad, where the normal lies halfway
+  # between the body's +x (pad) and +z (tip) axes.
+  robot:
+    thumb: {body: "{side}_thumb_fingertip", xyz: [0.001396, 0.0, 0.000319]}
+    index: {body: "{side}_index_fingertip", xyz: [0.003567, 0.0, -0.001245]}
+    middle: {body: "{side}_middle_fingertip", xyz: [0.003567, 0.0, -0.001245]}
+    ring: {body: "{side}_ring_fingertip", xyz: [0.003567, 0.0, -0.001245]}
+    pinky: {body: "{side}_pinky_fingertip", xyz: [0.003567, 0.0, -0.001245]}

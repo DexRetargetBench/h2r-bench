@@ -12,6 +12,7 @@ GPU stages; failed attempts and evaluation rollouts excluded) per second of huma
 split among the cases it serves in proportion to their human duration.
 """
 
+from functools import lru_cache
 import json
 import math
 import os
@@ -25,6 +26,7 @@ import time
 import numpy as np
 
 from h2r_io.files import sha256
+from .conditions import PHYSICAL_MODES, condition_metadata
 from .layout import utc_now
 
 RECORD_FORMAT = "h2r-build-stage-v1"
@@ -54,6 +56,18 @@ def visible_gpus():
             break
         chosen.append({**gpu, "index": int(gpu["index"])})
     return chosen
+
+
+def timing_host():
+    """Hardware visible to the server, without host names or device identifiers."""
+    try:
+        cpu = next((line.partition(":")[2].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
+                    if line.startswith("model name")), None)
+    except OSError:
+        cpu = None
+    gpus = visible_gpus()
+    return {"cpu": cpu, "cpu_count": os.cpu_count(),
+            "gpus": [gpu["name"] for gpu in gpus] if gpus is not None else None}
 
 
 def run_stage(record, stage, command, *, artifact=None, cases=None):
@@ -113,8 +127,43 @@ def _check_cases(cases):
         raise ValueError("cases must be a nonempty list of distinct case ids")
 
 
+class _Cases(list):
+    """The case ids of a shared stage, with set membership: one build may serve thousands of cases.
+
+    Cached records share it; it is not to be modified."""
+
+    def __init__(self, cases):
+        super().__init__(cases)
+        self._set = frozenset(cases)
+
+    def __contains__(self, case):
+        return case in self._set
+
+
 def read_build_record(path):
-    """Every stage record of one build, in the order they were appended."""
+    """Every stage record of one build, in the order they were appended.
+
+    A summary reads a shared record once per case it serves; the parsed file is cached while it is unchanged.
+    """
+    path = Path(path)
+    stat = path.stat()
+    return [dict(record) for record in _parsed_build_record(str(path.resolve()), stat.st_mtime_ns, stat.st_size)]
+
+
+def record_sha256(path):
+    """sha256 of a build record file, cached while it is unchanged."""
+    path = Path(path)
+    stat = path.stat()
+    return _record_sha256(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=64)
+def _record_sha256(path, mtime_ns, size):
+    return sha256(path)
+
+
+@lru_cache(maxsize=64)
+def _parsed_build_record(path, mtime_ns, size):
     path = Path(path)
     records = []
     for number, line in enumerate(path.read_text().splitlines(), 1):
@@ -139,8 +188,9 @@ def read_build_record(path):
                 _check_cases(value["cases"])
             except ValueError as error:
                 raise ValueError(f"{path}:{number}: {error}") from None
+            value["cases"] = _Cases(value["cases"])
         records.append(value)
-    return records
+    return tuple(records)
 
 
 def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, durations=None):
@@ -163,7 +213,7 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
         common = [r for r in read_build_record(shared) if case_id in r.get("cases", ())]
         if not common:
             raise ValueError(f"Shared build record {shared} lists no stage for {case_id}")
-        shared_info = {"record_sha256": sha256(shared), "n_cases": max(len(r["cases"]) for r in common)}
+        shared_info = {"record_sha256": record_sha256(shared), "n_cases": max(len(r["cases"]) for r in common)}
     records = own + common
     if not records:
         raise ValueError("No build record")
@@ -220,11 +270,111 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
         # This case's own runs in full; of a shared run, only its duration share.
         processing = wall + sum(stage["shared"]["allocated_wall_s"] - stage["shared"]["wall_s"]
                                 for stage in stages.values() if "shared" in stage)
-    return {"record_sha256": sha256(path) if path is not None else None, "verification": verification,
+    return {"record_sha256": record_sha256(path) if path is not None else None, "verification": verification,
             "status": "complete" if complete else "incomplete", "stages": stages,
             "wall_s": wall, "processing_s": processing,
             "visible_gpus": sorted({gpu["name"] for r in records for gpu in r.get("visible_gpus") or []}),
             "hosts": sorted({str(r["host"].get("hostname")) for r in records})}
+
+
+def artifact_hashes(run):
+    """The hashes a controller reported for what it deployed (checkpoint, plan, archive)."""
+    controller = (run.get("binding") or {}).get("controller")
+    return {k: v for k, v in controller.items() if k.endswith("sha256")} if isinstance(controller, dict) else {}
+
+
+def online_control_time(run, main_run, trace_path, *, main_path, seed=None):
+    """Validate all waits, then exclude the first command and the ticks it actually drove."""
+    if not isinstance(run, dict) or run.get("status") != "finished":
+        raise ValueError("Timing run is unfinished")
+    if seed is None:
+        seed = main_run["seeds"][0]
+    if (type(run.get("num_trajectories")) is not int or run["num_trajectories"] != 1
+            or run.get("seeds") != [seed] or seed not in main_run["seeds"]):
+        raise ValueError("Timing requires only the first declared seed")
+    if run.get("mode") not in PHYSICAL_MODES or condition_metadata(run) != condition_metadata(main_run):
+        raise ValueError("Timing run has a different evaluation condition")
+    if run.get("dr_samples", {}).get(str(seed)) != main_run.get("dr_samples", {}).get(str(seed)):
+        raise ValueError("Timing run has a different randomization sample")
+    # v2 kept the controller's observation requirements in its first request.
+    if main_run.get("format") == "h2r-rollout-v2":
+        with (main_path / "events.jsonl").open() as events:
+            start = json.loads(events.readline())
+        if (start.get("type") != "start" or start.get("task_id") != main_run["task_id"]
+                or start.get("binding") != main_run["binding"] or not isinstance(start.get("requirements"), dict)):
+            raise ValueError("Invalid start request in the scored rollout")
+        main_run = {**main_run, "requirements": start["requirements"]}
+    for field in ("task_id", "simulator", "training_seed", "control_ticks", "requirements"):
+        if run.get(field) != main_run.get(field):
+            raise ValueError(f"Timing run differs in {field}")
+    binding = run.get("binding") or {}
+    main = main_run.get("binding") or {}
+    if not binding.get("method") or binding["method"] != main.get("method"):
+        raise ValueError("Timing run has a different method")
+    hashes = artifact_hashes(run)
+    if hashes != artifact_hashes(main_run) or (not hashes and binding.get("controller") != main.get("controller")):
+        raise ValueError("Timing run has a different controller artifact")
+    episodes = run.get("episodes") or {}
+    key = f"seed-{seed}"
+    if set(episodes) != {key} or not episodes[key] or episodes[key].get("seed") != seed:
+        raise ValueError("Timing run needs one finished episode")
+    result = episodes[key]
+    steps, ticks = run.get("control_steps"), run.get("physics_ticks")
+    wait, maximum = run.get("controller_step_wait_s"), run.get("controller_step_wait_max_s")
+    if (any(type(n) is not int or n < 0 for n in (steps, ticks))
+            or ticks != result.get("ended_tick") or ticks > main_run["end_tick"]
+            or any(type(v) not in (int, float) or not 0 <= v < math.inf for v in (wait, maximum))
+            or maximum > wait):
+        raise ValueError("Invalid timing counters")
+    if result.get("reason") in ("initial_collision", "invalid_initialization"):
+        if steps or ticks or wait:
+            raise ValueError("Rejected initialization cannot have control steps")
+    elif not steps or not ticks or not wait or not maximum:
+        raise ValueError("Timing episode did not execute")
+    elif ticks > steps * run["control_ticks"]:
+        raise ValueError("Executed duration exceeds the timing commands")
+    host = run.get("host")
+    if (not isinstance(host, dict) or set(host) != {"cpu", "cpu_count", "gpus"}
+            or host["cpu"] is not None and not isinstance(host["cpu"], str)
+            or host["cpu_count"] is not None and (type(host["cpu_count"]) is not int or host["cpu_count"] < 1)
+            or host["gpus"] is not None and (not isinstance(host["gpus"], list)
+                                             or not all(isinstance(gpu, str) for gpu in host["gpus"]))):
+        raise ValueError("Invalid timing hardware")
+    with np.load(trace_path) as trace:
+        waits = trace["wait_s"]
+    if (waits.shape != (steps,) or waits.dtype != np.float32 or (waits < 0).any()
+            or not np.isclose(waits.sum(dtype=float), wait, atol=0, rtol=1e-6)
+            or not np.isclose(waits.max(initial=0), maximum, atol=0, rtol=1e-6)):
+        raise ValueError("Wait trace differs from run.json")
+    remaining = waits[1:]
+    first_ticks = min(ticks, run["control_ticks"])
+    return {"first_step_wait_s": float(waits[0]) if steps else None,
+            "wait_s": float(remaining.sum(dtype=float)), "simulated_s": (ticks - first_ticks) * run["dt_s"],
+            "control_steps": len(remaining), "step_max_s": float(remaining.max(initial=0)), "host": host}
+
+
+def online_efficiency(resources):
+    """Pool waits and executed seconds only with complete timing coverage."""
+    timed = [r["online_control_time"] for r in resources if r.get("online_control_time")]
+    if any("first_step_wait_s" not in t for t in timed):
+        raise ValueError("Recompute timing summaries from raw waits to exclude the first command")
+    executed = [t for t in timed if t["simulated_s"] > 0]
+    first_only = sum(t["first_step_wait_s"] is not None and not t["simulated_s"] for t in timed)
+    wait = sum(t["wait_s"] for t in executed)
+    simulated = sum(t["simulated_s"] for t in executed)
+    if not timed:
+        status = "not_timed"
+    elif len(timed) != len(resources):
+        status = "incomplete_coverage"
+    elif simulated:
+        status = "valid"
+    else:
+        status = "first_step_only" if first_only else "not_executed"
+    return {"mean": wait / simulated if status == "valid" else None, "std": None,
+            "unit": "s/s", "direction": "lower", "population": "executed", "status": status,
+            "wait_s": wait, "simulated_s": simulated, "n_sequences": len(resources),
+            "n_timed": len(timed), "n_excluded_first_step_only": first_only,
+            "n_excluded_not_executed": len(timed) - len(executed) - first_only}
 
 
 def online_resources(run):
@@ -257,7 +407,11 @@ def sequence_resources(sources):
                     "controller_step_wait_s": wait, "control_steps": steps, "simulated_s": simulated,
                     "controller_step_ms": 1000 * wait / steps if steps else None,
                     "controller_s_per_simulated_s": wait / simulated if simulated else None}
-    return {"build": next(iter(builds.values()), None), "online": combined, "human_s": humans.pop() if humans else None}
+    timings = [t for s in sources if (t := (s.get("resources") or {}).get("online_control_time"))]
+    if len(timings) > 1:
+        raise ValueError("Multiple timing runs for one case require separate comparison groups")
+    return {"build": next(iter(builds.values()), None), "online": combined, "human_s": humans.pop() if humans else None,
+            "online_control_time": timings[0] if timings else None}
 
 
 def efficiency(resources):

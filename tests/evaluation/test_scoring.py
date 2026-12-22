@@ -17,6 +17,7 @@ from h2r_bench.evaluation.recording import FLOAT32_CLOCK
 from h2r_bench.evaluation.scoring import Scorer, score_run
 import h2r_bench.evaluation.specification as specification_module
 from h2r_bench.evaluation.specification import compose_config, keypoint_binding, load_spec, prepare_spec
+from h2r_bench.evaluation.reporting import read_report
 from h2r_io.files import sha256, write_json
 
 
@@ -156,7 +157,7 @@ def test_initial_collision_failure_reaches_scores_and_summary(scoring_case, tmp_
          "simulator": "mujoco", "group": "main", **CONDITION}]}
     write_json(tmp_path / "set.json", declaration)
     output = summarize_set(tmp_path / "set.json", tmp_path / "summary")
-    summary = json.loads((output / "summary.json").read_text())
+    summary = read_report(output / "summary.json")
     failed = next(e for e in summary["episodes"] if e["seed"] == 11)
     assert failed["initialization_collision"] == diagnostics and failed["failure_detail"] == detail
     assert summary["groups"][0]["n_expected"] == 2 and summary["groups"][0]["n_success"] == 0
@@ -342,7 +343,9 @@ def test_summarize_releases_surface_grid_when_switching_specs(scoring_case, tmp_
         return result
 
     monkeypatch.setattr(scoring_module, "prepare_reference", track_reference)
-    summarize_set(manifest, tmp_path / "report")
+    # In one process: consecutive entries of one specification share its grid (worker processes free theirs
+    # after every entry).
+    summarize_set(manifest, tmp_path / "report", workers=1)
     assert len(references) == 3
 
 
@@ -355,7 +358,7 @@ def test_declared_missing_runs_seed_first_and_pairing(scoring_case, tmp_path):
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    summaries = json.loads((output / "summary.json").read_text())["groups"]
+    summaries = read_report(output / "summary.json")["groups"]
     fixture = next(s for s in summaries if s["method"] == "fixture")
     assert fixture["metrics"]["success_rate_pct"]["mean"] == 50
     assert fixture["metrics"]["success_rate_pct"]["std"] == pytest.approx(np.sqrt(5000))
@@ -370,9 +373,24 @@ def test_declared_missing_runs_seed_first_and_pairing(scoring_case, tmp_path):
     assert absent["metrics"]["add_auc_10_success_pct"]["status"] == "no_successful_trajectories"
     assert absent["metrics"]["add_auc_10_all_pct"]["mean"] == 0
     assert absent["metrics"]["add_auc_10_all_pct"]["status"] == "valid"
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     assert len(report["episodes"]) == 4
-    assert fixture["sequences"][0]["metrics"] == fixture["metrics"]
+    # Coverage details list a case only for the metrics with excluded or invalid trajectories.
+    coverage = [line.split(" | ") for line in (output / "results.md").read_text().split("Coverage details")[-1]
+                .splitlines() if line.startswith("| ")][2:]
+    label = fixture["sequences"][0]["label"]
+    listed = {row[1] for row in coverage if row[0] == f"| {label}"}
+    assert "add_auc_10_success_pct" in listed and "success_rate_pct" not in listed
+    efficiency = {"synthesis_time_ratio", "online_control_time_ratio"}
+    assert {row[1] for row in coverage if row[0] == "| Overall"} == set(fixture["metrics"]) - efficiency
+    # The only case of the group has the group's metrics; where the group lists the counts of each seed, the
+    # case holds their totals, and its per-seed summaries are its episodes.
+    case = fixture["sequences"][0]
+    assert "per_seed" not in case and "per_seed" in fixture
+    for name, metric in fixture["metrics"].items():
+        counts = metric.get("per_seed_counts", [])
+        totals = {key: sum(c[key] for c in counts) for key in (counts[0] if counts else {}) if key != "seed"}
+        assert case["metrics"][name] == {**{k: v for k, v in metric.items() if k != "per_seed_counts"}, **totals}
     assert fixture["n_expected"] == 2 and fixture["n_success"] == 1
     paired = report["paired_jerk"][0]
     assert all(s["n_common"] == 0 for s in paired["per_seed"])
@@ -411,7 +429,7 @@ def test_missing_run_stays_in_declared_condition(scoring_case, tmp_path):
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    groups = json.loads((output / "summary.json").read_text())["groups"]
+    groups = read_report(output / "summary.json")["groups"]
     assert len(groups) == 1 and groups[0]["n_expected"] == 2
     assert groups[0]["metrics"]["success_rate_pct"]["mean"] == 50
     entries[1].pop("evaluation_mode")
@@ -451,7 +469,7 @@ def test_training_seeds_stay_separate_with_missing_trajectories(scoring_case, tm
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     assert len(report["episodes"]) == 6
     assert [(g["method"], g["training_seed"]) for g in report["groups"]] == [
         ("fixture", 42), ("absent", 43), ("fixture", 43)]
@@ -488,7 +506,7 @@ def test_mode_dr_physics_step_and_initialization_rule_are_separate_groups(scorin
                                                ("dr", spec, tmp_path / "dr"), ("strict", spec, tmp_path / "strict"))]
     manifest = tmp_path / "conditions.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
-    report = json.loads((summarize_set(manifest, tmp_path / "report") / "summary.json").read_text())
+    report = read_report(summarize_set(manifest, tmp_path / "report") / "summary.json")
     # One group name and one task, but four evaluation conditions: no two methods are compared.
     groups = {g["method"]: g for g in report["groups"]}
     assert {m: (g["evaluation_mode"], g["dt_s"], g["initialization"]["max_penetration_m"])
@@ -532,7 +550,7 @@ def test_inactive_dr_changes_keep_methods_in_one_comparison(scoring_case, tmp_pa
     manifest = tmp_path / "inactive-dr.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     report = summarize_set(manifest, tmp_path / "inactive-dr-report")
-    paired = json.loads((report / "summary.json").read_text())["paired_jerk"]
+    paired = read_report(report / "summary.json")["paired_jerk"]
     assert len(paired) == 1 and paired[0]["methods"] == ["first", "second"]
     assert paired[0]["dr_enabled"] is None and paired[0]["has_nonzero_randomization"] is False
 
@@ -586,14 +604,14 @@ def test_batch_cli_scoring_and_saved_manifest_replay(scoring_case, tmp_path, mon
     write_json(manifest_path, manifest)
     report = invoke("summarize-evaluations", "--batch", batch)
     assert report.parent == batch / "reports"
-    original = json.loads((report / "summary.json").read_text())
+    original = read_report(report / "summary.json")
     copied = original["evaluation_set"]
     for key, expected in (("run", saved_run), ("spec", spec), ("task", task)):
         assert (report / copied["entries"][0][key]).resolve() == expected
     assert json.loads(manifest_path.read_text()) == manifest
     repeat = invoke("summarize-evaluations", "--evaluation-set", report / "summary.json", "--batch", batch)
     assert repeat != report
-    repeated = json.loads((repeat / "summary.json").read_text())
+    repeated = read_report(repeat / "summary.json")
     assert repeated["groups"] == original["groups"]
     assert repeated["episodes"] == original["episodes"]
 
@@ -608,7 +626,7 @@ def test_checkpoint_identity_and_no_filename_inference(scoring_case, tmp_path):
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": [entry]})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     assert report["inputs"][0]["checkpoint"]["iteration"] is None
     assert report["groups"][0]["iteration"] is None
     assert report["inputs"][0]["run_sha256"] == sha256(run / "run.json")
@@ -646,7 +664,7 @@ def test_build_and_controller_time_reach_the_summary_beside_the_scores(scoring_c
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": [entry]})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     source = report["inputs"][0]
     assert source["checkpoint"]["sha256"] == sha256(checkpoint)
     assert (output / source["build_record"]).resolve() == record
@@ -666,7 +684,7 @@ def test_build_and_controller_time_reach_the_summary_beside_the_scores(scoring_c
         assert (ratio["status"], ratio["population"], ratio["std"]) == ("valid", "all_input", None)
         assert ratio["mean"] == pytest.approx(630. / human)
     # The snapshot keeps the record relative to the report and replays the same resources.
-    repeat = json.loads((summarize_set(output / "summary.json", tmp_path / "repeat") / "summary.json").read_text())
+    repeat = read_report(summarize_set(output / "summary.json", tmp_path / "repeat") / "summary.json")
     assert repeat["groups"] == report["groups"] and repeat["inputs"][0]["resources"] == source["resources"]
     # A record whose latest product is another checkpoint is not this checkpoint's build.
     with record.open("a") as stream:
@@ -703,7 +721,7 @@ def test_a_shared_build_reaches_each_case_and_counts_once(scoring_case, tmp_path
     manifest = tmp_path / "set.json"
     write_json(manifest, {"format": "h2r-evaluation-set-v1", "entries": entries})
     output = summarize_set(manifest, tmp_path / "report")
-    report = json.loads((output / "summary.json").read_text())
+    report = read_report(output / "summary.json")
     builds = [s["resources"]["build"] for s in report["inputs"]]
     assert [b["wall_s"] for b in builds] == [614., 634.]
     assert all(b["verification"] == "checkpoint_sha256" and b["stages"]["train"]["shared"]["n_cases"] == 2
@@ -811,14 +829,14 @@ def test_keypoint_motion_uses_the_task_model_at_recorded_joints(scoring_case):
     _, spec, run, arrays, _ = scoring_case
     scorer = Scorer(spec)
     # The synthetic robot has no keypoint map: its specification binds none and the metric stays empty.
-    assert scorer.spec["keypoints"] is None and scorer.keypoints(np.zeros((2, 1))) == {}
+    assert scorer.spec["keypoints"] is None and scorer.hand_kinematics(np.zeros((2, 1))) == ({}, {})
     unbound, _ = scorer.episode(run, 11)
     assert unbound["metrics"][KEYPOINT_JERK]["status"] == "unavailable"
     assert unbound["metrics"][KEYPOINT_ACCELERATION]["status"] == "unavailable"
     scorer.spec["keypoints"] = {"hands": {"right": ["tip"]}}
     scorer.spec["hands"]["right"]["wrist_frame_in_body"] = [0, 0, .5, 1, 0, 0, 0]
     # The wrist frame first, then the tip 0.1 m from the hinge about z of a wrist at x = 1.
-    np.testing.assert_allclose(scorer.keypoints(np.array([[0.], [np.pi / 2]]))["right"],
+    np.testing.assert_allclose(scorer.hand_kinematics(np.array([[0.], [np.pi / 2]]))[0]["right"],
                                [[[1, 0, .5], [1.1, 0, 0]], [[1, 0, .5], [1, .1, 0]]], atol=1e-12)
     scorer.spec["hands"]["right"]["wrist_frame_in_body"] = [0, 0, 0, 1, 0, 0, 0]
     r, _ = scorer.episode(run, 11)
@@ -881,3 +899,42 @@ def test_keypoint_map_is_checked_on_the_task_model(tmp_path, monkeypatch):
                                ({"index": []}, "body patterns")):
         with pytest.raises(ValueError, match=message):
             mapped(keypoints)
+
+
+def test_distances_from_the_human_hand_use_the_correspondence_at_recorded_joints(scoring_case, tmp_path, monkeypatch,
+                                                                                 synthetic_task):
+    from h2r_bench.evaluation.correspondence import HandCorrespondence
+
+    _, spec, run, arrays, cfg = scoring_case
+    # The synthetic robot's hand model has no correspondence: the metrics are unavailable, not zero.
+    unbound, _ = Scorer(spec).episode(run, 11)
+    assert load_spec(spec)[1]["human_hands"] is None
+    assert unbound["metrics"]["human_fingertip_error_cm"]["status"] == "unavailable"
+    # MANO axes turned 90 degrees about z; every fingertip at the robot's tip body, 0.1 m from the hinge.
+    axes = np.array([[0., -1, 0], [1, 0, 0], [0, 0, 1]])
+    correspondence = HandCorrespondence({"right": axes}, (0, 1, 2, 3, 4), (("tip", np.zeros(3)),) * 5, "fixture", "0")
+    monkeypatch.setattr(specification_module, "load_correspondence", lambda hand: correspondence)
+    # The synthetic demo's MANO hand rests at the origin, unrotated, with every vertex there.
+    bound = prepare_spec(seal_case(synthetic_task, tmp_path / "bound-task"), tmp_path / "bound-spec", cfg)
+    scorer = Scorer(bound)
+    assert scorer.spec["human_hands"]["hands"]["right"]["fingertips"][0] == {"body": "tip", "xyz": [0, 0, 0]}
+    assert scorer.spec["protocol_id"] == load_spec(spec)[1]["protocol_id"]
+    r, _ = scorer.episode(run, 11)
+    angle = (np.arange(5) / 30)**3
+    tip = np.column_stack((1 + .1 * np.cos(angle), .1 * np.sin(angle), np.zeros(5)))
+    m = r["metrics"]
+    assert m["human_wrist_position_error_cm"]["value"] == pytest.approx(100)
+    assert m["human_wrist_orientation_error_deg"]["value"] == pytest.approx(90)
+    assert m["human_fingertip_error_cm"]["value"] == pytest.approx(100 * np.linalg.norm(tip, axis=1).mean())
+    assert m["human_fingertip_error_cm"]["direction"] == "none"
+    assert m["human_fingertip_error_cm"]["hands"]["right"]["value"] == m["human_fingertip_error_cm"]["value"]
+    # An early-terminated rollout has no full-trajectory distance.
+    np.savez(run / "seed-11/physical.npz", **{k: v[:9] for k, v in arrays.items()})
+    write_json(run / "seed-11/result.json", {"reason": "object_deviation", "complete": False,
+                                             "last_valid_tick": 8, "last_recorded_tick": 8})
+    manifest = json.loads((run / "run.json").read_text())
+    manifest["episodes"]["seed-11"] = json.loads((run / "seed-11/result.json").read_text())
+    write_json(run / "run.json", manifest)
+    short, _ = scorer.episode(run, 11)
+    assert short["metrics"]["human_wrist_position_error_cm"]["status"] == "incomplete_or_invalid"
+    assert short["metrics"]["human_wrist_position_error_cm"]["value"] is None

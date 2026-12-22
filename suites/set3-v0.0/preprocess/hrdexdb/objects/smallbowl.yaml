@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: smallbowl
+      mass_kg: 0.5
+      com_m:
+      - -0.0002906194991750557
+      - 0.00043633217423936566
+      - 0.0012219992192067405
+      inertia_kg_m2:
+      - - 0.0017738520109466718
+        - 8.9561198881836e-06
+        - 2.5680495763835676e-05
+      - - 8.9561198881836e-06
+        - 0.002864512265911489
+        - -1.0711369821752597e-05
+      - - 2.5680495763835676e-05
+        - -1.0711369821752597e-05
+        - 0.0017110432968663702
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_smallbowl (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: cf8c6fed5ab6624996700f58e337df36540594131d8ac326418d03ed1b5c0d86

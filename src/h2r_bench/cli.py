@@ -30,6 +30,7 @@ COMMANDS = [
     ("Robots, tasks and suites", [
         ("prepare-robot", "Prepare the package of one robot of a suite version", "robots.model"),
         ("view-robot", "Drag the joints of a robot package in the browser", None),
+        ("view-hand-correspondence", "Show the MANO wrist and fingertip correspondence on a robot in the browser", None),
         ("prepare-task", "Assemble one demo and one robot package into a standalone task", None),
         ("prepare-suite", "Build every demo, robot and task of a suite version", "suite"),
         ("list-suite", "Print the cases of a suite in order: case_id, task directory", None),
@@ -41,6 +42,8 @@ COMMANDS = [
         ("prepare-metrics", "Freeze the scoring specification of a task", "evaluation.scoring"),
         ("declare-evaluation", "Declare methods, cases, modes and seeds before running", None),
         ("evaluate-server", "Run the physics server a method controller connects to", "evaluation.cli"),
+        ("evaluate-suite", "Evaluate a method on every case of a suite: declare, run cases in parallel, summarize",
+         None),
         ("import-method-rollout", "Import a method's own-simulator rollout as a method-sim run", None),
         ("time-stage", "Time one build command of a method (prepare or train)", "evaluation.resources"),
     ]),
@@ -57,12 +60,19 @@ COMMANDS = [
         ("export-leaderboard", "Export a frozen release as project page leaderboard data (JSON)", None),
         ("pack-submission", "Pack a frozen release and its rollouts into one leaderboard submission file", None),
         ("check-submission", "Unpack a submission, check it against a suite and re-score it", None),
+        ("check-artifacts", "Check a submission's deployment artifact archive against its build records", None),
         ("view-evaluation-results", "Browse reports and releases in a local dashboard", None),
         ("view-evaluation", "Replay a rollout in the browser", None),
         ("render-evaluation-video", "Render videos of a recorded rollout", "evaluation.visualization.video_cli"),
     ]),
+    ("Project page media", [
+        ("export-task-media", "Export the display scenes of a suite's tasks and their 3D copies for the project page",
+         "media.cli"),
+        ("export-leaderboard-media", "Export the shown rollout of every cell of a frozen leaderboard release",
+         "media.cli"),
+    ]),
 ]
-BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb"}
+BY_NAME = {"preprocess.cli", "preprocess.visualization.arctic_rgb", "media.cli"}
 # Errors a user can act on are printed as one line. Only these exact types: subclasses such as JSON decode
 # errors and errors from bugs keep their traceback.
 USER_ERRORS = (ValueError, FileExistsError, FileNotFoundError, NotADirectoryError)
@@ -111,18 +121,47 @@ def main():
     declare.add_argument("--method-sim-trajectories", type=int, default=10,
                          help="Trajectories of the method's own-simulator rollout (method-sim): 1 for a "
                               "deterministic simulator")
-    declare.add_argument("--training-seed", type=int)
-    declare.add_argument("--training-backend")
-    declare.add_argument("--group-prefix", help="Groups are <prefix>-<mode>; default: the mode")
-    declare.add_argument("--variant", help="Deployment variant reported as its own comparison group")
-    declare.add_argument("--checkpoint-environment-steps", type=int)
-    declare.add_argument("--build-record", help="The case's time-stage record; with --suite, a path containing {case_id}")
-    declare.add_argument("--shared-build-record",
-                         help="A time-stage record of a build serving several cases (time-stage --cases); "
-                              "must list each declared case")
-    declare.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
-                         help="Evaluation condition override, the same as given to evaluate-server "
-                              "(dr.*, physics_hz, initialization.*, disturbance.*, termination.*); repeat as needed")
+    suite_run = parsers["evaluate-suite"]
+    suite_run.add_argument("--batch", type=Path, required=True, help="Existing evaluation batch directory")
+    suite_run.add_argument("--suite", type=Path, required=True)
+    suite_run.add_argument("--method", required=True, help="Controller binding identity, e.g. my-method")
+    suite_run.add_argument("--backend", choices=BACKENDS, default="mujoco")
+    suite_run.add_argument("--mode", choices=("sim", "sim-dr"), default="sim")
+    suite_run.add_argument("--seeds", type=int, nargs="+", default=list(range(10)))
+    for declaring in (declare, suite_run):  # what both commands declare
+        declaring.add_argument("--timing", action="store_true",
+                               help="Time online control separately on the first seed of each physical run")
+        declaring.add_argument("--training-seed", type=int)
+        declaring.add_argument("--training-backend")
+        declaring.add_argument("--group-prefix", help="Groups are <prefix>-<mode>; default: the mode")
+        declaring.add_argument("--variant", help="Deployment variant reported as its own comparison group")
+        declaring.add_argument("--checkpoint-environment-steps", type=int)
+        declaring.add_argument("--build-record",
+                               help="The case's time-stage record; for a suite, a path containing {case_id}")
+        declaring.add_argument("--shared-build-record",
+                               help="A time-stage record of a build serving several cases (time-stage --cases); "
+                                    "must list each declared case")
+        declaring.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",
+                               help="Evaluation condition override, the same as given to evaluate-server "
+                                    "(dr.*, physics_hz, initialization.*, disturbance.*, termination.*); repeat as "
+                                    "needed")
+    suite_run.add_argument("--server-option", action="append", default=[], metavar="KEY=VALUE",
+                           help="Other evaluate-server setting, not part of the condition (e.g. timeout_s=300)")
+    suite_run.add_argument("--jobs", type=int, default=1, help="Cases run at the same time")
+    suite_run.add_argument("--workers", type=int, help="CPU threads of each server (default: UniSim chooses)")
+    suite_run.add_argument("--socket-dir", type=Path,
+                           help="Directory of the servers' sockets (default: a new one under the temp directory)")
+    suite_run.add_argument("--controller-command",
+                           help="Shell command run for each case once its socket is ready; {socket}, {case_id}, "
+                                "{method} and {task} are replaced. Without it, a controller serves --socket-dir")
+    suite_run.add_argument("--case-timeout-s", type=float,
+                           help="End a case (its server and controller command) that takes longer than this")
+    suite_run.add_argument("--resume", action="store_true",
+                           help="Do not declare: run the declared cases of the batch that have no finished rollout "
+                                "(a rollout whose server did not finish is removed and run again)")
+    suite_run.add_argument("--no-summary", action="store_true", help="Do not summarize the batch at the end")
+    suite_run.add_argument("--case", action="append", help="Evaluate only this case_id; repeat as needed")
+    suite_run.add_argument("--cases-file", type=Path, help="Evaluate only the case_ids listed in this file")
     listing = parsers["list-suite"]
     listing.add_argument("suite", type=Path)
     score = parsers["score-evaluation"]
@@ -141,6 +180,9 @@ def main():
     evaluation_output(rollout, "rollouts")
     summary = parsers["summarize-evaluations"]
     summary.add_argument("--evaluation-set", type=Path, help="Evaluation set or a report's summary.json; defaults to the batch's evaluation_set.json")
+    summary.add_argument("--split-suite", type=Path,
+                         help="Suite with a train/test split: report each declared group as train-<group> and "
+                              "test-<group>; every case must be in it with the same task")
     evaluation_output(summary, "reports")
     compare = parsers["compare-evaluations"]
     compare.add_argument("--evaluation-set", type=Path, required=True,
@@ -193,6 +235,14 @@ def main():
     checked.add_argument("--replay", action="store_true",
                          help="Also re-run every MuJoCo rollout from its recorded controller requests (CPU, minutes per case)")
     checked.add_argument("--workers", type=int, default=4, help="Rollouts replayed at a time (default: 4)")
+    deployed = parsers["check-artifacts"]
+    deployed.add_argument("artifacts", help="Artifact archive (tar), or hf://datasets/<owner>/<repo>[@<revision>]/<file>")
+    deployed.add_argument("--submission", required=True, help="The submission package the artifacts belong to, as a "
+                          "file or hf:// path")
+    deployed.add_argument("--output", type=Path, required=True,
+                          help="Directory for the package's metadata and the check (artifacts.json)")
+    deployed.add_argument("--submission-sha256", help="Expected sha256 of the submission package")
+    deployed.add_argument("--artifacts-sha256", help="Expected sha256 of the artifact archive")
     results = parsers["view-evaluation-results"]
     results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
     results.add_argument("--releases", type=Path, default=Path("runs/results"),
@@ -203,15 +253,18 @@ def main():
     results.add_argument("--view-config", type=Path,
                          help="Optional method display names and order (default: conf/evaluation/results_view.yaml "
                               "of this checkout); ignored when the file is absent")
-    robot_view = parsers["view-robot"]
-    source = robot_view.add_mutually_exclusive_group(required=True)
-    source.add_argument("--package", type=Path, help="Robot package or task directory")
-    source.add_argument("--suite-version", help="Suite version whose robot is prepared temporarily")
-    robot_view.add_argument("--robot", help="Robot of --suite-version (default: the prepare-robot default)")
-    robot_view.add_argument("--hands", nargs="+", choices=("left", "right"),
-                            help="Hands of a temporarily prepared robot (default: both)")
-    robot_view.add_argument("--host", default="127.0.0.1")
-    robot_view.add_argument("--port", type=int, default=11112)
+    for name, port in (("view-robot", 11112), ("view-hand-correspondence", 11113)):
+        robot_view = parsers[name]
+        source = robot_view.add_mutually_exclusive_group(required=True)
+        source.add_argument("--package", type=Path, help="Robot package or task directory")
+        source.add_argument("--suite-version", help="Suite version whose robot is prepared temporarily")
+        robot_view.add_argument("--robot", help="Robot of --suite-version (default: the prepare-robot default)")
+        robot_view.add_argument("--hands", nargs="+", choices=("left", "right"),
+                                help="Hands of a temporarily prepared robot (default: both)")
+        robot_view.add_argument("--host", default="127.0.0.1")
+        robot_view.add_argument("--port", type=int, default=port)
+    parsers["view-hand-correspondence"].add_argument(
+        "--mano-root", type=Path, help="Directory with MANO_LEFT.pkl and MANO_RIGHT.pkl (default: $H2R_MANO_ROOT)")
     check = parsers["check-suite"]
     check.add_argument("suite", type=Path, help="A suite directory built with prepare-suite")
     freeze = parsers["freeze-suite-version"]
@@ -245,7 +298,7 @@ def main():
                            training_seed=args.training_seed, training_backend=args.training_backend,
                            group_prefix=args.group_prefix, variant=args.variant, overrides=args.override,
                            checkpoint_environment_steps=args.checkpoint_environment_steps, build_record=args.build_record,
-                           shared_build_record=args.shared_build_record)
+                           timing=args.timing, shared_build_record=args.shared_build_record)
             if args.suite:
                 entries = declare_suite(args.batch, args.suite, **options)
             else:
@@ -265,6 +318,8 @@ def main():
                       f"(information only: processors differ in the last digits)")
             if report["different"] or report["unknown"]:
                 parser.exit(1, "The suite differs from the released version\n")
+            if report["same_split"] is False:
+                parser.exit(1, "The suite's train/test split differs from the release record\n")
             for key, what in (("same_code", "code"), ("same_libraries", "library versions")):
                 if report[key] is False:
                     parser.exit(1, f"The suite was built with other {what} than the release; build it from the "
@@ -278,6 +333,26 @@ def main():
                       f"robot packages {counts['shared_robots']} shared, {counts['new_robots']} new"
                       + (f"; {counts['changed_tasks']} shared tasks have different files"
                          if counts.get("changed_tasks") else ""))
+        elif args.command == "evaluate-suite":
+            from .evaluation.suite_run import evaluate_suite
+            if args.jobs < 1:
+                parser.error("--jobs takes a positive integer")
+            case_ids = list(args.case or [])
+            if args.cases_file:
+                case_ids += args.cases_file.read_text().split()
+            report = evaluate_suite(args.batch, args.suite, case_ids=case_ids or None,
+                                    method=args.method, backend=args.backend, mode=args.mode,
+                                    seeds=args.seeds, training_seed=args.training_seed,
+                                    training_backend=args.training_backend, overrides=args.override,
+                                    server_options=args.server_option, jobs=args.jobs, workers=args.workers,
+                                    socket_dir=args.socket_dir, controller_command=args.controller_command,
+                                    case_timeout_s=args.case_timeout_s, resume=args.resume,
+                                    summarize=not args.no_summary, group_prefix=args.group_prefix,
+                                    variant=args.variant, build_record=args.build_record,
+                                    timing=args.timing, shared_build_record=args.shared_build_record,
+                                    checkpoint_environment_steps=args.checkpoint_environment_steps)
+            if report is not None:
+                print(report)
         elif args.command == "list-suite":
             import h2r_io
             for case in h2r_io.load_suite(args.suite).cases:
@@ -353,6 +428,16 @@ def main():
                 print(f"{r['status'].upper():4}  {r['check']:{width}}  {r['detail']}")
             if any(r["status"] == "fail" for r in results):
                 parser.exit(1, "The submission failed a check\n")
+        elif args.command == "check-artifacts":
+            from .evaluation.artifacts import check_artifacts
+            results = check_artifacts(args.artifacts, args.submission, args.output,
+                                      submission_sha256=args.submission_sha256, artifacts_sha256=args.artifacts_sha256)
+            width = max(len(r["check"]) for r in results)
+            for r in results:
+                print(f"{r['status'].upper():4}  {r['check']:{width}}  {r['detail']}")
+            print(args.output / "artifacts.json")
+            if any(r["status"] == "fail" for r in results):
+                parser.exit(1, "The artifacts failed a check\n")
         elif args.command == "view-evaluation-results":
             from .config import config_directory
             from .evaluation.visualization.results_server import serve
@@ -375,22 +460,27 @@ def main():
                 if args.batch is None:
                     parser.error("--evaluation-set is required with --output")
                 args.evaluation_set = args.batch / "evaluation_set.json"
-            print(summarize_set(args.evaluation_set, args.output))
+            print(summarize_set(args.evaluation_set, args.output, split_suite=args.split_suite))
         elif args.command == "view-evaluation":
             from .evaluation.visualization.viser import serve
             serve(args.run, args.task, seed=args.seed, host=args.host, port=args.port)
-        elif args.command == "view-robot":
+        elif args.command in ("view-robot", "view-hand-correspondence"):
             if args.package is not None and (args.robot is not None or args.hands is not None):
                 parser.error("--robot and --hands apply only to a robot prepared from --suite-version")
             from .config import suite_version_directory
-            from .robots.viewer import serve
             if args.suite_version is not None:
                 try:
                     suite_version_directory(args.suite_version)
                 except ValueError as error:
                     parser.error(str(error).replace("suite_version=<version>", "--suite-version"))
-            serve(args.package, suite_version=args.suite_version, robot=args.robot, hands=args.hands,
-                  host=args.host, port=args.port)
+            options = dict(suite_version=args.suite_version, robot=args.robot, hands=args.hands, host=args.host,
+                           port=args.port)
+            if args.command == "view-robot":
+                from .robots.viewer import serve
+                serve(args.package, **options)
+            else:
+                from .robots.correspondence_viewer import serve
+                serve(args.package, mano_root=args.mano_root, **options)
         elif args.command == "prepare-task":
             from .evaluation.task import prepare_task
             print(prepare_task(args.demo, args.robot, args.output))

@@ -3,11 +3,31 @@ surface:
   num_points_per_body: 128
   candidate_count: 16384
   seed: 0
-success:
+success:  # SR-Obj-Max (`success_rate_pct`): every frame within these thresholds
   position_metric: object_surface_mean  # Each object (a root with the parts articulated to it) within the threshold on its own.
   position_threshold_m: 0.05
   orientation_threshold_deg: 30.0
   joint_threshold_deg: 30.0
+# SR-Max (`max_success_rate_pct`): SR-Obj-Max, and for each hand at every frame the distances from the human hand
+# (the bench's hand correspondence, conf/evaluation/hands/<hand>/correspondence.yaml) within these thresholds.
+max_success:
+  fingertip_threshold_m: 0.10  # Mean over the five fingertips
+  wrist_position_threshold_m: 0.20
+  wrist_orientation_threshold_deg: 90.0
+# SR-Obj-Mean (`object_mean_success_rate_pct`): a complete rollout whose object errors, each averaged over the whole
+# task, stay within these thresholds: each object's mean surface-point distance, each part's rotation and each hinge's
+# angle error. SR-Obj-Max (`success_rate_pct`) applies `success` above to every frame instead.
+object_mean_success:
+  position_metric: object_surface_mean
+  position_threshold_m: 0.025
+  orientation_threshold_deg: 15.0
+  joint_threshold_deg: 15.0
+# SR-Mean (`mean_success_rate_pct`): SR-Obj-Mean, and for each hand the distances from the human hand averaged over the
+# task within these thresholds.
+mean_success:
+  fingertip_threshold_m: 0.05  # Mean over the five fingertips
+  wrist_position_threshold_m: 0.10
+  wrist_orientation_threshold_deg: 45.0
 add_auc:
   max_distance_m: 0.10  # Fixed by the current protocol; another value is rejected.
 filter:

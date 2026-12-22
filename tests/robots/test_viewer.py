@@ -80,3 +80,40 @@ def test_viewer_builds_and_follows_a_slider(pose):
     finally:
         server.stop()
         pose.reset()
+
+
+def test_correspondence_viewer_pairs_fingertips_on_each_hand(pose):
+    """Without the licensed MANO files: a stand-in mesh whose fingertip vertices sit at known offsets."""
+    viser = pytest.importorskip("viser")
+    from h2r_bench.evaluation.correspondence import load_correspondence
+    from h2r_bench.robots.correspondence_viewer import CorrespondenceViewer
+
+    correspondence = load_correspondence("sharpa_wave")
+    vertices = np.zeros((778, 3))
+    vertices[list(correspondence.mano_vertices)] = np.arange(15).reshape(5, 3) / 100
+    hands = {side: (vertices, np.array([[0, 1, 2]], dtype=np.int32)) for side in pose.package.hands}
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    server = viser.ViserServer(host="127.0.0.1", port=port, verbose=False)
+    try:
+        viewer = CorrespondenceViewer(server, pose, correspondence, hands)
+        for side, (origin, frame, robot, human, shift) in viewer.fingertips().items():
+            np.testing.assert_allclose(origin, pose.wrist_frames()[side][0])
+            np.testing.assert_allclose(human, origin + vertices[list(correspondence.mano_vertices)] @ frame.T)
+            np.testing.assert_allclose(robot, correspondence.robot_fingertips(pose.model, pose.data, side))
+            assert not shift.any()
+        assert "Robot to MANO fingertip" in viewer.distances.content
+        viewer.overlay_toggles["shift"].value = True
+        viewer.shift_changed()
+        for side, (origin, frame, robot, human, shift) in viewer.fingertips().items():
+            # The shift moves the displayed hand up along world z; distances ignore it.
+            np.testing.assert_array_equal(shift, [0, 0, 0.3])
+            np.testing.assert_allclose(viewer.overlay[side][0].position, origin + shift, atol=1e-9)
+            np.testing.assert_allclose(viewer.overlay[side][2].points[:, 1], human + shift, atol=1e-6)
+        viewer.overlay_toggles["show"].value = False
+        viewer.update_visibility()
+        assert not any(node.visible for nodes in viewer.overlay.values() for node in nodes)
+    finally:
+        server.stop()
+        pose.reset()

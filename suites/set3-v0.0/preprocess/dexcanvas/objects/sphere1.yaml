@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: sphere1
+      mass_kg: 0.028
+      com_m:
+      - 0.0002716947121907678
+      - 1.4846725467822776e-05
+      - -1.509220863895755e-05
+      inertia_kg_m2:
+      - - 4.188455238166573e-06
+        - -9.341808173615334e-10
+        - 1.5278397773268574e-08
+      - - -9.341808173615334e-10
+        - 4.441890555967243e-06
+        - 2.8449295484970396e-09
+      - - 1.5278397773268574e-08
+        - 2.8449295484970396e-09
+        - 4.434268861188037e-06
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_sphere1 (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: a644ce785f4b73151955e7baaab36f78665b196235a2ca385aec676f40f7bb4e

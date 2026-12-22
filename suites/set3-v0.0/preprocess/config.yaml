@@ -1,0 +1,15 @@
+defaults:
+  - _self_
+
+task:
+  hand_sides: [left, right]
+
+sampling:
+  frequency_hz: 30.0
+
+start: 0
+end: null
+output_root: runs/preprocess
+# CoACD decomposition cache, addressed by geometry, CoACD version and all parameters; shared by all output
+# directories and parallel processes; not part of any package identity
+collision_cache: runs/cache/collision

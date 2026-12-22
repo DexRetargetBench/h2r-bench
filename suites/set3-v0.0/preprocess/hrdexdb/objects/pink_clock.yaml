@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: pink_clock
+      mass_kg: 0.4175
+      com_m:
+      - 0.00022407270639399816
+      - 0.07039877224289666
+      - -0.0031130724052468935
+      inertia_kg_m2:
+      - - 0.000542231507848813
+        - -1.972236091688971e-06
+        - 1.3828757107184363e-06
+      - - -1.972236091688971e-06
+        - 0.0003423867581026278
+        - 1.4558590864375932e-05
+      - - 1.3828757107184363e-06
+        - 1.4558590864375932e-05
+        - 0.0005250651876828103
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_pink_clock (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 2edf75af749bd6fb54720dc30bd006eaf259bbd99935d9436be1f8e3c8289cf2

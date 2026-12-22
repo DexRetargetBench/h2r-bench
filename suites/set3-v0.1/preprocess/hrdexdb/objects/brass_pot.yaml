@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: brass_pot
+      mass_kg: 0.1106
+      com_m:
+      - -0.0025278268317532647
+      - 0.04493775480531375
+      - -0.0025114061170372444
+      inertia_kg_m2:
+      - - 0.0001868936493199549
+        - 5.784221546259817e-06
+        - -7.031401115865009e-06
+      - - 5.784221546259817e-06
+        - 0.00019193766118947783
+        - 2.24868962373511e-06
+      - - -7.031401115865009e-06
+        - 2.24868962373511e-06
+        - 0.00018934827828120628
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_brass_pot (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 890809453a7d13b74fecdd49637b1167f75aef2cfb5a5a9f4e3f897df4f2cc04

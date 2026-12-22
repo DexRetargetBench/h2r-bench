@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: yellow_wash_tub
+      mass_kg: 0.5
+      com_m:
+      - -0.011470853076642664
+      - 0.05621460525503093
+      - 0.002622196426792718
+      inertia_kg_m2:
+      - - 0.0030554720434508285
+        - -5.5591531761974755e-05
+        - -5.310803560143331e-05
+      - - -5.5591531761974755e-05
+        - 0.004987977721692001
+        - -2.5373956593643882e-05
+      - - -5.310803560143331e-05
+        - -2.5373956593643882e-05
+        - 0.003382470898986756
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_yellow_wash_tub (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 601dcff06d1d6ae43a48e8bbd1dba1d9f83300e90247692eab5db2325fec8e6b

@@ -85,8 +85,10 @@ class VideoScene:
         self.q_indices = joint_addresses(model, recording.task["semantics"])[0]  # robot_q is the q layout
         parts = {model.body(body).id: part for part, body in recording.task["object"]["parts"].items()}
         self.object_geoms = {}
+        # Boxes and cylinders are shown at their physical size, as in the task's own video; the floor plane is
+        # not, as seen from above it would fill the frame.
         visible_environment = {g for e in recording.task["environment"].values()
-                               if e["shape"] != "mesh" for g in e["collision_geoms"]}
+                               if e["shape"] in ("box", "cylinder") for g in e["collision_geoms"]}
         for geom in range(model.ngeom):
             if model.geom(geom).name in {"table", *visible_environment}:
                 model.geom_rgba[geom] = [.75, .77, .8, 1]

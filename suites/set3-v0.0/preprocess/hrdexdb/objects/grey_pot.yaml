@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: grey_pot
+      mass_kg: 0.2324
+      com_m:
+      - 0.0009998078616823246
+      - 0.04297683385632949
+      - 0.0014545430579072922
+      inertia_kg_m2:
+      - - 0.00042814916978570374
+        - -1.998092308725324e-06
+        - -2.8922837637631564e-08
+      - - -1.998092308725324e-06
+        - 0.0004554577080941631
+        - -9.00407585557269e-06
+      - - -2.8922837637631564e-08
+        - -9.00407585557269e-06
+        - 0.00042517193424065886
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_grey_pot (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 29cd5bc6dd12027d24c450ba1d7d16024f3dcbb56649f594c1025cd8cb3b0cfb

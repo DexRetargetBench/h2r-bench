@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: wateringcan
+      mass_kg: 0.4146
+      com_m:
+      - 0.03743969696654881
+      - 0.04893097462361452
+      - -0.0013256633363101504
+      inertia_kg_m2:
+      - - 0.001049149222185726
+        - -3.217582702099952e-05
+        - 6.816858369257342e-06
+      - - -3.217582702099952e-05
+        - 0.0011433799064065576
+        - -1.177324746174297e-07
+      - - 6.816858369257342e-06
+        - -1.177324746174297e-07
+        - 0.0013695440015416786
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_wateringcan (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 81dfc4a84df58507a3d4e549f23f4300e329b4a667bca74334a30b2c2b498d72

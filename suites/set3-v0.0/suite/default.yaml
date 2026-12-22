@@ -1,0 +1,9 @@
+name: h2r_suite_set3-v0.0
+title: Dexify human clips, rebuilt from the source data  # a description; may change at any time, not part of the suite identity
+robots: [vw_free_sharpa_wave]
+datasets:
+  taco: segments
+  oakink2: segments
+  hot3d: segments
+  hrdexdb: segments
+  dexcanvas: segments

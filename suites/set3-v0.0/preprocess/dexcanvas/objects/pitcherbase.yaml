@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: pitcherbase
+      mass_kg: 0.5
+      com_m:
+      - 0.0009214895851432127
+      - -0.0029028567289550392
+      - -0.0056163707154684465
+      inertia_kg_m2:
+      - - 0.0027686041922043766
+        - 4.029680899657264e-06
+        - -2.5485618463780484e-05
+      - - 4.029680899657264e-06
+        - 0.002902207386242799
+        - -2.8666899466495737e-06
+      - - -2.5485618463780484e-05
+        - -2.8666899466495737e-06
+        - 0.0010018113138953193
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_pitcherbase (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 6875c45746be8bfaa5debc5688d8a79b39953b94f730170292af94d731a429fe

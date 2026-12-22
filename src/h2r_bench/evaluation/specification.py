@@ -13,7 +13,8 @@ from scipy.spatial.transform import Rotation, Slerp
 from h2r_io.files import content_hash, member as file_in_bundle, sha256, write_json
 from ..config import config_directory
 from ..robots.model import colliding_geoms, finger_regions, hand_semantics
-from .metrics import pose_valid
+from .correspondence import load_correspondence
+from .metrics import HAND_THRESHOLDS, pose_valid
 from .recording import grid_stride
 from .task import load_task
 
@@ -43,20 +44,30 @@ def validate_contact(c):
 def validate_config(c):
     thresholds = {"position_threshold_m", "orientation_threshold_deg", "joint_threshold_deg"}
     keys = {"surface": {"num_points_per_body", "candidate_count", "seed"},
-            "success": thresholds | {"position_metric"},
             "add_auc": {"max_distance_m"}, "filter": {"type"},
             "validation": {"quaternion_norm_atol"}, "aggregation": {"seed_std_ddof"}}
+    # SR-Max, SR-Obj-Mean and SR-Mean are optional so that specifications sealed before them still load; they leave
+    # them unavailable. SR-Mean builds on SR-Obj-Mean.
+    object_rule, hand_rule = thresholds | {"position_metric"}, set(HAND_THRESHOLDS)
+    rules = {"success": object_rule, "max_success": hand_rule, "object_mean_success": object_rule,
+             "mean_success": hand_rule}
+    keys.update({rule: fields for rule, fields in rules.items() if rule == "success" or rule in c})
+    if "mean_success" in c and "object_mean_success" not in c:
+        raise ValueError("mean_success needs object_mean_success")
     if set(c) != {*keys, "eval_hz", "contact"} or any(not isinstance(c[k], dict) or set(c[k]) != v
                                                       for k, v in keys.items()):
         raise ValueError("Unknown or missing metric configuration fields")
     positive = [c["eval_hz"], c["add_auc"]["max_distance_m"], c["validation"]["quaternion_norm_atol"]]
     if any(type(x) not in (int, float) or not np.isfinite(x) or x <= 0 for x in positive):
         raise ValueError("Metric frequencies, bounds and tolerances must be positive and finite")
-    if c["success"]["position_metric"] != "object_surface_mean":
-        raise ValueError("This protocol judges position success by success.position_metric=object_surface_mean")
-    if any(type(c["success"][k]) not in (int, float) or not np.isfinite(c["success"][k])
-           or c["success"][k] < 0 for k in thresholds):
-        raise ValueError("Success thresholds must be finite and nonnegative")
+    for rule, names in rules.items():
+        if rule not in c:
+            continue
+        if "position_metric" in names and c[rule]["position_metric"] != "object_surface_mean":
+            raise ValueError(f"This protocol judges position success by {rule}.position_metric=object_surface_mean")
+        if any(type(c[rule][k]) not in (int, float) or not np.isfinite(c[rule][k]) or c[rule][k] < 0
+               for k in names - {"position_metric"}):
+            raise ValueError("Success thresholds must be finite and nonnegative")
     s = c["surface"]
     if (any(type(x) is not int for x in s.values()) or s["num_points_per_body"] < 1
             or s["candidate_count"] < s["num_points_per_body"] or s["seed"] < 0):
@@ -156,6 +167,43 @@ def keypoint_binding(model, task, hands):
                 raise ValueError(f"Keypoint body is not below the {side} wrist: {name}")
         bound[side] = bodies
     return {"hands": bound, "keypoint_map": {"source": source, "sha256": sha256(path)}}
+
+
+# The human hand on the metric grid, per hand in grid_reference.npz as human_<side>_<name>.
+HUMAN_REFERENCE = ("wrist_position_m", "wrist_wxyz", "fingertips_m")
+
+
+def human_hand_binding(model, task, hands, reference, source_time, query):
+    """The bench's MANO correspondence of each measured hand and its human reference on the metric grid.
+
+    Returns (binding, arrays): the correspondence as the specification records it, and per hand the MANO wrist
+    position, wrist rotation (wxyz) and correspondence fingertips, interpolated like the object reference.
+    (None, {}) when the hand model has no correspondence.
+    """
+    correspondence = load_correspondence(task["semantics"]["hand"])
+    if correspondence is None:
+        return None, {}
+    correspondence.check_model(model, hands)
+    bound, arrays = {}, {}
+    for side in hands:
+        keys = [f"{side}_mano_trans", f"{side}_mano_quat", f"{side}_vertices_m"]
+        if any(key not in reference for key in keys):
+            raise ValueError(f"The demo has no MANO reference for the {side} hand")
+        trans, quat, vertices = (reference[key] for key in keys)
+        tips = correspondence.human_fingertips(vertices)
+        if (trans.shape != (len(source_time), 3) or quat.shape[:2] != (len(source_time), 16)
+                or not (np.isfinite(trans).all() and np.isfinite(quat[:, 0]).all() and np.isfinite(tips).all())):
+            raise ValueError(f"Invalid MANO reference for the {side} hand")
+        flat = tips.reshape(len(source_time), -1)
+        grid = (np.column_stack([np.interp(query, source_time, v) for v in trans.T]),
+                Slerp(source_time, Rotation.from_quat(quat[:, 0], scalar_first=True))(query).as_quat(scalar_first=True),
+                np.column_stack([np.interp(query, source_time, v) for v in flat.T]).reshape(len(query), *tips.shape[1:]))
+        arrays.update({f"human_{side}_{name}": value for name, value in zip(HUMAN_REFERENCE, grid)})
+        bound[side] = {"mano_axes_in_wrist_frame": correspondence.mano_axes[side].tolist(),
+                       "fingertips": [{"body": body, "xyz": point.tolist()} for body, (_, point)
+                                      in zip(correspondence.robot_bodies(side), correspondence.robot_points)]}
+    return {"hands": bound, "mano_vertices": list(correspondence.mano_vertices),
+            "correspondence": {"source": correspondence.source, "sha256": correspondence.sha256}}, arrays
 
 
 def sample_surface(vertices, faces, settings, identity):
@@ -309,7 +357,8 @@ def prepare_spec(task_path, output, config, *, physics_hz=None):
                 "reference_sampling": {"frequency_hz": info["reference_hz"],
                                        "endpoint_policy": info["sampling"]["endpoint_policy"]},
                 "body_selection": "explicit_targets_equal_weight",
-                "keypoint_positions": "wrist_frame_and_mapped_body_origins_at_recorded_joints"}
+                "keypoint_positions": "wrist_frame_and_mapped_body_origins_at_recorded_joints",
+                "human_hand_reference": "mano_wrist_and_correspondence_fingertips_linear_slerp_v1"}
     spec = {**protocol, "protocol_id": content_hash(protocol), "task_id": task["task_id"],
             "task_path": os.path.relpath(task_path, output), "reference": info,
             "robot_name": task["robot_name"], "robot_id": task["robot_id"],
@@ -328,10 +377,13 @@ def prepare_spec(task_path, output, config, *, physics_hz=None):
             "contact": contact_binding(model, task, parts)}
     # World positions of these points come from the task model at the recorded joint positions.
     spec["keypoints"] = keypoint_binding(model, task, hands)
+    # The human hand under the bench's correspondence; the robot side comes from the same kinematics.
+    spec["human_hands"], human = human_hand_binding(model, task, hands, ref, source_time, query)
     output.mkdir(parents=True, exist_ok=False)
     try:
         np.savez_compressed(output / "surface_points.npz", points=np.asarray(samples))
-        np.savez_compressed(output / "grid_reference.npz", poses=poses, joints=joints, tick=ticks, time_s=times)
+        np.savez_compressed(output / "grid_reference.npz", poses=poses, joints=joints, tick=ticks, time_s=times,
+                            **human)
         OmegaConf.save(OmegaConf.create({"task": str(task_path), "output": str(output), "physics_hz": physics_hz,
                                          "metrics": config}), output / "resolved_config.yaml", resolve=True)
         spec["files"] = {p.name: sha256(p) for p in sorted(output.iterdir())}

@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: blue_alarm
+      mass_kg: 0.0492
+      com_m:
+      - 0.001958449519236349
+      - 0.0001979793415776308
+      - -0.0026939073637598857
+      inertia_kg_m2:
+      - - 1.5786041465647215e-05
+        - -5.599810343063824e-06
+        - -2.885860267895656e-06
+      - - -5.599810343063824e-06
+        - 2.2363654149620755e-05
+        - -3.703922670492954e-06
+      - - -2.885860267895656e-06
+        - -3.703922670492954e-06
+        - 2.065255472232353e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_blue_alarm (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 7f9910d6431a7af9ae5b1f18924f622dd7cbe2df4c62ebb1c4fb3e14c90f2c45

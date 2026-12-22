@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: box_pink
+      mass_kg: 0.5
+      com_m:
+      - -0.0020463934322767687
+      - -0.025540807999448693
+      - -0.010268159647348814
+      inertia_kg_m2:
+      - - 0.004500134340064518
+        - -4.838890386970746e-05
+        - -4.829857778572491e-05
+      - - -4.838890386970746e-05
+        - 0.00522943726469543
+        - 0.000356363141568183
+      - - -4.829857778572491e-05
+        - 0.000356363141568183
+        - 0.003119530951149321
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_box_pink (sanbens/Dexify@ed0f452); COM and inertia of that mass spread
+        uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: d672e6a06f73b427e77733b9b4f2c016f001219a3b38e5d782ad753f5bec51fc

@@ -29,6 +29,8 @@ the bench only needs a controller process that speaks a small socket protocol.
 - **Demo**: a preprocessed demonstration: hand and object reference, object meshes, physics scene.
 - **Robot**: a packaged robot: dexterous hands, what carries them, and how each joint is commanded ([docs/robots.md](docs/robots.md)).
 - **Task**: one demo and one robot assembled into one physics model, sealed with a `task_id`; the same for every method.
+- **Task set / suite version**: a group of demonstrations chosen by one rule, released in versions
+  (`suites/<version>/`); each version builds one suite.
 - **Suite / case**: the ordered list of tasks every method receives. Each entry is a case: a named slot
   `<dataset>/<sequence>/<robot>` holding one task. Results are compared by case; the `task_id` confirms that the task is the same.
 
@@ -48,7 +50,7 @@ The `video` extra adds MP4 export.
 ## 🚀 Quickstart
 
 Evaluate the example controller on the example task. Everything it needs is in this repository: a preprocessed TACO
-demonstration in `examples/demos/` and the robot of suite v0.4.
+demonstration in `examples/demos/` and the robot of suite version v0.4.
 
 **1. Task.** Create an evaluation batch, prepare the robot and assemble the task:
 
@@ -90,7 +92,7 @@ h2r-bench summarize-evaluations --batch "$BATCH"
 The example controller never touches the object, so the task fails (SR 0%); AUC10-All is still about 60% because
 the untouched object stays near its reference for much of the clip. Your method replaces step 2. The report is in
 `$BATCH/reports/<timestamp>/results.md`. A rerun needs a new batch. Building tasks from the raw datasets is covered
-in [docs/suites/v0.4.md](docs/suites/v0.4.md), evaluating a whole suite in
+in [docs/suites/](docs/suites/README.md), evaluating a whole suite in
 [docs/evaluation/README.md](docs/evaluation/README.md).
 
 ## 🔌 Plug in your method
@@ -117,7 +119,9 @@ The full rules are in [docs/evaluation/protocol.md](docs/evaluation/protocol.md)
 
 ## 📊 Metrics
 
-- **Tracking Accuracy**: whether the objects follow the reference (success rate, ADD-AUC, tracking errors).
+- **Success**: whether the task succeeded, judged on the objects alone or together with the hands' distance from the human hand, at every frame or on task averages.
+- **Object Tracking**: how closely the objects follow the reference (ADD-AUC, tracking errors).
+- **Human Hand Fidelity**: how far the robot hand is from the human hand (fingertips, wrist position and orientation); a reference, not ranked.
 - **Action Quality**: how the robot moves and touches (wrist and finger smoothness, contact chattering, contact force fluctuation).
 - **Efficiency**: build time (preparation and training) per second of human demonstration.
 
@@ -133,26 +137,23 @@ h2r-bench view-evaluation --run "$BATCH/rollouts/pour-hold-sim" --seed 0   # 3D 
 Releases and the dashboard are described in [docs/evaluation/README.md](docs/evaluation/README.md), videos in
 [docs/evaluation/video.md](docs/evaluation/video.md).
 
-## 🏷️ Suite versions
+## 🧩 Task sets
 
-Everything that decides task content (sequences, their settings, scene physics, robots) belongs to one suite
-version, the directory `suites/<version>/`. Every command that builds demos, robots or suites names its version
-(`suite_version=v0.4`). The current version is `v0.4`; `v0.1` and `v0.2` stay available.
-New versions are named by task set, `set<N>-v<major>.<minor>`; `v0.1` to `v0.4` are the versions of set1. `set2-v0.0`,
-with HOT3D contact segments, complete TACO sequences and OakInk2 action stages, is in development and not for published results.
-Versions and their differences are listed in [docs/suites/](docs/suites/README.md).
+| Task set | Latest version | Tasks | Datasets |
+| --- | --- | --- | --- |
+| [Set 1: 50 diverse and challenging tasks](docs/suites/set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
+| [Set 2: large-scale HOT3D, TACO and OakInk2 segments](docs/suites/set2-v0.0.md) | `set2-v0.0` (in development) | 8,013 | HOT3D, TACO, OakInk2 |
+| [Set 3: Dexify's large-scale tasks](docs/suites/set3.md) | `set3-v0.1` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
-## 💾 Full datasets
-
-Suite `v0.4` has 50 tasks, 10 each from ARCTIC, OakInk2, HOT3D, TACO and DexterHand. You build it from the raw datasets;
-the data it needs, how to build it and how to check it against the release are in
-[docs/suites/v0.4.md](docs/suites/v0.4.md).
+You build a suite from the raw datasets; each set's page lists the data it needs, how to build it and how to check
+it against the release. Every command that builds demos, robots or suites names its version
+(`suite_version=v0.4`). Versions and their naming are described in [docs/suites/](docs/suites/README.md).
 
 ## 🎯 Scope
 
 - **Evaluation modes**: `sim` on MuJoCo (CPU) or MJWarp (GPU), `sim-dr` on request, and `method-sim`, the method's
   own simulator rollout reported alongside.
-- **Robots**: `vw_free_sharpa_wave` in suite v0.4, two Sharpa Wave hands on free-floating virtual wrists.
+- **Robots**: `vw_free_sharpa_wave` in every task set, two Sharpa Wave hands on free-floating virtual wrists.
 
 ## 📚 Related work
 
@@ -164,13 +165,17 @@ Methods for physical retargeting of hand-object interaction:
 | DexMachina | DexMachina: Functional Retargeting for Bimanual Dexterous Manipulation | [🌐 Project](https://project-dexmachina.github.io) · [📄 arXiv](https://arxiv.org/abs/2505.24853) |
 | SPIDER | SPIDER: Scalable Physics-Informed Dexterous Retargeting | [🌐 Project](https://jc-bao.github.io/spider-project/) · [📄 arXiv](https://arxiv.org/abs/2511.09484) |
 | ConTrack | ConTrack: Constrained Hand Motion Tracking with Adaptive Trade-off Control | [🌐 Project](https://www.lyt0112.com/projects/ConTrack) · [📄 arXiv](https://arxiv.org/abs/2606.03177) |
+| TopoRetarget | TopoRetarget: Interaction-Preserving Retargeting for Dexterous Manipulation | [🌐 Project](https://toporetarget2026.github.io/TopoRetarget/) · [📄 arXiv](https://arxiv.org/abs/2606.16272) |
 | CHORD | Learning Dexterous Manipulation Using Contact Wrench Guidance from Human Demonstration | [🌐 Project](https://nvidia-isaac.github.io/video_to_data/chord/) · [📄 arXiv](https://arxiv.org/abs/2607.00033) |
 | REGRIND | A Minimalist Retargeting-Guided Reinforcement Learning Recipe for Dexterous Manipulation | [🌐 Project](https://www.yunhaifeng.com/REGRIND/) · [📄 arXiv](https://arxiv.org/abs/2607.11874) |
 | FlashDexRetarget | FlashDexRetarget: Accelerating Dexterous Manipulation Data Generation through Multi-Motion Retargeting | [🌐 Project](https://holiday-robot.github.io/FlashDexRetarget/) · [📄 arXiv](https://arxiv.org/abs/2610.01849) |
 | GNR | Generative Neural Retargeting for Human-to-Robot Dexterous Manipulation | [🌐 Project](https://yy-gx.github.io/GNR/) · [📄 arXiv](https://arxiv.org/abs/2610.12440) |
 | DexMimic | DexMimic: A Generalist Dexterous Hand-Object Tracking Policy via Value-Guided Reset Allocation | [🌐 Project](https://zhexiluo.github.io/DexMimic/) · [📄 arXiv](https://arxiv.org/abs/2610.19089) |
+| DexDuet | DexDuet: Learning Contact-Preserving Bimanual Dexterity from Human Demonstrations | [🌐 Project](https://rcl-robotics.github.io/Dexduet.io/) · [📄 arXiv](https://arxiv.org/abs/2611.30495) |
 | DexLink | DexLink: Synthesizing Dexterous Behaviors from Chained Hand-Object Poses | [🌐 Project](https://dex-link.github.io/) · [📄 arXiv](https://arxiv.org/abs/2611.34936) |
 | Dexify | Dexify: Dexterous Hand-Object Retargeting Made Easy with a Differentiable World Model | [🌐 Project](https://sanbens.github.io/dexify/) · [📄 arXiv](https://arxiv.org/abs/2611.41056) |
+| Toccata | Toccata: Scaling Dexterous Hand-Object Tracking with Physics Simulation Gradients | [📄 arXiv](https://arxiv.org/abs/2612.06199) |
+| ContactForge | ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model | [🌐 Project](https://contactforge.github.io/) · [📄 arXiv](https://arxiv.org/abs/2612.11705) |
 
 ## 🗂️ Repository layout
 

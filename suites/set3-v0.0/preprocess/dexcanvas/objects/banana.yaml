@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: banana
+      mass_kg: 0.1748
+      com_m:
+      - 0.0005410488943283483
+      - -0.0004094645772171867
+      - 0.004339808141782618
+      inertia_kg_m2:
+      - - 0.00041738450584920055
+        - -1.1915596351367718e-06
+        - 1.2495283170918601e-05
+      - - -1.1915596351367718e-06
+        - 0.0004315572883116853
+        - -3.2966653605908704e-05
+      - - 1.2495283170918601e-05
+        - -3.2966653605908704e-05
+        - 4.715434591194018e-05
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of dc_banana (sanbens/Dexify@ed0f452); COM and inertia of that mass spread uniformly
+        over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 613f37e42bfeb2fe59b9b0008bf56bbb6b5747370082e5782bd3f17d26075c02

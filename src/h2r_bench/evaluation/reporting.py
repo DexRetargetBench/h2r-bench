@@ -1,5 +1,6 @@
 """Portable result reports and Markdown; no scoring or simulator dependencies."""
 
+import gzip
 import hashlib
 import html
 import json
@@ -9,15 +10,26 @@ from threading import Lock
 from .conditions import METHOD_SIM
 
 
-FORMAT = "h2r-summary-v2"
-# Action Quality is summarized over every complete rollout, failed or not; AUC10-All over every expected trajectory.
+FORMAT = "h2r-summary-v3"
+# v3 keeps the episode records in a file next to summary.json and, for the cases of a group, no copies of what
+# the episodes hold; v2 reports, with everything in summary.json, stay readable.
+FORMATS = ("h2r-summary-v2", FORMAT)
+EPISODES_FILE = "episodes.jsonl.gz"
+# Action Quality and Human Hand Fidelity are summarized over every complete rollout, failed or not; the success
+# rates and AUC10-All over every expected trajectory.
 AGGREGATION_POLICY = "auc_all_and_success_v2"
 # The scoring code a result was computed with; results scored by different code are never pooled or compared.
 SCORING_FILES = ("metrics.py", "specification.py", "scoring.py", "recording.py")
 # Report, comparison and dashboard headings. Saved reports keep the labels they were written with.
 METRIC_GROUPS = {
-    "Tracking Accuracy": {
-        "success_rate_pct": "SR (%) ↑",
+    "Success": {
+        # The rates that also require the human hand first, then the object-only rates; task average before every frame.
+        "mean_success_rate_pct": "SR-Mean (%) ↑",
+        "max_success_rate_pct": "SR-Max (%) ↑",
+        "object_mean_success_rate_pct": "SR-Obj-Mean (%) ↑",
+        "success_rate_pct": "SR-Obj-Max (%) ↑",
+    },
+    "Object Tracking": {
         "add_auc_10_all_pct": "AUC10-All (%) ↑",
         "add_auc_10_success_pct": "AUC10-SR (%) ↑",
         "object_position_error_cm": "Object position (cm) ↓",
@@ -25,6 +37,11 @@ METRIC_GROUPS = {
         "articulation_joint_error_deg": "Articulation (deg) ↓",
         "surface_position_error_cm": "Surface position (cm) ↓",
         "surface_velocity_error_m_s": "Surface velocity (m/s) ↓",
+    },
+    "Human Hand Fidelity": {
+        "human_fingertip_error_cm": "Fingertip vs human (cm)",
+        "human_wrist_position_error_cm": "Wrist position vs human (cm)",
+        "human_wrist_orientation_error_deg": "Wrist orientation vs human (deg)",
     },
     "Action Quality": {
         "wrist_translation_acceleration_m_s2": "Wrist translation acceleration (m/s²) ↓",
@@ -41,7 +58,8 @@ METRIC_GROUPS = {
         "grip_force_to_weight": "Grip force (× object weight)",
     },
     "Efficiency": {
-        "synthesis_time_ratio": "Processing time (× human time) ↓",
+        "synthesis_time_ratio": "Offline time (× human time) ↓",
+        "online_control_time_ratio": "Online control time (× task) ↓",
     },
 }
 
@@ -65,12 +83,29 @@ def file_sha256(path):
     return digest
 
 
+def read_report(path):
+    """A report's summary.json with its episode records, which a v3 report keeps in EPISODES_FILE."""
+    path = Path(path)
+    data = json.loads(path.read_text())
+    stored = data.get("episodes_file") if isinstance(data, dict) else None
+    if stored is not None:
+        episodes = path.with_name(EPISODES_FILE)
+        if file_sha256(episodes) != stored["sha256"]:
+            raise ValueError(f"{episodes} is not the episode file of {path.name}")
+        with gzip.open(episodes, "rt") as lines:
+            data["episodes"] = [json.loads(line) for line in lines]
+    return data
+
+
 def load_scored_report(path):
-    """A summary report as (data, file hash, scoring code hashes); comparisons and releases take only these."""
+    """A summary report as (data, file hash, scoring code hashes); comparisons and releases take only these.
+
+    The hash of summary.json covers the episode records through the hash it holds of their file.
+    """
     path = Path(path)
     digest = file_sha256(path)
-    data = json.loads(path.read_text())
-    if data.get("format") != FORMAT or data.get("aggregation_policy") != AGGREGATION_POLICY:
+    data = read_report(path)
+    if data.get("format") not in FORMATS or data.get("aggregation_policy") != AGGREGATION_POLICY:
         raise ValueError(f"{path}: expected a {FORMAT} report with {AGGREGATION_POLICY}; regenerate it")
     scoring = {k: (data.get("code_hashes") or {}).get(k) for k in SCORING_FILES}
     if any(v is None for v in scoring.values()):
@@ -81,7 +116,7 @@ def load_scored_report(path):
 def read_evaluation_set(path):
     """The embedded snapshot uses paths relative to its containing report."""
     data = json.loads(Path(path).read_text())
-    if data.get("format") == FORMAT:
+    if data.get("format") in FORMATS:
         data = data["evaluation_set"]
     if data.get("format") != "h2r-evaluation-set-v1" or not data.get("entries"):
         raise ValueError(f"Expected a nonempty evaluation set or {FORMAT} report")
@@ -124,12 +159,25 @@ def checkpoint_label(checkpoint):
 
 
 def write_report(report, output):
-    """Publish the discovery file last; never overwrite a saved report."""
+    """Publish the discovery file last; never overwrite a saved report.
+
+    The episode records go to EPISODES_FILE, one JSON line each; summary.json holds the rest and the hash of
+    that file (`read_report` joins them again).
+    """
     output = Path(output)
     markdown = render_markdown(report)
-    payload = json.dumps(report, indent=2, allow_nan=False) + "\n"
+
+    def text(value):
+        return json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n"
+
+    lines = "".join(text(episode) for episode in report["episodes"]).encode()
     output.mkdir(parents=True, exist_ok=False)
     (output / "results.md").write_text(markdown)
+    with open(output / EPISODES_FILE, "wb") as file, gzip.GzipFile("", "wb", fileobj=file, mtime=0) as stream:
+        stream.write(lines)  # no name or time in the header: the same records give the same file
+    stored = {"path": EPISODES_FILE, "sha256": file_sha256(output / EPISODES_FILE), "count": len(report["episodes"])}
+    payload = text({("episodes_file" if key == "episodes" else key): (stored if key == "episodes" else value)
+                    for key, value in report.items() if key != "episodes_file"})
     (output / ".summary.json.tmp").write_text(payload)
     (output / ".summary.json.tmp").replace(output / "summary.json")
     return output
@@ -193,7 +241,9 @@ def resource_lines(group):
                      number(sequence["resources"].get("human_s"), 2),
                      matches[build["verification"]] if build else "unrecorded",
                      number(online.get("controller_step_ms"), 2), number(online.get("controller_s_per_simulated_s"), 3),
-                     number(online.get("controller_start_wait_s"))])
+                     number(online.get("controller_start_wait_s")),
+                     statistic(sequence["resources"].get("online_control_time"), "first_step_wait_s", 3),
+                     statistic(sequence["metrics"].get("online_control_time_ratio"), "mean", 3)])
     build, online = resources["build"], resources["online"]
     stages = build["stages"]
     efficiency = group["metrics"].get("synthesis_time_ratio") or {}
@@ -202,23 +252,28 @@ def resource_lines(group):
                  f"{build['n_verified']} / {build['n_recorded']} / {resources['n_sequences']}",
                  statistic(online["controller_step_ms"], "mean", 2),
                  statistic(online["controller_s_per_simulated_s"], "mean", 3),
-                 statistic(online["controller_start_wait_s"], "mean")])
+                 statistic(online["controller_start_wait_s"], "mean"), "—", "—"])
     rows.append(["Total", statistic(stages.get("prepare"), "total"), statistic(stages.get("train"), "total"),
                  statistic(build["wall_s"], "total"), number(efficiency.get("processing_s")),
-                 number(efficiency.get("human_s"), 2), "", "—", "—", "—"])
+                 number(efficiency.get("human_s"), 2), "", "—", "—", "—", "—",
+                 statistic(group["metrics"].get("online_control_time_ratio"), "mean", 3)])
+    timed = group["metrics"].get("online_control_time_ratio", {}).get("n_timed", 0)
     gpus = ", ".join(build["visible_gpus"]) or "unrecorded"
     return ["Wall-clock resources (not scores). Build stages are timed outside the method with `time-stage`. "
             "Build stages repeat "
             "in every condition of a case; failed attempts are counted separately. A shared part (one build serving "
-            "several cases) appears in full in each case it serves and counts once in the totals; Processing is the "
+            "several cases) appears in full in each case it serves and counts once in the totals. Offline time is the "
             "case's own successful time plus its human-duration share of each shared run, the numerator of the "
             "efficiency metric. Checkpoint match: the record's "
             f"latest training artifact has the evaluated checkpoint's hash (mean row: verified / recorded / sequences). "
             f"Visible GPUs: {markdown_cell(gpus)}. Controller time is the evaluator's wait for the commands of all "
-            "episodes of a run, stepped together; it excludes physics and recording.", "",
-            *markdown_table(["Sequence", "Prepare (s)", "Train (s)", "Build (s)", "Processing (s)", "Human input (s)",
+            "episodes of a run, stepped together. Online control time measures one episode separately, "
+            "excluding setup, physics, recording and the first command with its task interval. "
+            f"Timed {timed} of {resources['n_sequences']} cases.", "",
+            *markdown_table(["Sequence", "Prepare (s)", "Train (s)", "Build (s)", "Offline time (s)", "Human input (s)",
                              "Checkpoint match",
-                             "Controller (ms/step)", "Controller (s/simulated s)", "Controller setup (s)"], rows)]
+                             "Batch controller (ms/step)", "Batch controller (s/simulated s)", "Controller setup (s)",
+                             "First command wait (s)", "Online control time (× task)"], rows)]
 
 
 def method_sim_lines(report):
@@ -272,7 +327,8 @@ def method_sim_lines(report):
 
 def seed_totals(metric, keys=("n_valid", "n_eligible", "n_expected", "n_excluded_failed", "n_excluded_incomplete",
                                  "n_invalid", "n_no_contact")):
-    counts = (metric or {}).get("per_seed_counts", [])
+    # A group's metric lists the counts of each seed; a case's metric holds their totals itself.
+    counts = (metric or {}).get("per_seed_counts") or [metric or {}]
     totals = {key: sum(c.get(key, 0) for c in counts) for key in keys}
     # Outside the metric's population: an SR failure, or for Action Quality a rollout that did not run to the end.
     totals["n_excluded"] = totals["n_excluded_failed"] + totals["n_excluded_incomplete"]
@@ -282,12 +338,21 @@ def seed_totals(metric, keys=("n_valid", "n_eligible", "n_expected", "n_excluded
 def render_markdown(report):
     metric_groups = report["metric_groups"]
     lines = ["# Evaluation results", "", f"Report: {markdown_cell(report['report_id'])}", "",
+             *([f"Groups are divided into train-* and test-* by the train/test split of suite "
+                f"{markdown_cell(report['split']['suite_name'])} (`{report['split']['suite_id']}`).", ""]
+               if report.get("split") else []),
              f"Aggregation: `{report['aggregation_policy']}`. Mean ± sample standard deviation across evaluation seeds.",
              "Training seeds remain separate. Overall uses the full declared set, aggregating cases within each "
              "evaluation seed before averaging seeds; it is not the arithmetic mean of the sequence rows.", "",
-             "SR and AUC10-All include every expected trajectory. AUC10-SR and the tracking errors use SR-successful "
-             "trajectories. The Action Quality metrics use complete rollouts, successful or not. Missing frames "
-             "contribute zero to AUC with the full reference denominator.",
+             "The success rates and AUC10-All include every expected trajectory. SR-Mean needs SR-Obj-Mean and "
+             "each hand's distances from the human hand averaged over the task within thresholds; SR-Max needs "
+             "SR-Obj-Max and the same distances at every frame. SR-Obj-Mean needs each object error averaged over the "
+             "task within its thresholds and SR-Obj-Max every frame within looser ones. AUC10-SR and the object tracking errors use SR-Obj-Max-successful "
+             "trajectories. Human Hand Fidelity and Action Quality use complete rollouts, successful or not. Missing "
+             "frames contribute zero to AUC with the full reference denominator.",
+             "Fingertip, wrist position and wrist orientation vs human: mean distance of the robot hand from the "
+             "demonstrated MANO hand under the bench's correspondence, over all frames and hands; a reference with no "
+             "better direction, since a method may rightly deviate from the human hand.",
              "Hand keypoint acceleration and jerk: RMS acceleration and jerk of the world positions of each hand's "
              "keypoints (wrist frame and points along every finger), from the task model at the recorded joint "
              "positions.",
@@ -300,7 +365,7 @@ def render_markdown(report):
              "includes them at zero.",
              "Complete means a complete valid recording, not task success. Empty values retain their status; "
              "a single valid seed has no sample standard deviation.",
-             "Efficiency: successful build time (preparation and training, CPU and GPU stages; "
+             "Offline time measures successful build time (preparation and training, CPU and GPU stages; "
              "failed attempts and evaluation rollouts excluded) per second of human input over every declared "
              "sequence; a build shared by several cases is split by their human duration. It has no seed spread "
              "and depends on the recorded hardware.", ""]
@@ -362,13 +427,17 @@ def render_markdown(report):
                 # Build records and online controller timing belong beside the efficiency metric.
                 lines += resource_lines(group)
         lines += ["Metric coverage (valid / eligible / expected trajectories; excluded = outside the metric's "
-                  "population: SR failures for sr_success, incomplete rollouts for complete_rollout):", ""]
+                  "population: SR failures for sr_success, incomplete rollouts for complete_rollout). A sequence is "
+                  "listed only for the metrics with excluded or invalid trajectories:", ""]
         rows = []
-        for row in [*group["sequences"], {**group, "label": "Overall"}]:
+        for overall, row in [*((False, sequence) for sequence in group["sequences"]),
+                             (True, {**group, "label": "Overall"})]:
             for name, metric in row["metrics"].items():
-                if name == "synthesis_time_ratio":
+                if name in METRIC_GROUPS["Efficiency"]:
                     continue
                 totals = seed_totals(metric)
+                if not (overall or totals["n_excluded"] or totals["n_invalid"]):
+                    continue
                 rows.append([row["label"], name, metric["population"],
                              f"{totals['n_valid']} / {totals['n_eligible']} / {totals['n_expected']}",
                              totals["n_excluded"], totals["n_invalid"], totals["n_no_contact"]])

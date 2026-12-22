@@ -14,6 +14,7 @@ src/h2r_bench/
   robots/             # robot packages, scene assembly, robot viewer
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
       backends/       # physics stepping through UniSim (MuJoCo / MJWarp)
+  media/              # project page media: task scenes, 3D data, leaderboard rollout videos and tracks
   suite.py            # prepare-suite / freeze-suite-version / check-suite
   equivalence.py      # whether two builds of one recipe hold the same content
 packages/h2r-io/        # h2r_io: the only reader of demo / robot / task / suite, plus the protocol client
@@ -37,14 +38,18 @@ prepare-task             demo + robot -> task package   (prepare-suite: all case
 prepare-metrics          task -> metric spec
 declare-evaluation       methods, cases, seeds and condition -> evaluation set
 evaluate-server          task + method controller (socket) -> rollout records
+evaluate-suite           suite + method -> declared set, one evaluate-server per case (in parallel), report
 import-method-rollout    method's own-simulator rollout -> method-sim rollout
 score-evaluation         spec + records -> per-trajectory scores
-summarize-evaluations    evaluation set -> summary.json, results.md
+summarize-evaluations    evaluation set -> summary.json, episodes.jsonl.gz, results.md
 create-release, add-to-release, freeze-release    reports -> release
 export-leaderboard       frozen release -> project page leaderboard data (JSON)
 pack-submission          frozen release + cell rollouts + build records -> submission package (.tar.gz)
 check-submission         submission package + suite -> checks and a re-scored report
+check-artifacts          deployment artifact archive + submission package -> per-case coverage of the deployed files
 view-evaluation-results  reports and releases -> dashboard
+export-task-media        suite -> display scenes and their 3D copies for the project page
+export-leaderboard-media frozen release + task scenes -> shown seed, video and 3D track per cell, manifest
 ```
 
 The package formats are in [formats.md](../formats.md), the conditions and recording rules in [evaluation/protocol.md](../evaluation/protocol.md), the metrics in [evaluation/metrics.md](../evaluation/metrics.md).
@@ -65,11 +70,11 @@ flowchart LR
 
 **`packages/h2r-io/` (`h2r_io`).** Reads and verifies the four package kinds, provides the joint groups and column layout, the MANO decoder, the method rollout package format and the protocol client. Depends only on NumPy, so methods use it without installing bench. See [formats.md](../formats.md).
 
-**`preprocess/`.** One pipeline for all datasets (`pipeline.py`) with per-dataset adapters (`arctic/`, `oakink2/`, `hot3d/`, `taco/`, `dexterhand/`); dataset differences exist only in the adapters. The shared modules cover MANO conversion, resampling to the common clock, table placement, quality and admission, supports and static environment, object physics, collision geometry (`collision_geometry.py`) and object penetration checks (`penetration.py`), the MJCF scene, and writing the demo package. `visualization/` holds the read-only demo viewer and ARCTIC RGB video. A dataset may also have a segment list (`<dataset>/segments/segments.jsonl`, used for HOT3D, TACO and OakInk2 in set2): one record per automatically selected segment, from which `config.profile_config` composes a profile without a sequence file. For HOT3D, `hot3d/segments.py` selects the segments from whole recordings, `hot3d/segment_list.py` authors the list (with the support boxes of `hot3d/support_planes.py`) and builds every candidate to record its admission, and `hot3d/object_profiles.py` writes the nominal object physics; the rules are in `hot3d/segments.yaml`. See [preprocess.md](../preprocess.md).
+**`preprocess/`.** One pipeline for all datasets (`pipeline.py`) with per-dataset adapters (`arctic/`, `oakink2/`, `hot3d/`, `taco/`, `dexterhand/`, `hrdexdb/`, `dexcanvas/`); dataset differences exist only in the adapters. The shared modules cover MANO conversion, resampling to the common clock, table placement, quality and admission, supports and static environment, object physics, collision geometry (`collision_geometry.py`) and object penetration checks (`penetration.py`), the MJCF scene, and writing the demo package. `visualization/` holds the read-only demo viewer and ARCTIC RGB video. A dataset may also have a segment list (`<dataset>/segments/segments.jsonl`, used for HOT3D, TACO and OakInk2 in set2 and for set3): one record per segment, from which `config.profile_config` composes a profile without a sequence file. For HOT3D, `hot3d/segments.py` selects the segments from whole recordings, `hot3d/segment_list.py` authors the list (with the support boxes of `hot3d/support_planes.py`) and builds every candidate to record its admission, and `hot3d/object_profiles.py` writes the nominal object physics; the rules are in `hot3d/segments.yaml`. `dexify/` turns Dexify's clip list into segment lists: `sources.py` maps a clip to its source sequence and reads it, `match.py` finds the clip's window and rigid transform from its hand joints, and `segment_list.py` writes the list with Dexify's support disks and masses and builds every candidate. See [preprocess.md](../preprocess.md).
 
-**`robots/`.** `model.py` extracts the selected hands from a version's robot model and seals a robot package; `assembly.py` combines a demo scene and a robot into a task scene; `viewer.py` is a kinematic robot viewer. See [robots.md](../robots.md).
+**`robots/`.** `model.py` extracts the selected hands from a version's robot model and seals a robot package; `assembly.py` combines a demo scene and a robot into a task scene; `viewer.py` is a kinematic robot viewer, and `correspondence_viewer.py` adds the MANO hand of the bench's hand correspondence (`evaluation/correspondence.py`) to it. See [robots.md](../robots.md).
 
-**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite; `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
+**`suite.py`.** Builds the demos, robots and tasks of a suite version and seals the suite, recording the version's train/test split (`split.json`) beside it; `freeze-suite-version` writes `release.json` for a finished version, and `check-suite` compares a built suite with it.
 
 **`equivalence.py`.** Package ids name recipes, so the demo and robot builders compare each result with earlier builds of the same recipe and refuse one whose content changed beyond floating-point noise.
 
@@ -78,17 +83,23 @@ flowchart LR
 | Group | Modules | Responsibility |
 | --- | --- | --- |
 | Tasks | `task.py`, `initialization.py` | Assemble and load task packages; initial-state penetration admission |
-| Server | `cli.py`, `server.py`, `protocol.py` | `evaluate-server`, socket handshake and timeouts |
+| Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` optionally times one episode per case serially before running scored cases in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `base_profile.py` | Per-seed lifecycle, controller observations, DR and seed disturbance, contact sensing, mobile base reference |
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
-| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) |
-| Releases | `release.py`, `leaderboard.py`, `submission.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check |
+| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) and validation and pooling of single-episode control times |
+| Releases | `release.py`, `leaderboard.py`, `submission.py`, `artifacts.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check; deployment artifact archives checked against a package's bindings and build records |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 
 **`data/`.** Download of the official raw data at pinned revisions ([download](../datasets/download.md)).
+
+**`media/`.** Display media for the project page; it reads sealed tasks and recorded rollouts and changes no
+result. `task_scene.py` writes a task's display scene (camera, objects, hands), `web3d.py` its copy for the page's
+3D viewer, `selection.py` the seed shown for each release cell, `rollout3d.py` the robot asset and a rollout's
+track for the viewer, and `leaderboard_media.py` the videos (through the evaluation videos' renderer, from the
+task scene's camera), tracks and manifests of a release ([leaderboard](../evaluation/leaderboard.md#rollout-media)).
 
 ## Dependency direction
 

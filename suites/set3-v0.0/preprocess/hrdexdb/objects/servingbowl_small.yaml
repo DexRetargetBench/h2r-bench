@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    object:
+      source_id: servingbowl_small
+      mass_kg: 0.1748
+      com_m:
+      - -0.000572792021718912
+      - -0.006889537126823082
+      - 0.00032582123957309623
+      inertia_kg_m2:
+      - - 0.00020619643718802527
+        - 1.1272544478060383e-06
+        - 2.119881227925361e-06
+      - - 1.1272544478060383e-06
+        - 0.00033987711132421464
+        - -4.911529721667078e-07
+      - - 2.119881227925361e-06
+        - -4.911529721667078e-07
+        - 0.00021078181097840165
+      provenance: benchmark_nominal
+      basis: Dexify simulation mass of hrh_servingbowl_small (sanbens/Dexify@ed0f452); COM and inertia of that mass
+        spread uniformly over the bench's convex collision pieces of the unscaled source mesh. Not measured.
+      source_mesh_sha256: 5bbba347cd4f52aee199646d5edda4c106cd6d0a614d607395c1f6b3d7cc00b4

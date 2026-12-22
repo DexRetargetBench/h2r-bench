@@ -20,11 +20,13 @@ def separate_environment(scene, reference, arrays):
     scene["structure"] = deepcopy(scene["structure"])
     settings = scene["settings"]
     table = settings.pop("table")
+    shape = ({"shape": "cylinder", "radius_m": table["radius_m"], "length_m": table["thickness_m"]}
+             if table.get("shape", "box") == "cylinder" else
+             {"shape": "box", "size_m": [*table["size_xy_m"], table["thickness_m"]]})
     environment = {
         "table": {
             "body": "world", "pos_m": [*table["center_xy_m"], table["height_m"] - table["thickness_m"] / 2],
-            "quat_wxyz": [1., 0., 0., 0.], "shape": "box",
-            "size_m": [*table["size_xy_m"], table["thickness_m"]],
+            "quat_wxyz": [1., 0., 0., 0.], **shape,
             "collision_geoms": ["table"], "contact": deepcopy(settings["contact"]),
             "basis": "Authored finite tabletop", "source_id": None, "contact_role": "table",
         }
@@ -155,6 +157,10 @@ def validate_environment(scene, reference, arrays):
             size = np.asarray(entity["size_m"])
             if size.shape != (3,) or not np.isfinite(size).all() or np.any(size <= 0):
                 raise ValueError("Invalid environment box")
+        elif entity["shape"] == "cylinder":  # axis along the local z axis
+            size = np.asarray([entity["radius_m"], entity["length_m"]], dtype=float)
+            if not np.isfinite(size).all() or np.any(size <= 0):
+                raise ValueError("Invalid environment cylinder")
         elif entity["shape"] == "mesh":
             if not entity["resources"]["visual"] or not entity["resources"]["collision"]:
                 raise ValueError("Environment mesh requires visual and collision assets")

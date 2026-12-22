@@ -66,7 +66,7 @@ All datasets use the convention `h2r-mano-v1`, recorded in `reference.json.mano`
 | `interaction_objects` | Manipulated objects: each has a `root` (part, MJCF body and joint), `parts` (part name to MJCF body) and `joints` |
 | `scoring_parts` | Scored parts, a subset of `part_order` |
 | `parts`, `resources` | Mass, center of mass and inertia of each part; its visual and collision meshes |
-| `environment` | Static environment: always a `table`, plus any extra supports, fixed meshes and the floor |
+| `environment` | Static environment: always a `table`, plus any extra supports, fixed meshes and the floor; a table or support is a `box` (`size_m`) or a `cylinder` along its local z (`radius_m`, `length_m`) |
 | `settings` | Gravity, contact parameters, solver options and the nominal step `timestep_s` |
 
 An object joint record gives a hinge's parts, axis, limits and passive dynamics, its `mjcf_name` and its `reference_key` in `reference.npz`. MJCF names are `object_<part>` for part bodies, `object_<root>_free` for free roots and `object_<joint>` for object joints. `scene.xml` is a runnable MuJoCo scene with only the objects and the environment.
@@ -120,12 +120,15 @@ h2r-bench prepare-task --demo /path/to/demo --robot /path/to/robot --output /pat
 ```text
 <suite>/
   suite.json
+  split.json                      # only when the suite version has a train/test split
   demos/<dataset>/<sequence>/
   robots/<robot>-<hands>/
   tasks/<dataset>/<sequence>/<robot>/
 ```
 
 `suite.json` holds `suite_id`, `name`, `provenance` and `cases`, in distribution order. Each case has `case_id` (`<dataset>/<sequence>/<robot>`), `task_id` and `task` (path relative to the suite). `suite_id` depends on `name` and the ordered `(case_id, task_id)` pairs, not on `provenance`. A suite directory is self-contained; parties to a comparison check it by `suite_id`. How suites are built is in [suites](suites/README.md).
+
+`split.json` (`h2r-suite-split-v1`) assigns each `case_id` to `train` or `test` and lists the version's `test_objects`; a case is a test case when it scores a test object. It is not part of `suite_id`; a released version records its hash in `release.json`, and `check-suite` compares it.
 
 ```bash
 h2r-bench list-suite /path/to/suite    # case_id and task directory, in order

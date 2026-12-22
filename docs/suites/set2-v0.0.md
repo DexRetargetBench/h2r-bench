@@ -7,7 +7,7 @@ In development; not released. Directory: [`suites/set2-v0.0/`](../../suites/set2
 
 HOT3D segments are selected automatically from the 294 HOT3D recordings with hand and object ground truth. A segment is a contact window
 of the hands with one object, or with several objects that touch each other; it stands on the smallest supports
-under where its objects rest. Robot `vw_free_sharpa_wave`, scene physics as in [v0.4](v0.4.md). The list holds
+under where its objects rest. Robot `vw_free_sharpa_wave`, scene physics as in [set 1](set1.md) `v0.4`. The list holds
 4,992 candidates, of which 4,106 segments (6.4 h) are included.
 
 [TACO V1](../datasets/taco.md) contributes 2,107 of its 2,317 recorded sequences (3.03 h across all 151 tool–action–object
@@ -21,7 +21,7 @@ window, participating hands, tracked scene objects and admission decision. Exclu
 
 ## Build
 
-Set `H2R_HOT3D_ROOT`, `H2R_TACO_ROOT`, `H2R_OAKINK2_ROOT` and `H2R_MANO_ROOT` as described in [required data](v0.1.md#required-data).
+Set `H2R_HOT3D_ROOT`, `H2R_TACO_ROOT`, `H2R_OAKINK2_ROOT` and `H2R_MANO_ROOT` as described in [required data](set1.md#required-data).
 
 ```bash
 h2r-bench prepare-suite suite_version=set2-v0.0

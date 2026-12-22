@@ -99,6 +99,63 @@ def content(suite) -> dict[str, str]:
     return hashes
 
 
+SPLIT_SETTING = "split.yaml"  # suites/<version>/suite/: the version's test objects, if it has a split
+SPLIT = "split.json"  # In a built suite: train or test per case
+SPLIT_FORMAT = "h2r-suite-split-v1"
+
+
+def scored_objects(case) -> set[str]:
+    """Source ids of the objects a case scores, from its demo's scene record."""
+    task = read_json(case.task / "task.json")
+    scene = read_json(case.task / task["demo"]["path"] / "scene.json")
+    return {scene["parts"][part]["source_id"] for part in scene["scoring_parts"]} - {None}
+
+
+def version_split(version: str, suite) -> dict | None:
+    """The train/test split of `suite`'s cases by the version's test objects, or None without a split.
+
+    A case is a test case when one of its scored objects is a test object; every test object must occur.
+    """
+    path = suite_version_directory(version) / "suite" / SPLIT_SETTING
+    if not path.is_file():
+        return None
+    setting = OmegaConf.to_container(OmegaConf.load(path))
+    test = setting.get("test_objects") if isinstance(setting, dict) and set(setting) == {"test_objects"} else None
+    if (not isinstance(test, list) or not test or not all(isinstance(item, str) for item in test)
+            or len(set(test)) != len(test)):
+        raise ValueError(f"{path}: expected only test_objects, a list of distinct object source ids")
+    cases, used = {}, set()
+    for case in suite.cases:
+        found = scored_objects(case) & set(test)
+        used |= found
+        cases[case.case_id] = "test" if found else "train"
+    if set(test) - used:
+        raise ValueError(f"{path}: test objects that no case scores: {sorted(set(test) - used)[:5]}")
+    return {"format": SPLIT_FORMAT, "test_objects": sorted(test), "cases": cases}
+
+
+def suite_split(suite) -> dict | None:
+    """The split recorded in a built suite (`h2r_io.Suite`), or None when it has none."""
+    path = suite.path / SPLIT
+    if not path.is_file():
+        return None
+    split = read_json(path)
+    if (split.get("format") != SPLIT_FORMAT or set(split.get("cases", {})) != {case.case_id for case in suite.cases}
+            or not set(split["cases"].values()) <= {"train", "test"}):
+        raise ValueError(f"{path} is not a split of the suite's cases")
+    return split
+
+
+def _write_split(path: Path, split: dict | None) -> None:
+    """Record the version's split in a suite directory, or remove a stale one."""
+    if split is None:
+        (path / SPLIT).unlink(missing_ok=True)
+        return
+    staged = path / f".{SPLIT}.tmp"
+    write_json(staged, split)
+    staged.replace(path / SPLIT)
+
+
 def _existing(output_root: Path, name: str, staged: Path) -> Path | None:
     """The suite directory under `output_root` that already holds the staged suite, file for file, if any."""
     suite = h2r_io.load_suite(staged)
@@ -229,6 +286,8 @@ def prepare_suite(config: dict) -> Path:
         created = utc_now()
         manifest = seal_suite(staging, suite["name"], tasks,
                               {**_provenance(suite, version), "created_at": created.isoformat(timespec="seconds")})
+        # The split is not part of suite_id: it is recorded beside the task list, from the version directory.
+        split = version_split(version, h2r_io.load_suite(staging))
         final = _existing(output_root, suite["name"], staging)
         if final:  # The same files were generated before: keep the first directory.
             shutil.rmtree(staging)
@@ -240,6 +299,7 @@ def prepare_suite(config: dict) -> Path:
             if final.exists():
                 raise FileExistsError(f"{final} holds a different suite generated in the same minute; run again")
             staging.rename(final)
+        _write_split(final, split)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
@@ -293,6 +353,8 @@ def check_suite(suite_path: Path) -> dict:
             "unknown": sorted(case for case in built if case not in official),
             "missing": sorted(case for case in official if case not in built),
             "identical": suite.suite_id == release["suite_id"],
+            "same_split": (None if "split_sha256" not in release else
+                           (split := suite_split(suite)) is not None and content_hash(split) == release["split_sha256"]),
             "same_code": recorded["code_sha256"] and suite.provenance.get("code_sha256") == recorded["code_sha256"],
             "same_libraries": recorded["libraries"] and suite.provenance.get("libraries") == recorded["libraries"],
             "bit_identical": (sorted(case for case in files if recorded["content"].get(case) == files[case])
@@ -329,6 +391,11 @@ def freeze_suite_version(version: str, suite_path: Path) -> tuple[Path, dict]:
                "bench_commit": provenance["bench_commit"], "code_sha256": provenance["code_sha256"],
                "libraries": provenance["libraries"], "content": content(suite),
                "released_on": utc_now().date().isoformat()}
+    split = suite_split(suite)
+    if split != version_split(version, suite):
+        raise ValueError(f"The split of {suite.path.name} does not match suites/{version}; generate it again")
+    if split is not None:
+        release["split_sha256"] = content_hash(split)
     others = released_versions()
     write_json(directory / RELEASE, release)
     return directory / RELEASE, overlap(release, others)

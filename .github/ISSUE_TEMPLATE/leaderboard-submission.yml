@@ -58,6 +58,21 @@ body:
     validations:
       required: true
   - type: textarea
+    id: media
+    attributes:
+      label: Rollout media
+      description: Link to the pull request on unilabsim/DexRetargetBench-media with the output of `h2r-bench export-leaderboard-media`, or "none" (the page then shows no rollouts, or the maintainers make them). Bench-evaluated entries get theirs from the maintainers' re-run.
+  - type: dropdown
+    id: media-public
+    attributes:
+      label: Show rollouts on the project page
+      description: Whether the page may show this entry's rollout of each task as a video and in 3D.
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
     id: training
     attributes:
       label: Training seed, build hardware and recipe deviations
@@ -68,7 +83,7 @@ body:
     id: controller
     attributes:
       label: Controller image, artifacts and build code
-      description: For Bench-evaluated, the image reference and artifacts (or "shared privately") and GPU needs; for Training-reproduced, also the build code.
+      description: For Bench-evaluated, the image reference and GPU needs; for Training-reproduced, also the build code. Deployment artifacts (required for these tiers, optional for Self-evaluated) — the pull request adding artifacts/<method>/<package file name>, the archive's sha256, the cases covered and how case ids map to files; or "shared privately".
   - type: checkboxes
     id: checks
     attributes:

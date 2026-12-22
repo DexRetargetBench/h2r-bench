@@ -69,13 +69,18 @@ def physics_rows(bundle: Bundle, selection: str) -> list[dict]:
             add(f"geom.{name}", values, "MuJoCo compiled model")
     else:
         table = scene["compiled"]["geoms"]["table"]
+        cylinder = scene["environment"]["table"]["shape"] == "cylinder"
+        half = table["size"][1] if cylinder else table["size"][2]
         add("table.position_m", table["pos"], "derived from center_xy_m, height_m and thickness_m")
-        add("table.size_m", (2 * np.asarray(table["size"])).tolist(), "derived from size_xy_m and thickness_m")
         add("table.quaternion_wxyz", table["quat"], "fixed axis-aligned support")
         add("table.center_xy_m", table["pos"][:2], origin("table.center_xy_m"))
-        add("table.size_xy_m", (2 * np.asarray(table["size"][:2])).tolist(), origin("table.size_xy_m"))
-        add("table.thickness_m", 2 * table["size"][2], origin("table.thickness_m"))
-        add("table.height_m", table["pos"][2] + table["size"][2], origin("table.height_m"))
+        if cylinder:
+            add("table.radius_m", table["size"][0], origin("table.radius_m"))
+        else:
+            add("table.size_m", (2 * np.asarray(table["size"])).tolist(), "derived from size_xy_m and thickness_m")
+            add("table.size_xy_m", (2 * np.asarray(table["size"][:2])).tolist(), origin("table.size_xy_m"))
+        add("table.thickness_m", 2 * half, origin("table.thickness_m"))
+        add("table.height_m", table["pos"][2] + half, origin("table.height_m"))
         add("gravity_m_s2", scene["compiled"]["options"]["gravity"], origin("gravity_m_s2"))
         add("timestep_s", scene["compiled"]["options"]["timestep"], origin("timestep_s"))
         for field in ("integrator", "solver", "iterations", "ls_iterations", "tolerance", "cone", "impratio"):
@@ -244,6 +249,8 @@ class DemoViewer:
                 position=np.asarray(entity["pos_m"]), wxyz=np.asarray(entity["quat_wxyz"])))
             if entity["shape"] == "box":
                 mesh = trimesh.creation.box(extents=entity["size_m"])
+            elif entity["shape"] == "cylinder":
+                mesh = trimesh.creation.cylinder(radius=entity["radius_m"], height=entity["length_m"], sections=48)
             elif entity["shape"] == "plane":  # The infinite floor, drawn as a 4 m square just below z=0.
                 mesh = trimesh.creation.box(extents=[4.0, 4.0, 0.002])
                 mesh.apply_translation([0, 0, -0.001])

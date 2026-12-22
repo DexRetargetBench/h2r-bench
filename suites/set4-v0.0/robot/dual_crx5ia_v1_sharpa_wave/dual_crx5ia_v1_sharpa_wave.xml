@@ -1,4 +1,4 @@
-<mujoco model="dual_crx5ia_lab_v1_sharpa_wave">
+<mujoco model="dual_crx5ia_v1_sharpa_wave">
   <compiler angle="radian" fusestatic="false" inertiafromgeom="false" balanceinertia="false" />
   <default>
     <default class="CMC_joint">
@@ -105,37 +105,37 @@
       <geom name="left_base_link_visual_4" type="mesh" mesh="crx5ia_visual_base_4" rgba="0.2784314 0.2784314 0.2784314 1" pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
       <geom name="left_base_link_collision" type="mesh" mesh="crx5ia_collision_base" pos="0 0 0" quat="1 0 0 0" group="3" />
       <body name="left_J1_link" gravcomp="1" pos="0 0 0.185" quat="1 0 0 0">
-        <joint name="left_J1" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-3.490658503988659 3.490658503988659" />
+        <joint name="left_J1" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-3.490658503988659 3.490658503988659" actuatorfrcrange="-160 160" actuatorfrclimited="true" actuatorgravcomp="true" />
         <inertial pos="-0.00223 -0.04084 -0.03" mass="5.173" diaginertia="0.011702561624816159 0.023609770337067754 0.027101020038116094" quat="-0.32188957370661997 -0.62416874161187241 0.32496230809229432 0.63340349119100281" />
         <geom name="left_J1_link_visual_0" type="mesh" mesh="crx5ia_visual_j1_0" rgba="1 1 1 1" pos="0 0 -0.185" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
         <geom name="left_J1_link_visual_1" type="mesh" mesh="crx5ia_visual_j1_1" rgba="0.1215686 0.7490196 0.1215686 1" pos="0 0 -0.185" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
         <geom name="left_J1_link_collision" type="mesh" mesh="crx5ia_collision_j1" pos="0 0 -0.185" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
         <body name="left_J2_link" gravcomp="1" pos="0.0 0 0" quat="1 0 0 0">
-          <joint name="left_J2" type="hinge" pos="0 0 0" axis="0 1 0" limited="true" range="-3.139847324337799 3.139847324337799" />
+          <joint name="left_J2" type="hinge" pos="0 0 0" axis="0 1 0" limited="true" range="-3.139847324337799 3.139847324337799" actuatorfrcrange="-160 160" actuatorfrclimited="true" actuatorgravcomp="true" />
           <inertial pos="0.00013 -0.14378 0.18566" mass="5.014" diaginertia="0.012282142957798829 0.17978406819912535 0.18316837784307577" quat="0.70682785115494218 0.031050767965368469 0.70620149514528963 0.026639949230529415" />
           <geom name="left_J2_link_visual_0" type="mesh" mesh="crx5ia_visual_j2_0" rgba="1 1 1 1" pos="-0.0 0 -0.185" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
           <geom name="left_J2_link_collision" type="mesh" mesh="crx5ia_collision_j2" pos="-0.0 0 -0.185" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
           <body name="left_J3_link" gravcomp="1" pos="0 0 0.41" quat="1 0 0 0">
-            <joint name="left_J3" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.1868238913561442 4.328416544945937" />
+            <joint name="left_J3" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.1868238913561442 4.328416544945937" actuatorfrcrange="-160 160" actuatorfrclimited="true" actuatorgravcomp="true" />
             <inertial pos="0.0303 -0.01286 -0.0002" mass="3.133" diaginertia="0.0052287763339488123 0.0090819544013516496 0.0091112422646995369" quat="0.76372004830647922 -0.61690841796800444 0.12050159518192803 -0.14708860327562284" />
             <geom name="left_J3_link_visual_0" type="mesh" mesh="crx5ia_visual_j3_0" rgba="1 1 1 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
             <geom name="left_J3_link_visual_1" type="mesh" mesh="crx5ia_visual_j3_1" rgba="0.1215686 0.7490196 0.1215686 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
             <geom name="left_J3_link_collision" type="mesh" mesh="crx5ia_collision_j3" pos="-0.0 0 -0.595" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
             <body name="left_J4_link" gravcomp="1" pos="0 0 0.0" quat="1 0 0 0">
-              <joint name="left_J4" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.3161255787892263 3.3161255787892263" />
+              <joint name="left_J4" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.3161255787892263 3.3161255787892263" actuatorfrcrange="-40 40" actuatorfrclimited="true" actuatorgravcomp="true" />
               <inertial pos="0.28287 0.00109 0.00019" mass="3.508" diaginertia="0.0032226916897679335 0.053780355786678162 0.053792804523553887" quat="0.98737434060623941 0.15756472794903292 0.0024330397263323512 0.016104295589410716" />
               <geom name="left_J4_link_visual_0" type="mesh" mesh="crx5ia_visual_j4_0" rgba="1 0 0 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
               <geom name="left_J4_link_visual_1" type="mesh" mesh="crx5ia_visual_j4_1" rgba="1 1 1 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
               <geom name="left_J4_link_visual_2" type="mesh" mesh="crx5ia_visual_j4_2" rgba="0.1019608 0.1019608 0.1019608 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
               <geom name="left_J4_link_collision" type="mesh" mesh="crx5ia_collision_j4" pos="-0.0 0 -0.595" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
               <body name="left_J5_link" gravcomp="1" pos="0.43 0 0" quat="1 0 0 0">
-                <joint name="left_J5" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-3.139847324337799 3.139847324337799" />
+                <joint name="left_J5" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-3.139847324337799 3.139847324337799" actuatorfrcrange="-40 40" actuatorfrclimited="true" actuatorgravcomp="true" />
                 <inertial pos="0.01442 -0.09491 0.00164" mass="2.434" diaginertia="0.0033206362358368774 0.0067340279973542886 0.0073280327668088282" quat="-0.089908808693146589 0.83499952438758618 0.54258461380725698 -0.017150430067894688" />
                 <geom name="left_J5_link_visual_0" type="mesh" mesh="crx5ia_visual_j5_0" rgba="1 1 1 1" pos="-0.43 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
                 <geom name="left_J5_link_visual_1" type="mesh" mesh="crx5ia_visual_j5_1" rgba="0.1215686 0.7490196 0.1215686 1" pos="-0.43 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
                 <geom name="left_J5_link_collision" type="mesh" mesh="crx5ia_collision_j5" pos="-0.43 0 -0.595" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
                 <body name="left_J6_link" gravcomp="1" pos="0 -0.13 0" quat="1 0 0 0">
-                  <joint name="left_J6" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.9269908169872414 3.9269908169872414" />
+                  <joint name="left_J6" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.9269908169872414 3.9269908169872414" actuatorfrcrange="-40 40" actuatorfrclimited="true" actuatorgravcomp="true" />
                   <inertial pos="0.10028 0.00052 0.00002" mass="1.272" diaginertia="0.0013533483651107057 0.0013997800371127269 0.001441196597776567" quat="0.52905814754817115 0.53015577704400019 -0.46647916071867518 -0.4705629832391946" />
                   <geom name="left_J6_link_visual_0" type="mesh" mesh="crx5ia_visual_j6_0" rgba="0.6980392 0.6980392 0.6980392 1" pos="-0.43 0.13 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
                   <geom name="left_J6_link_visual_1" type="mesh" mesh="crx5ia_visual_j6_1" rgba="0.1019608 0.1019608 0.1019608 1" pos="-0.43 0.13 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
@@ -348,37 +348,37 @@
       <geom name="right_base_link_visual_4" type="mesh" mesh="crx5ia_visual_base_4" rgba="0.2784314 0.2784314 0.2784314 1" pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
       <geom name="right_base_link_collision" type="mesh" mesh="crx5ia_collision_base" pos="0 0 0" quat="1 0 0 0" group="3" />
       <body name="right_J1_link" gravcomp="1" pos="0 0 0.185" quat="1 0 0 0">
-        <joint name="right_J1" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-3.490658503988659 3.490658503988659" />
+        <joint name="right_J1" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-3.490658503988659 3.490658503988659" actuatorfrcrange="-160 160" actuatorfrclimited="true" actuatorgravcomp="true" />
         <inertial pos="-0.00223 -0.04084 -0.03" mass="5.173" diaginertia="0.011702561624816159 0.023609770337067754 0.027101020038116094" quat="-0.32188957370661997 -0.62416874161187241 0.32496230809229432 0.63340349119100281" />
         <geom name="right_J1_link_visual_0" type="mesh" mesh="crx5ia_visual_j1_0" rgba="1 1 1 1" pos="0 0 -0.185" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
         <geom name="right_J1_link_visual_1" type="mesh" mesh="crx5ia_visual_j1_1" rgba="0.1215686 0.7490196 0.1215686 1" pos="0 0 -0.185" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
         <geom name="right_J1_link_collision" type="mesh" mesh="crx5ia_collision_j1" pos="0 0 -0.185" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
         <body name="right_J2_link" gravcomp="1" pos="0.0 0 0" quat="1 0 0 0">
-          <joint name="right_J2" type="hinge" pos="0 0 0" axis="0 1 0" limited="true" range="-3.139847324337799 3.139847324337799" />
+          <joint name="right_J2" type="hinge" pos="0 0 0" axis="0 1 0" limited="true" range="-3.139847324337799 3.139847324337799" actuatorfrcrange="-160 160" actuatorfrclimited="true" actuatorgravcomp="true" />
           <inertial pos="0.00013 -0.14378 0.18566" mass="5.014" diaginertia="0.012282142957798829 0.17978406819912535 0.18316837784307577" quat="0.70682785115494218 0.031050767965368469 0.70620149514528963 0.026639949230529415" />
           <geom name="right_J2_link_visual_0" type="mesh" mesh="crx5ia_visual_j2_0" rgba="1 1 1 1" pos="-0.0 0 -0.185" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
           <geom name="right_J2_link_collision" type="mesh" mesh="crx5ia_collision_j2" pos="-0.0 0 -0.185" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
           <body name="right_J3_link" gravcomp="1" pos="0 0 0.41" quat="1 0 0 0">
-            <joint name="right_J3" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.1868238913561442 4.328416544945937" />
+            <joint name="right_J3" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-1.1868238913561442 4.328416544945937" actuatorfrcrange="-160 160" actuatorfrclimited="true" actuatorgravcomp="true" />
             <inertial pos="0.0303 -0.01286 -0.0002" mass="3.133" diaginertia="0.0052287763339488123 0.0090819544013516496 0.0091112422646995369" quat="0.76372004830647922 -0.61690841796800444 0.12050159518192803 -0.14708860327562284" />
             <geom name="right_J3_link_visual_0" type="mesh" mesh="crx5ia_visual_j3_0" rgba="1 1 1 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
             <geom name="right_J3_link_visual_1" type="mesh" mesh="crx5ia_visual_j3_1" rgba="0.1215686 0.7490196 0.1215686 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
             <geom name="right_J3_link_collision" type="mesh" mesh="crx5ia_collision_j3" pos="-0.0 0 -0.595" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
             <body name="right_J4_link" gravcomp="1" pos="0 0 0.0" quat="1 0 0 0">
-              <joint name="right_J4" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.3161255787892263 3.3161255787892263" />
+              <joint name="right_J4" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.3161255787892263 3.3161255787892263" actuatorfrcrange="-40 40" actuatorfrclimited="true" actuatorgravcomp="true" />
               <inertial pos="0.28287 0.00109 0.00019" mass="3.508" diaginertia="0.0032226916897679335 0.053780355786678162 0.053792804523553887" quat="0.98737434060623941 0.15756472794903292 0.0024330397263323512 0.016104295589410716" />
               <geom name="right_J4_link_visual_0" type="mesh" mesh="crx5ia_visual_j4_0" rgba="1 0 0 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
               <geom name="right_J4_link_visual_1" type="mesh" mesh="crx5ia_visual_j4_1" rgba="1 1 1 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
               <geom name="right_J4_link_visual_2" type="mesh" mesh="crx5ia_visual_j4_2" rgba="0.1019608 0.1019608 0.1019608 1" pos="-0.0 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
               <geom name="right_J4_link_collision" type="mesh" mesh="crx5ia_collision_j4" pos="-0.0 0 -0.595" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
               <body name="right_J5_link" gravcomp="1" pos="0.43 0 0" quat="1 0 0 0">
-                <joint name="right_J5" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-3.139847324337799 3.139847324337799" />
+                <joint name="right_J5" type="hinge" pos="0 0 0" axis="0 -1 0" limited="true" range="-3.139847324337799 3.139847324337799" actuatorfrcrange="-40 40" actuatorfrclimited="true" actuatorgravcomp="true" />
                 <inertial pos="0.01442 -0.09491 0.00164" mass="2.434" diaginertia="0.0033206362358368774 0.0067340279973542886 0.0073280327668088282" quat="-0.089908808693146589 0.83499952438758618 0.54258461380725698 -0.017150430067894688" />
                 <geom name="right_J5_link_visual_0" type="mesh" mesh="crx5ia_visual_j5_0" rgba="1 1 1 1" pos="-0.43 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
                 <geom name="right_J5_link_visual_1" type="mesh" mesh="crx5ia_visual_j5_1" rgba="0.1215686 0.7490196 0.1215686 1" pos="-0.43 0 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
                 <geom name="right_J5_link_collision" type="mesh" mesh="crx5ia_collision_j5" pos="-0.43 0 -0.595" quat="0.70710678118654757 0 0 -0.70710678118654746" group="3" />
                 <body name="right_J6_link" gravcomp="1" pos="0 -0.13 0" quat="1 0 0 0">
-                  <joint name="right_J6" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.9269908169872414 3.9269908169872414" />
+                  <joint name="right_J6" type="hinge" pos="0 0 0" axis="-1 0 0" limited="true" range="-3.9269908169872414 3.9269908169872414" actuatorfrcrange="-40 40" actuatorfrclimited="true" actuatorgravcomp="true" />
                   <inertial pos="0.10028 0.00052 0.00002" mass="1.272" diaginertia="0.0013533483651107057 0.0013997800371127269 0.001441196597776567" quat="0.52905814754817115 0.53015577704400019 -0.46647916071867518 -0.4705629832391946" />
                   <geom name="right_J6_link_visual_0" type="mesh" mesh="crx5ia_visual_j6_0" rgba="0.6980392 0.6980392 0.6980392 1" pos="-0.43 0.13 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
                   <geom name="right_J6_link_visual_1" type="mesh" mesh="crx5ia_visual_j6_1" rgba="0.1019608 0.1019608 0.1019608 1" pos="-0.43 0.13 -0.595" quat="1 0 0 0" group="2" contype="0" conaffinity="0" />
@@ -644,12 +644,12 @@
     <exclude body1="right_pinky_MP" body2="right_pinky_DP" />
   </contact>
   <actuator>
-    <position name="left_J1_position" joint="left_J1" forcerange="-160 160" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="left_J2_position" joint="left_J2" forcerange="-160 160" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="left_J3_position" joint="left_J3" forcerange="-160 160" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="left_J4_position" joint="left_J4" forcerange="-40 40" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="left_J5_position" joint="left_J5" forcerange="-40 40" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="left_J6_position" joint="left_J6" forcerange="-40 40" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
+    <position name="left_J1_position" joint="left_J1" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="left_J2_position" joint="left_J2" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="left_J3_position" joint="left_J3" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="left_J4_position" joint="left_J4" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="left_J5_position" joint="left_J5" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="left_J6_position" joint="left_J6" kp="1000" dampratio="1.0" inheritrange="1" />
     <position name="left_thumb_CMC_FE_ctrl" joint="left_thumb_CMC_FE" kp="6.95" dampratio="0.9" inheritrange="1.0" />
     <position name="left_thumb_CMC_AA_ctrl" joint="left_thumb_CMC_AA" kp="13.2" dampratio="0.9" inheritrange="1.0" />
     <position name="left_thumb_MCP_FE_ctrl" joint="left_thumb_MCP_FE" kp="4.76" dampratio="0.9" inheritrange="1.0" />
@@ -672,12 +672,12 @@
     <position name="left_pinky_MCP_AA_ctrl" joint="left_pinky_MCP_AA" kp="6.62" dampratio="0.9" inheritrange="1.0" />
     <position name="left_pinky_PIP_ctrl" joint="left_pinky_PIP" kp="0.9" dampratio="0.9" inheritrange="1.0" />
     <position name="left_pinky_DIP_ctrl" joint="left_pinky_DIP" kp="0.9" dampratio="0.9" inheritrange="1.0" />
-    <position name="right_J1_position" joint="right_J1" forcerange="-160 160" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="right_J2_position" joint="right_J2" forcerange="-160 160" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="right_J3_position" joint="right_J3" forcerange="-160 160" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="right_J4_position" joint="right_J4" forcerange="-40 40" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="right_J5_position" joint="right_J5" forcerange="-40 40" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
-    <position name="right_J6_position" joint="right_J6" forcerange="-40 40" kp="1000" dampratio="1.0" inheritrange="1" forcelimited="true" />
+    <position name="right_J1_position" joint="right_J1" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="right_J2_position" joint="right_J2" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="right_J3_position" joint="right_J3" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="right_J4_position" joint="right_J4" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="right_J5_position" joint="right_J5" kp="1000" dampratio="1.0" inheritrange="1" />
+    <position name="right_J6_position" joint="right_J6" kp="1000" dampratio="1.0" inheritrange="1" />
     <position name="right_thumb_CMC_FE_ctrl" joint="right_thumb_CMC_FE" kp="6.95" dampratio="0.9" inheritrange="1.0" />
     <position name="right_thumb_CMC_AA_ctrl" joint="right_thumb_CMC_AA" kp="13.2" dampratio="0.9" inheritrange="1.0" />
     <position name="right_thumb_MCP_FE_ctrl" joint="right_thumb_MCP_FE" kp="4.76" dampratio="0.9" inheritrange="1.0" />

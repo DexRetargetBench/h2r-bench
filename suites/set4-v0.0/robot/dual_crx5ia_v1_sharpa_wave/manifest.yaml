@@ -1,14 +1,15 @@
-arm: dual_crx5ia_lab_v1
+arm: dual_crx5ia_v1
 hand: sharpa_wave
-mjcf: dual_crx5ia_lab_v1_sharpa_wave.xml
-urdf: dual_crx5ia_lab_v1_sharpa_wave.urdf
+mjcf: dual_crx5ia_v1_sharpa_wave.xml
+urdf: dual_crx5ia_v1_sharpa_wave.urdf
 hand_urdfs: {}  # both arms and hands are one robot, packaged whole
-# Derived by scripts/robots/derive_dual_crx5ia_lab_v1_sharpa_wave.py from dual_crx5ia_v2_sharpa_wave:
+# Derived by scripts/robots/derive_dual_crx5ia_v1_sharpa_wave.py from dual_crx5ia_v2_sharpa_wave:
 # the same links, hands and meshes with the arm bases and hand mounts of the physical installation,
-# and the left pinky metacarpal's inertial mirrored from the right hand.
+# the left pinky metacarpal's inertial mirrored from the right hand, and the arm torque limits on the
+# joints (actuatorfrcrange, with gravity compensation counted against them) instead of the servos.
 files_sha256:
-  dual_crx5ia_lab_v1_sharpa_wave.xml: 298b154c95d83701c82f024d047c77f19386741cefa565754fc05676bc71bddf
-  dual_crx5ia_lab_v1_sharpa_wave.urdf: b498d7bcabfe3507886cbc72af97dccd2a5975d079a8c2feb58cf7a2feae67fd
+  dual_crx5ia_v1_sharpa_wave.xml: 01d4a388031400d444247c36100b94897fc6d2394341a2ca146a8cd7597d6a8e
+  dual_crx5ia_v1_sharpa_wave.urdf: 71a86d9eb473a8c4bc1a3f84742615d965fcdd21ef8067ac501413a3752c9ab6
 # Files of the shared, add-only suites/_meshes/ that this model uses, by path relative to it:
 # meshes and their attribution, license and notice files. prepare-robot copies exactly these.
 shared_files_sha256:

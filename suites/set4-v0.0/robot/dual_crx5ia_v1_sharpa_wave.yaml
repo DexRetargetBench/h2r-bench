@@ -1,14 +1,17 @@
 # One robot (<arm>_<hand>), described with both hands; its packages always hold both hands.
 # The model files are in the sibling folder of the same name. Model metadata is generated from the MJCF, so only
 # the joint groups, physics and hand frames are configured.
-# The two FANUC CRX-5iA arms and Sharpa Wave hands as installed in the lab: the arm bases where the physical arms
+# The two FANUC CRX-5iA arms and Sharpa Wave hands as physically installed: the arm bases where the physical arms
 # were calibrated (the left base keeps the world axes, the right stands 1.0 m to its right, turned about -89 deg),
 # and the hands turned on the flanges as mounted. Links, hands and physics are those of dual_crx5ia_v2_sharpa_wave,
-# except the left pinky metacarpal's inertial, mirrored from the right hand (the source had copied it unmirrored);
-# the model is derived from it by scripts/robots/derive_dual_crx5ia_lab_v1_sharpa_wave.py. The arm joints have the
-# model's position servos (kp 1000, damping ratio 1, torque clamped to the FANUC effort limits) plus an armature,
-# see position_actuator_overrides; these are the values that system identification replaces.
-name: dual_crx5ia_lab_v1_sharpa_wave
+# except the left pinky metacarpal's inertial, mirrored from the right hand (the source had copied it unmirrored),
+# and where the arm torque limits apply (below); the model is derived from it by
+# scripts/robots/derive_dual_crx5ia_v1_sharpa_wave.py. The arm joints have the model's position servos (kp 1000,
+# damping ratio 1) plus an armature, see position_actuator_overrides; these are the values that system
+# identification replaces. The FANUC effort limits (J1-J3 160, J4-J6 40 N·m) are joint limits on the servo torque
+# plus gravity compensation (actuatorfrcrange with actuatorgravcomp), the torque the motor delivers; in the source
+# they clamp the servo alone.
+name: dual_crx5ia_v1_sharpa_wave
 hand_selection: all  # Packages always hold both hands; a task's hand_sides only selects the participating, scored hands
 physics:
   command_delay_s:

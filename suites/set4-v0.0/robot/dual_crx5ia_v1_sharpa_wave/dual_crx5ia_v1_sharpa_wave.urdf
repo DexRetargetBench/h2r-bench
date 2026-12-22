@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<robot name="dual_crx5ia_lab_v1_sharpa_wave">
+<robot name="dual_crx5ia_v1_sharpa_wave">
   <link name="world" />
   <link name="table_frame" />
   <joint name="world_to_table" type="fixed">

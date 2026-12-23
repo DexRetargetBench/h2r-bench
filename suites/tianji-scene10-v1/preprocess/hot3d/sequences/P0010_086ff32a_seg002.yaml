@@ -81,7 +81,7 @@ physical:
       Unrelated recorded objects are excluded.
 scene:
   table:
-    height_m: 0.765
+    height_m: 0.7712
     center_xy_m: [-0.4, -0.24]
     size_xy_m: [0.52, 0.68]
     yaw_deg: 0.0
@@ -102,7 +102,6 @@ evidence:
       '204462113746498': 0.9384492213973256
       '70709727230291': 0.6255893970436541
     note: Finite tabletop fitted to the vegetable rest footprints and nearby plate/masher
-      workspace. Top is below observed target bottoms (0.768-0.770 m); the positive-X
-      hand workspace and unrelated background height groups are outside this table.
-      Manually selected finite support geometry, not a measured HOT3D table. Checked
-      against both MANO meshes and the target over every output frame.
+      workspace. The nominal source plane at 0.7712 m accounts for initial settling
+      of the vegetable on the 0.75 m tabletop. The positive-X hand workspace and
+      unrelated background height groups remain outside the table.

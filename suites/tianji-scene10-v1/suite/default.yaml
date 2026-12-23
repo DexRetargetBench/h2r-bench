@@ -1,0 +1,9 @@
+name: h2r_suite_tianji-scene10-v1
+title: Tianji Marvin 696 with Sharpa Wave and Wuji Hand 2.2 Glove hands on ten fixed scenes
+robots: [tianji_696_sharpa_wave, tianji_696_wuji_hand2_2_glove]
+datasets:
+  arctic: included
+  oakink2: included
+  hot3d: included
+  taco: included
+  dexterhand: included

@@ -25,7 +25,7 @@ from .binding import bind_physics
 from .bundle import load_bundle
 from .penetration import inspect_collisions, validate_config as validate_collisions
 from .config import check_keys, configuration_history, resolve_object_scales
-from .placement import place, scene_offset
+from .placement import place, scene_offset, scene_turn
 from .environment import separate_environment
 from .mano import decode_reference
 from .physics import complete_part, resolve_joint
@@ -133,9 +133,9 @@ def _preprocess(config: dict) -> Path:
 
     history = configuration_history(config)
     # Task coordinates: the authored values above are traced as written; everything after uses the moved scene.
-    offset = scene_offset(config)
+    offset, turn = scene_offset(config), scene_turn(config)
     if offset is not None:
-        config, raw, profile = place(config, raw, profile, offset)
+        config, raw, profile = place(config, raw, profile, offset, turn)
     # How the package is built (code, libraries, configuration files) decides when the cache is stale,
     # but not what the package is: the recipe below alone gives the demo_id.
     build = {"implementation": _implementation(),
@@ -156,6 +156,8 @@ def _preprocess(config: dict) -> Path:
                                                           "collision_check", "appearance")}}
     if offset is not None:  # z translation from the dataset frame to task coordinates
         recipe["scene_offset_m"] = offset
+    if turn is not None:  # and the turn about the vertical and horizontal shift that precede it
+        recipe["scene_turn"] = turn
     key = content_hash(recipe)
     cache_key = content_hash({"input_key": key, "build": build})
     output = Path(config["output_root"]).expanduser().resolve()

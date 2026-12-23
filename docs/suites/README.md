@@ -14,6 +14,14 @@ Each set's page lists its versions, the data to download and how to build it.
 
 Versions are named `set<N>-v<major>.<minor>`: the number of the task set, which is its identity and is never reused, and the version of that set. Task sets are independent; each may have its own scene physics. `v0.1`, `v0.2` and `v0.4` are versions of set 1 from before this naming and keep their names. A suite's `title` describes it and may change at any time; it is not part of the suite identity. Which updates are major or minor is the maintainers' call; as a guide, a change to what the set is (selection rules, robot, task protocol, coverage) raises the major version and a correction within it (single sequences, physics parameters, fixes) the minor one. Whether two results are comparable is decided per task by `task_id`.
 
+## Tianji Scene10 (development)
+
+[`tianji-scene10-v1`](../../suites/tianji-scene10-v1/suite/default.yaml) takes clips 02, 08, 12, 13, 21, 26, 35, 39, 42 and 50 in [Set 1](set1.md) v0.4 order. Each clip fixes the table and [scene placement](../preprocess.md) relative to one Tianji 696 stand facing +X. With the Set 1 data roots configured, build ten tasks per hand model (Sharpa Wave and Wuji Hand 2.2 Glove) with
+
+```bash
+uv run h2r-bench prepare-suite suite_version=tianji-scene10-v1
+```
+
 ## Layout
 
 ```text

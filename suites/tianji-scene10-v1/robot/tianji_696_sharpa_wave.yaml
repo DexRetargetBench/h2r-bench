@@ -1,0 +1,114 @@
+# Fixed stand facing +X. Each TCP carries a Sharpa Wave hand at local (0, 0, 0.02) m
+# with no relative rotation. Mounts and position servos are simulation assumptions.
+name: tianji_696_sharpa_wave
+hand_selection: all
+physics:
+  contact_friction:
+  - 1.0
+  - 0.005
+  - 0.0001
+  position_actuator_overrides: {}
+  actuator_ctrl_limited: true
+  collision_mesh_simplification:
+    enabled: true
+    maxhullvert: 64
+  finger_joints:
+    kp: null
+    kv: null
+    dampratio: null
+    friction: null
+    damping: null
+    armature: null
+    max_torque_nm: null
+    actgravcomp: null
+hands:
+  left:
+    wrist_body: left_hand_C_MC
+    wrist_frame_in_body:
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    arm:
+      joints:
+      - Joint1_L
+      - Joint2_L
+      - Joint3_L
+      - Joint4_L
+      - Joint5_L
+      - Joint6_L
+      - Joint7_L
+      control: position
+    fingers:
+      joints:
+      - left_thumb_CMC_FE
+      - left_thumb_CMC_AA
+      - left_thumb_MCP_FE
+      - left_thumb_MCP_AA
+      - left_thumb_IP
+      - left_index_MCP_FE
+      - left_index_MCP_AA
+      - left_index_PIP
+      - left_index_DIP
+      - left_middle_MCP_FE
+      - left_middle_MCP_AA
+      - left_middle_PIP
+      - left_middle_DIP
+      - left_ring_MCP_FE
+      - left_ring_MCP_AA
+      - left_ring_PIP
+      - left_ring_DIP
+      - left_pinky_CMC
+      - left_pinky_MCP_FE
+      - left_pinky_MCP_AA
+      - left_pinky_PIP
+      - left_pinky_DIP
+      control: position
+  right:
+    wrist_body: right_hand_C_MC
+    wrist_frame_in_body:
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    arm:
+      joints:
+      - Joint1_R
+      - Joint2_R
+      - Joint3_R
+      - Joint4_R
+      - Joint5_R
+      - Joint6_R
+      - Joint7_R
+      control: position
+    fingers:
+      joints:
+      - right_thumb_CMC_FE
+      - right_thumb_CMC_AA
+      - right_thumb_MCP_FE
+      - right_thumb_MCP_AA
+      - right_thumb_IP
+      - right_index_MCP_FE
+      - right_index_MCP_AA
+      - right_index_PIP
+      - right_index_DIP
+      - right_middle_MCP_FE
+      - right_middle_MCP_AA
+      - right_middle_PIP
+      - right_middle_DIP
+      - right_ring_MCP_FE
+      - right_ring_MCP_AA
+      - right_ring_PIP
+      - right_ring_DIP
+      - right_pinky_CMC
+      - right_pinky_MCP_FE
+      - right_pinky_MCP_AA
+      - right_pinky_PIP
+      - right_pinky_DIP
+      control: position

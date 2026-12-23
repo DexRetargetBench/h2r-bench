@@ -12,6 +12,12 @@ def numbers(values) -> str:
     return " ".join(format(float(value), ".17g") for value in values)
 
 
+def table_quat(table: dict) -> list[float]:
+    """The table's orientation (wxyz): a turn about the vertical by `yaw_deg`, if any."""
+    half = np.radians(table.get("yaw_deg", 0.0)) / 2
+    return [float(np.cos(half)), 0.0, 0.0, float(np.sin(half))]
+
+
 def validate_settings(settings: dict) -> None:
     vector(settings["gravity_m_s2"], 3, "gravity")
     for key in ("nativeccd", "multiccd"):
@@ -34,6 +40,9 @@ def validate_settings(settings: dict) -> None:
         size = vector([table["radius_m"]], 1, "table radius")
     else:
         raise ValueError(f"Unknown table shape: {shape}")
+    if "yaw_deg" in table and (shape != "box" or type(table["yaw_deg"]) not in (int, float)
+                               or not np.isfinite(table["yaw_deg"])):
+        raise ValueError("table.yaw_deg turns a box table about the vertical by a finite angle")
     if np.any(size <= 0) or not np.isfinite(table["thickness_m"]) or table["thickness_m"] <= 0:
         raise ValueError("Table dimensions must be positive")
     if table["height_m"] is None or not np.isfinite(table["height_m"]):
@@ -99,11 +108,13 @@ def scene_xml(settings):
     world = ET.SubElement(root, "worldbody")
     table = settings["table"]
     cylinder = table.get("shape", "box") == "cylinder"
-    ET.SubElement(world, "geom", name="table", type="cylinder" if cylinder else "box", group="3",
-                  pos=numbers([*table["center_xy_m"], table["height_m"] - table["thickness_m"] / 2]),
-                  size=numbers([table["radius_m"], table["thickness_m"] / 2] if cylinder else
-                               np.array([*table["size_xy_m"], table["thickness_m"]]) / 2),
-                  rgba="0.55 0.48 0.40 1")
+    geom = ET.SubElement(world, "geom", name="table", type="cylinder" if cylinder else "box", group="3",
+                         pos=numbers([*table["center_xy_m"], table["height_m"] - table["thickness_m"] / 2]),
+                         size=numbers([table["radius_m"], table["thickness_m"] / 2] if cylinder else
+                                      np.array([*table["size_xy_m"], table["thickness_m"]]) / 2),
+                         rgba="0.55 0.48 0.40 1")
+    if "yaw_deg" in table:  # A turned box; an axis-aligned table keeps the attribute-free geom.
+        geom.set("quat", numbers(table_quat(table)))
     if settings.get("floor"):  # Infinite ground plane at z=0, below the placed table.
         ET.SubElement(world, "geom", name="floor", type="plane", group="3", size="0 0 1", pos="0 0 0",
                       rgba="0.62 0.62 0.60 1")

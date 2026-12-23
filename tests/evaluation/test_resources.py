@@ -12,6 +12,7 @@ import pytest
 
 from h2r_bench.evaluation import episode, server
 from h2r_bench.evaluation.protocol import receive, send
+from h2r_bench.evaluation.submission import stripped_build_record
 from h2r_bench.evaluation.resources import (build_resources, efficiency, group_resources, main, online_resources,
                                             read_build_record, run_stage, sequence_resources, visible_gpus)
 from h2r_io.files import sha256
@@ -89,6 +90,31 @@ def test_failed_build_is_incomplete_and_records_are_validated(tmp_path):
     with pytest.raises(ValueError, match="not an h2r-build-stage-v1 record"):
         run_stage(other, "prepare", python("pass"))
     assert other.read_text() == '{"format": "something else"}\n'
+
+
+def test_a_resumed_run_counts_the_interrupted_runs_it_continues(tmp_path):
+    record, checkpoint = tmp_path / "build.jsonl", tmp_path / "policy.pt"
+    fail, make = python("raise SystemExit(1)"), python(f"open({str(checkpoint)!r}, 'w').write('weights')")
+    assert run_stage(record, "train", fail) == 1  # a discarded attempt
+    assert run_stage(record, "train", fail) == 1  # interrupted, then resumed twice
+    assert run_stage(record, "train", fail, continues=True) == 1
+    main(["--record", str(record), "--stage", "train", "--artifact", str(checkpoint), "--continues", "--", *make])
+    runs = read_build_record(record)
+    assert [r.get("continues", False) for r in runs] == [False, False, True, True]
+    train = build_resources(record, sha256(checkpoint))["stages"]["train"]
+    assert (train["n_runs"], train["n_failed"], train["n_continued"]) == (4, 1, 2)
+    assert train["wall_s"] == pytest.approx(sum(r["wall_s"] for r in runs[1:]))
+    assert train["failed_wall_s"] == pytest.approx(runs[0]["wall_s"])
+    # A resumed run that fails continues nothing; a later fresh success does not take over the failures.
+    other = tmp_path / "other.jsonl"
+    assert run_stage(other, "train", fail) == 1
+    assert run_stage(other, "train", fail, continues=True) == 1
+    assert run_stage(other, "train", python("pass")) == 0
+    train = build_resources(other)["stages"]["train"]
+    assert (train["n_failed"], train["n_continued"]) == (2, 0)
+    # The packed record keeps the mark.
+    assert [json.loads(line).get("continues", False) for line in stripped_build_record(record).splitlines()] == [
+        False, False, True, True]
 
 
 def test_cli_separates_the_timed_command_and_returns_its_status(tmp_path):

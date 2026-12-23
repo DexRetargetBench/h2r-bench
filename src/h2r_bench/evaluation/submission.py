@@ -40,7 +40,7 @@ from .resources import online_control_time
 FORMAT = "h2r-submission-v1"
 MANIFEST = "submission.json"
 OBSERVATION_LOGS = {"contact_observations.jsonl", "controller_observations.jsonl"}
-BUILD_FIELDS = ("format", "stage", "status", "wall_s", "started_at", "finished_at", "returncode", "cases")
+BUILD_FIELDS = ("format", "stage", "status", "wall_s", "started_at", "finished_at", "returncode", "cases", "continues")
 CHECK = "check"
 RESCORE_RTOL = 1e-6  # as the demo and robot builders compare a rebuild with an earlier build (equivalence.py)
 

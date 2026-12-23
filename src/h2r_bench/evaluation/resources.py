@@ -9,7 +9,9 @@ evaluator measured; a shared part appears in every case it serves, flagged, and 
 
 The efficiency metric `synthesis_time_ratio` is the successful build time (preparation and training, CPU and
 GPU stages; failed attempts and evaluation rollouts excluded) per second of human input. A shared stage is
-split among the cases it serves in proportion to their human duration.
+split among the cases it serves in proportion to their human duration. A failed run that a successful run
+resumed (`--continues`, e.g. training from the checkpoint an interrupted run saved) is part of the build, not a
+failed attempt.
 """
 
 from functools import lru_cache
@@ -70,11 +72,11 @@ def timing_host():
             "gpus": [gpu["name"] for gpu in gpus] if gpus is not None else None}
 
 
-def run_stage(record, stage, command, *, artifact=None, cases=None):
+def run_stage(record, stage, command, *, artifact=None, cases=None, continues=False):
     """Run one build command in the foreground, append its record and return the shell exit status.
 
     `cases`: the case ids a shared build serves (one training run for a group of tasks); None for a build of
-    one case."""
+    one case. `continues`: the command resumes the run of this stage recorded before it."""
     record = Path(record).resolve()
     if stage not in STAGES:
         raise ValueError(f"stage must be one of {STAGES}")
@@ -91,6 +93,8 @@ def run_stage(record, stage, command, *, artifact=None, cases=None):
              "started_at": utc_now().isoformat()}
     if cases is not None:
         entry["cases"] = list(cases)
+    if continues:
+        entry["continues"] = True
     started = time.monotonic()
     process = subprocess.Popen(entry["command"])
 
@@ -180,6 +184,7 @@ def _parsed_build_record(path, mtime_ns, size):
                 or value.get("status") not in STATUSES or type(wall) not in (int, float) or not math.isfinite(wall)
                 or wall < 0 or not isinstance(value.get("host"), dict)
                 or not (artifact is None or isinstance(artifact, dict) and set(artifact) == {"path", "sha256"})
+                or value.get("continues", False) not in (True, False)
                 or not (gpus is None or isinstance(gpus, list) and all(isinstance(g, dict) and "name" in g
                                                                        for g in gpus))):
             raise ValueError(f"{path}:{number} is not an {RECORD_FORMAT} record")
@@ -191,6 +196,20 @@ def _parsed_build_record(path, mtime_ns, size):
             value["cases"] = _Cases(value["cases"])
         records.append(value)
     return tuple(records)
+
+
+def _counted(runs):
+    """The runs of one stage in one record whose time is build time: the successful ones and the failed runs a
+    successful run continued, back along a chain of runs each resuming the one before it."""
+    counted = set()
+    for index, run in enumerate(runs):
+        if run["status"] != "succeeded":
+            continue
+        counted.add(index)
+        while runs[index].get("continues") and index > 0 and runs[index - 1]["status"] == "failed":
+            index -= 1
+            counted.add(index)
+    return [run for index, run in enumerate(runs) if index in counted]
 
 
 def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, durations=None):
@@ -224,17 +243,19 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
             raise ValueError(f"No human duration for cases of shared build record {shared}: {', '.join(missing)}")
 
     def part(selected):
-        """Summed successful time of one record's runs of a stage (None if none succeeded) and the failures."""
-        succeeded = [r["wall_s"] for r in selected if r["status"] == "succeeded"]
-        return (float(sum(succeeded)) if succeeded else None, len(selected), len(selected) - len(succeeded),
-                float(sum(r["wall_s"] for r in selected if r["status"] != "succeeded")))
+        """Summed build time of one record's runs of a stage (None if none succeeded), the failed attempts and the
+        failed runs a successful run continued."""
+        counted = _counted(selected)
+        time = float(sum(r["wall_s"] for r in counted))
+        return (time if counted else None, len(selected), len(selected) - len(counted),
+                float(sum(r["wall_s"] for r in selected)) - time, sum(r["status"] != "succeeded" for r in counted))
 
     def allocated(selected):
-        """This case's share of the successful shared runs, each split among its cases by human duration."""
+        """This case's share of the counted shared runs, each split among its cases by human duration."""
         if durations is None:
             return None
         return float(sum(r["wall_s"] * durations[case_id] / sum(durations[c] for c in r["cases"])
-                         for r in selected if r["status"] == "succeeded"))
+                         for r in _counted(selected)))
 
     stages = {}
     for stage in STAGES:
@@ -245,7 +266,8 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
         walls = [x[0] for x in present]
         stages[stage] = {"wall_s": None if None in walls else float(sum(walls)),
                          "n_runs": sum(x[1] for x in present), "n_failed": sum(x[2] for x in present),
-                         "failed_wall_s": float(sum(x[3] for x in present))}
+                         "failed_wall_s": float(sum(x[3] for x in present)),
+                         "n_continued": sum(x[4] for x in present)}
         if parts[1][1]:
             stages[stage]["shared"] = {**shared_info, "wall_s": parts[1][0], "n_runs": parts[1][1],
                                        "n_failed": parts[1][2]}
@@ -504,12 +526,17 @@ def main(arguments):
     import argparse
 
     parser = argparse.ArgumentParser(
-        prog="h2r-bench time-stage", usage="%(prog)s --record PATH --stage {prepare,train} [--artifact PATH] -- COMMAND ...",
+        prog="h2r-bench time-stage",
+        usage="%(prog)s --record PATH --stage {prepare,train} [--artifact PATH] [--continues] -- COMMAND ...",
         description="Run one method build command and append its wall-clock record. Exits with the command's status.")
     parser.add_argument("--record", type=Path, required=True, help="Per-case JSONL record, created or appended")
     parser.add_argument("--stage", choices=STAGES, required=True)
     parser.add_argument("--artifact", type=Path,
                         help="File the command must produce, hashed after success (the checkpoint for training)")
+    parser.add_argument("--continues", action="store_true",
+                        help="The command resumes the run of this stage recorded before it (e.g. training from the "
+                        "checkpoint an interrupted run saved); if it succeeds, the interrupted run counts as build "
+                        "time")
     parser.add_argument("--cases", nargs="+", help="Case ids one shared build serves (e.g. one policy for a group of "
                         "tasks); the record is then linked per case with declare-evaluation --shared-build-record")
     split = arguments.index("--") if "--" in arguments else len(arguments)
@@ -520,7 +547,8 @@ def main(arguments):
     if not command:
         parser.error("no command after --")
     try:
-        status = run_stage(args.record, args.stage, command, artifact=args.artifact, cases=args.cases)
+        status = run_stage(args.record, args.stage, command, artifact=args.artifact, cases=args.cases,
+                           continues=args.continues)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     if status:

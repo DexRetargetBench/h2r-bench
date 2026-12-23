@@ -261,8 +261,10 @@ def resource_lines(group):
     gpus = ", ".join(build["visible_gpus"]) or "unrecorded"
     return ["Wall-clock resources (not scores). Build stages are timed outside the method with `time-stage`. "
             "Build stages repeat "
-            "in every condition of a case; failed attempts are counted separately. A shared part (one build serving "
-            "several cases) appears in full in each case it serves and counts once in the totals. Offline time is the "
+            "in every condition of a case; failed attempts are counted separately, except failed runs that a "
+            "successful run resumed (`time-stage --continues`), which count as build time. A shared part (one build "
+            "serving several cases) appears in full in each case it serves and counts once in the totals. Offline "
+            "time is the "
             "case's own successful time plus its human-duration share of each shared run, the numerator of the "
             "efficiency metric. Checkpoint match: the record's "
             f"latest training artifact has the evaluated checkpoint's hash (mean row: verified / recorded / sequences). "
@@ -366,8 +368,8 @@ def render_markdown(report):
              "Complete means a complete valid recording, not task success. Empty values retain their status; "
              "a single valid seed has no sample standard deviation.",
              "Offline time measures successful build time (preparation and training, CPU and GPU stages; "
-             "failed attempts and evaluation rollouts excluded) per second of human input over every declared "
-             "sequence; a build shared by several cases is split by their human duration. It has no seed spread "
+             "failed attempts and evaluation rollouts excluded, resumed runs included) per second of human input over "
+             "every declared sequence; a build shared by several cases is split by their human duration. It has no seed spread "
              "and depends on the recorded hardware.", ""]
     lines += method_sim_lines(report)
     if report.get("comparison"):

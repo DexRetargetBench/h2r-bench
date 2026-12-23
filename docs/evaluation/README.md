@@ -122,6 +122,7 @@ CUDA_VISIBLE_DEVICES="$GPU" /path/to/bench/.venv/bin/h2r-bench time-stage \
 
 - Call the bench's `h2r-bench` executable directly, not through `uv run`. Put method environment variables in an `env` after `--`, and `CUDA_VISIBLE_DEVICES` before the command so the visible GPUs are recorded.
 - Use one record per case, training seed and recipe. A build that serves several cases goes into one shared record with `--cases <case_id> ...`.
+- A command that resumes an interrupted run of the stage (for example training from its last checkpoint) takes `--continues`; when it succeeds, the interrupted run counts as build time instead of a failed attempt.
 - Link the records at declaration with `--build-record` (per case; with `--suite` the path must contain `{case_id}`) and `--shared-build-record`.
 - The summary checks the run's checkpoint against the `--artifact` of the latest successful `train` stage; when a hash is missing the result is marked unverified.
 

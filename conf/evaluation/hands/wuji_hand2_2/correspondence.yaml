@@ -1,0 +1,29 @@
+# Open hand extends along -Z, thumb toward +X. Pad offsets are in the model.
+wrist:
+  mano_axes_in_wrist_frame:
+    left:
+    - [0, 0, 1]
+    - [0, 1, 0]
+    - [-1, 0, 0]
+    right:
+    - [0, 0, 1]
+    - [0, -1, 0]
+    - [1, 0, 0]
+fingertips:
+  mano_vertices: {thumb: 766, index: 327, middle: 442, ring: 578, pinky: 694}
+  robot:
+    thumb:
+      body: '{side}_thumb_fingertip'
+      xyz: [0, 0, 0]
+    index:
+      body: '{side}_index_fingertip'
+      xyz: [0, 0, 0]
+    middle:
+      body: '{side}_middle_fingertip'
+      xyz: [0, 0, 0]
+    ring:
+      body: '{side}_ring_fingertip'
+      xyz: [0, 0, 0]
+    pinky:
+      body: '{side}_pinky_fingertip'
+      xyz: [0, 0, 0]

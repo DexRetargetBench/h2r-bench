@@ -5,6 +5,10 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 | Robot | Version | Arm | Hand | Per hand |
 | --- | --- | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
+| `tianji_696_sharpa_wave` | tianji-scene10-v1 | [Tianji Marvin 696](../suites/_meshes/tianji_696/ATTRIBUTION.md) on a fixed stand | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 7 arm joints + 22 finger joints |
+| `tianji_696_wuji_hand2_2_glove` | tianji-scene10-v1 | [Tianji Marvin 696](../suites/_meshes/tianji_696/ATTRIBUTION.md) on a fixed stand | [Wuji Hand 2.2 Glove](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) | 7 arm joints + 20 finger joints |
+
+The Wuji assembly retains the camera bases and adapters of the 696 Wuji mount. Its finger actuators use the capped Base gains and explicit damping coefficients in the [assembly MJCF](../suites/tianji-scene10-v1/robot/tianji_696_wuji_hand2_2_glove/robot.xml). The wrist measurement point is 20.5 mm toward the forearm along the wrist body's local +Z axis. Palm covers are welded to the wrist and excluded from finger contact regions.
 
 ## Joint groups and control modes
 

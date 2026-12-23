@@ -1,0 +1,108 @@
+name: tianji_696_wuji_hand2_2_glove
+hand_selection: all
+physics:
+  contact_friction:
+  - 1.0
+  - 0.005
+  - 0.0001
+  position_actuator_overrides: {}
+  actuator_ctrl_limited: true
+  collision_mesh_simplification:
+    enabled: true
+    maxhullvert: 64
+  finger_joints:
+    kp: null
+    kv: null
+    dampratio: null
+    friction: 0.0
+    damping: 0.0
+    armature: null
+    max_torque_nm: null
+    actgravcomp: null
+hands:
+  left:
+    wrist_body: left_wrist
+    wrist_frame_in_body:
+    - 0
+    - 0
+    - 0.0205
+    - 1
+    - 0
+    - 0
+    - 0
+    arm:
+      joints:
+      - Joint1_L
+      - Joint2_L
+      - Joint3_L
+      - Joint4_L
+      - Joint5_L
+      - Joint6_L
+      - Joint7_L
+      control: position
+    fingers:
+      joints:
+      - left_thumb_cmc_flex
+      - left_thumb_cmc_abd
+      - left_thumb_mcp
+      - left_thumb_ip
+      - left_index_finger_mcp_flex
+      - left_index_finger_mcp_abd
+      - left_index_finger_pip
+      - left_index_finger_dip
+      - left_middle_finger_mcp_flex
+      - left_middle_finger_mcp_abd
+      - left_middle_finger_pip
+      - left_middle_finger_dip
+      - left_ring_finger_mcp_flex
+      - left_ring_finger_mcp_abd
+      - left_ring_finger_pip
+      - left_ring_finger_dip
+      - left_pinky_mcp_flex
+      - left_pinky_mcp_abd
+      - left_pinky_pip
+      - left_pinky_dip
+      control: position
+  right:
+    wrist_body: right_wrist
+    wrist_frame_in_body:
+    - 0
+    - 0
+    - 0.0205
+    - 1
+    - 0
+    - 0
+    - 0
+    arm:
+      joints:
+      - Joint1_R
+      - Joint2_R
+      - Joint3_R
+      - Joint4_R
+      - Joint5_R
+      - Joint6_R
+      - Joint7_R
+      control: position
+    fingers:
+      joints:
+      - right_thumb_cmc_flex
+      - right_thumb_cmc_abd
+      - right_thumb_mcp
+      - right_thumb_ip
+      - right_index_finger_mcp_flex
+      - right_index_finger_mcp_abd
+      - right_index_finger_pip
+      - right_index_finger_dip
+      - right_middle_finger_mcp_flex
+      - right_middle_finger_mcp_abd
+      - right_middle_finger_pip
+      - right_middle_finger_dip
+      - right_ring_finger_mcp_flex
+      - right_ring_finger_mcp_abd
+      - right_ring_finger_pip
+      - right_ring_finger_dip
+      - right_pinky_mcp_flex
+      - right_pinky_mcp_abd
+      - right_pinky_pip
+      - right_pinky_dip
+      control: position

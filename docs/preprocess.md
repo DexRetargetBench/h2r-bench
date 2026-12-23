@@ -59,6 +59,8 @@ The configuration is in `suites/<version>/preprocess/`:
 
 Each layer writes only its differences from the one above it. Only `included` sequences can be preprocessed (except OakInk2 `profile=source`), and the `included` sequences of the five datasets form the default suite. In a sequence YAML, `task.hand_sides` lists the hands that take part (a non-participating hand is not scored), `scene.table` gives the table top in dataset coordinates (the scene is then shifted to the common table height), and `object_scales` scales objects uniformly. When a sequence is first added, an agent fills in its YAML from the recording and short tests and records the reasoning under `evidence`; the dataset pages say what each dataset needs.
 
+For a fixed robot, `scene.placement.yaw_deg` turns the entire demonstration, table and supports about the vertical. The table center then lands at `scene.placement.table_center_xy_m` and the tabletop at `scene.table.top_height_m`. A rectangular table can have its own orientation in the source frame (`scene.table.yaw_deg`).
+
 ## Quality labels and admission
 
 Every package carries quality, support, collision and readiness reports. Each output frame of each object gets two labels, pose reliability and velocity reliability, from residuals against its neighbors. Hands are not labeled. Frames are never deleted or filled in, and the metrics do not skip unreliable frames; a method may use the labels for its own input processing.

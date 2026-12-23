@@ -208,6 +208,18 @@ def test_finger_regions_partition_each_selected_hand(prepared_robot, source):
     assert finger_regions(model, "unmapped_hand", semantics["hands"]) is None
 
 
+def test_wuji_glove_keeps_moving_covers_and_excludes_welded_palm():
+    root = suite_version_directory("tianji-scene10-v1") / "robot"
+    name = "tianji_696_wuji_hand2_2_glove"
+    model = mujoco.MjModel.from_xml_path(str(root / name / "robot.xml"))
+    hands = OmegaConf.to_container(OmegaConf.load(root / f"{name}.yaml"))["hands"]
+    regions = finger_regions(model, "wuji_hand2_2", hands)["regions"]
+    assert len(regions) == 10
+    bodies = {r["name"]: r["bodies"] for r in regions}
+    assert "right_pinky_middle_cover" in bodies["right_pinky"]
+    assert all("right_hypothenar_cover" not in group for group in bodies.values())
+
+
 @pytest.mark.parametrize("change, message", [
     (lambda fingers: fingers["index"].remove("{side}_index_fingertip"), "outside every finger"),
     (lambda fingers: fingers["middle"].append("{side}_index_DP"), "belongs to both"),

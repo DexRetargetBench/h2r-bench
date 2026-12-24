@@ -40,7 +40,8 @@ from .resources import online_control_time
 FORMAT = "h2r-submission-v1"
 MANIFEST = "submission.json"
 OBSERVATION_LOGS = {"contact_observations.jsonl", "controller_observations.jsonl"}
-BUILD_FIELDS = ("format", "stage", "status", "wall_s", "started_at", "finished_at", "returncode", "cases", "continues")
+BUILD_FIELDS = ("format", "stage", "status", "wall_s", "started_at", "finished_at", "returncode", "cases", "continues",
+                "cut")
 CHECK = "check"
 RESCORE_RTOL = 1e-6  # as the demo and robot builders compare a rebuild with an earlier build (equivalence.py)
 
@@ -625,8 +626,10 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     builds = [source["resources"]["build"] for source in report["inputs"] if source.get("evaluation_mode") != METHOD_SIM]
     verified = sum(1 for b in builds if b and b.get("verification") == "checkpoint_sha256")
     recorded = sum(1 for b in builds if b)
+    cut = sum(1 for b in builds if b and any("cut" in stage for stage in b["stages"].values()))
     note("build records", "pass" if recorded == len(builds) else "warn",
-         f"{recorded} of {len(builds)} cells have a build record; {verified} match the evaluated checkpoint")
+         f"{recorded} of {len(builds)} cells have a build record; {verified} match the evaluated checkpoint"
+         + (f"; {cut} take their time from a longer run, up to a milestone" if cut else ""))
     write_json(output / CHECK / "check.json", {"package": str(package), "package_sha256": sha256(local),
                                                "checked_at": utc_now().isoformat(), "bench": bench_source(),
                                                "results": results})

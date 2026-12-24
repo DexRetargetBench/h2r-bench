@@ -123,10 +123,32 @@ CUDA_VISIBLE_DEVICES="$GPU" /path/to/bench/.venv/bin/h2r-bench time-stage \
 - Call the bench's `h2r-bench` executable directly, not through `uv run`. Put method environment variables in an `env` after `--`, and `CUDA_VISIBLE_DEVICES` before the command so the visible GPUs are recorded.
 - Use one record per case, training seed and recipe. A build that serves several cases goes into one shared record with `--cases <case_id> ...`.
 - A command that resumes an interrupted run of the stage (for example training from its last checkpoint) takes `--continues`; when it succeeds, the interrupted run counts as build time instead of a failed attempt.
+- One long run can yield several entries, for example a fast and an accurate one: see [milestones](#milestones).
 - Link the records at declaration with `--build-record` (per case; with `--suite` the path must contain `{case_id}`) and `--shared-build-record`.
 - The summary checks the run's checkpoint against the `--artifact` of the latest successful `train` stage; when a hash is missing the result is marked unverified.
 
 Times depend on the hardware; fix it or state it when comparing.
+
+### Milestones
+
+A training command can report each product it could have stopped at, such as a validated checkpoint, by appending one
+JSON line to the file named by `$H2R_BUILD_EVENTS`, which `time-stage` sets and stamps with its own clock:
+
+```json
+{"name": "iter-5000", "artifact": "/path/to/model_5000.pt"}
+```
+
+Names are unique within a run, and a reported file must not change. `cut-build-record` then writes the record of the
+build that stops at one milestone and delivers that or an earlier one:
+
+```bash
+h2r-bench cut-build-record --record "$RUN/build.jsonl" --stop-at iter-17000 --artifact iter-12000 \
+  --output "$RUN/accurate/build.jsonl"
+```
+
+Declare each cut record under its own `--variant`. Its time runs to the stop, not to the delivered checkpoint, and
+includes what the run spent finishing up. Records of builds shared by several cases cannot be cut. The rules for such
+entries are in [Several entries from one training](leaderboard.md#several-entries-from-one-training).
 
 ## Method rollouts (`method-sim`)
 

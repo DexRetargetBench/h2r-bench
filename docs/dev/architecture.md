@@ -89,7 +89,7 @@ flowchart LR
 | Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
-| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`) and validation and pooling of single-episode control times |
+| Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`, `cut-build-record`) and validation and pooling of single-episode control times |
 | Releases | `release.py`, `leaderboard.py`, `submission.py`, `artifacts.py` | Fixed result tables filled from checked reports, then frozen; export of a frozen release for the project page leaderboard; submission packages and their check; deployment artifact archives checked against a package's bindings and build records |
 | Viewers | `visualization/` | Results dashboard, per-seed replay, offline rollout videos ([evaluation/video.md](../evaluation/video.md)) |
 

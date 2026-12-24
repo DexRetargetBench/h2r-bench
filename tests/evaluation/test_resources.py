@@ -13,8 +13,9 @@ import pytest
 from h2r_bench.evaluation import episode, server
 from h2r_bench.evaluation.protocol import receive, send
 from h2r_bench.evaluation.submission import stripped_build_record
-from h2r_bench.evaluation.resources import (build_resources, efficiency, group_resources, main, online_resources,
-                                            read_build_record, run_stage, sequence_resources, visible_gpus)
+from h2r_bench.evaluation.resources import (build_resources, cut_build_record, efficiency, group_resources, main,
+                                            online_resources, read_build_record, run_stage, sequence_resources,
+                                            visible_gpus)
 from h2r_io.files import sha256
 
 GPUS = "0, GPU-aaa1, NVIDIA A800\n1, GPU-bbb2, NVIDIA A800\n2, GPU-ccc3, NVIDIA H100\n"
@@ -115,6 +116,93 @@ def test_a_resumed_run_counts_the_interrupted_runs_it_continues(tmp_path):
     # The packed record keeps the mark.
     assert [json.loads(line).get("continues", False) for line in stripped_build_record(record).splitlines()] == [
         False, False, True, True]
+
+
+def training(directory, *steps, tail=0., code=0):
+    """A command that writes and reports one checkpoint per step, then finishes up for `tail` seconds."""
+    return python(f"""
+import json, os, sys, time
+def report(line):
+    with open(os.environ["H2R_BUILD_EVENTS"], "a") as stream:
+        stream.write(line + "\\n")
+for step in {steps!r}:
+    time.sleep(.3)
+    path = os.path.join({str(directory)!r}, f"model_{{step}}.pt")
+    open(path, "w").write(f"weights {{step}} {{time.time()}}")
+    report(json.dumps({{"name": f"iter-{{step}}", "artifact": path}}))
+    report("not json")
+    report(json.dumps({{"name": f"iter-{{step}}", "artifact": path}}))
+    report(json.dumps({{"name": "missing", "artifact": path + ".none"}}))
+time.sleep({tail})
+sys.exit({code})
+""")
+
+
+def test_milestones_are_stamped_by_the_clock_and_cut_into_shorter_builds(tmp_path, capfd):
+    record = tmp_path / "build.jsonl"
+    assert run_stage(record, "prepare", python("pass")) == 0
+    assert run_stage(record, "train", training(tmp_path, 1, 2, 3, tail=.5), artifact=tmp_path / "model_3.pt") == 0
+    prepare, train = read_build_record(record)
+    # Malformed, repeated and missing products cost a warning, not the record.
+    assert "milestones" not in prepare and [m["name"] for m in train["milestones"]] == ["iter-1", "iter-2", "iter-3"]
+    assert capfd.readouterr().err.count("ignored build event") == 9
+    assert [p.name for p in tmp_path.glob("*events*")] == []
+    walls = [m["wall_s"] for m in train["milestones"]]
+    assert walls == sorted(walls) and walls[0] >= .3 and walls[-1] <= train["wall_s"] - .2
+    hashes = [m["artifact"]["sha256"] for m in train["milestones"]]
+    assert hashes == [sha256(tmp_path / f"model_{i}.pt") for i in (1, 2, 3)]
+    # Milestones alone change no reported value.
+    assert build_resources(record, hashes[2])["stages"]["train"] == {
+        "wall_s": train["wall_s"], "n_runs": 1, "n_failed": 0, "failed_wall_s": 0., "n_continued": 0}
+
+    # Stop at 2, deliver 1: the time runs to the stop and includes finishing up.
+    output = tmp_path / "fast/build.jsonl"
+    cut_build_record(record, output, stop_at="iter-2", artifact="iter-1")
+    kept, cut = read_build_record(output)
+    assert kept == prepare and "milestones" not in cut
+    assert cut["wall_s"] == pytest.approx(walls[1] + train["wall_s"] - walls[2])
+    assert cut["cut"] == {"stop_at": "iter-2", "artifact": "iter-1", "run_wall_s": train["wall_s"],
+                          "record_sha256": sha256(record)}
+    build = build_resources(output, hashes[0])
+    assert build["verification"] == "checkpoint_sha256" and build["stages"]["train"]["cut"] == cut["cut"]
+    assert build["wall_s"] == pytest.approx(prepare["wall_s"] + cut["wall_s"])
+    packed = json.loads(stripped_build_record(output).splitlines()[1])
+    assert packed["cut"] == cut["cut"] and packed["artifact"] == {"path": "model_1.pt", "sha256": hashes[0]}
+    assert "milestones" not in json.loads(stripped_build_record(record).splitlines()[1])
+    # At the last milestone the cut is the whole run.
+    assert cut_build_record(record, tmp_path / "whole.jsonl", stop_at="iter-3", artifact="iter-3")[
+        "wall_s"] == pytest.approx(train["wall_s"])
+    for stop, artifact, message in (("iter-1", "iter-2", "after the stop"), ("iter-9", "iter-1", "no training milestone"),
+                                    ("iter-1", "iter-9", "no milestone")):
+        with pytest.raises(ValueError, match=message):
+            cut_build_record(record, tmp_path / "bad.jsonl", stop_at=stop, artifact=artifact)
+    with pytest.raises(FileExistsError):
+        cut_build_record(record, output, stop_at="iter-2", artifact="iter-1")
+
+
+def test_a_cut_counts_the_continued_runs_and_survives_a_later_crash(tmp_path):
+    record = tmp_path / "build.jsonl"
+    assert run_stage(record, "train", python("raise SystemExit(1)")) == 1  # a discarded attempt
+    assert run_stage(record, "train", training(tmp_path, 1, 2, code=1)) == 1
+    before = [m["artifact"]["sha256"] for m in read_build_record(record)[1]["milestones"]]
+    assert run_stage(record, "train", training(tmp_path, 2, 3, 4, code=1), continues=True) == 1  # resumed at 1
+    _, first, second = read_build_record(record)
+    assert build_resources(record)["status"] == "incomplete"
+    # The resumed run repeated 2; its own product and time count.
+    cut_build_record(record, tmp_path / "a.jsonl", stop_at="iter-3", artifact="iter-2")
+    train = build_resources(tmp_path / "a.jsonl", second["milestones"][0]["artifact"]["sha256"])["stages"]["train"]
+    assert (train["n_runs"], train["n_failed"], train["n_continued"]) == (3, 1, 1)
+    tail = second["wall_s"] - second["milestones"][-1]["wall_s"]
+    assert train["wall_s"] == pytest.approx(first["wall_s"] + second["milestones"][1]["wall_s"] + tail)
+    # The product may come from the continued run; a stop there leaves out the runs after it.
+    assert cut_build_record(record, tmp_path / "b.jsonl", stop_at="iter-3", artifact="iter-1")[
+        "artifact"]["sha256"] == before[0]
+    cut_build_record(record, tmp_path / "c.jsonl", stop_at="iter-1", artifact="iter-1")
+    assert len(read_build_record(tmp_path / "c.jsonl")) == 2
+    shared = tmp_path / "shared.jsonl"
+    assert run_stage(shared, "train", training(tmp_path, 1), cases=["a", "b"]) == 0
+    with pytest.raises(ValueError, match="shared"):
+        cut_build_record(shared, tmp_path / "d.jsonl", stop_at="iter-1", artifact="iter-1")
 
 
 def test_cli_separates_the_timed_command_and_returns_its_status(tmp_path):

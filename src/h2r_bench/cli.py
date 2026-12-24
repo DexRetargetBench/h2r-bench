@@ -46,6 +46,7 @@ COMMANDS = [
          None),
         ("import-method-rollout", "Import a method's own-simulator rollout as a method-sim run", None),
         ("time-stage", "Time one build command of a method (prepare or train)", "evaluation.resources"),
+        ("cut-build-record", "Write the build record of a run that stops at one of its milestones", None),
     ]),
     ("Scoring and reports", [
         ("score-evaluation", "Score one rollout per seed", None),
@@ -243,6 +244,12 @@ def main():
                           help="Directory for the package's metadata and the check (artifacts.json)")
     deployed.add_argument("--submission-sha256", help="Expected sha256 of the submission package")
     deployed.add_argument("--artifacts-sha256", help="Expected sha256 of the artifact archive")
+    cut = parsers["cut-build-record"]
+    cut.add_argument("--record", type=Path, required=True, help="time-stage record whose training reported milestones")
+    cut.add_argument("--stop-at", required=True, metavar="MILESTONE", help="Where training stops; its time counts")
+    cut.add_argument("--artifact", required=True, metavar="MILESTONE",
+                     help="Milestone whose artifact is delivered, reported no later than --stop-at")
+    cut.add_argument("--output", type=Path, required=True, help="New record, declared with --build-record")
     results = parsers["view-evaluation-results"]
     results.add_argument("--root", type=Path, default=Path("runs/evaluation"))
     results.add_argument("--releases", type=Path, default=Path("runs/results"),
@@ -288,7 +295,11 @@ def main():
         except (ValueError, OSError) as error:
             parser.error(str(error))
     try:
-        if args.command == "declare-evaluation":
+        if args.command == "cut-build-record":
+            from .evaluation.resources import cut_build_record
+            entry = cut_build_record(args.record, args.output, stop_at=args.stop_at, artifact=args.artifact)
+            print(f"{args.output}: train {entry['wall_s']:.1f} s of {entry['cut']['run_wall_s']:.1f} s")
+        elif args.command == "declare-evaluation":
             from .evaluation.declaration import declare, declare_suite
             single = (args.case, args.task, args.spec, args.run_prefix)
             if (args.suite is None) == any(value is None for value in single) or (args.suite and any(single)):

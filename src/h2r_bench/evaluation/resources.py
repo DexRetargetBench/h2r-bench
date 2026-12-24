@@ -12,6 +12,11 @@ GPU stages; failed attempts and evaluation rollouts excluded) per second of huma
 split among the cases it serves in proportion to their human duration. A failed run that a successful run
 resumed (`--continues`, e.g. training from the checkpoint an interrupted run saved) is part of the build, not a
 failed attempt.
+
+A command may report milestones: products it could have stopped at, such as each validated checkpoint. It appends
+`{"name": ..., "artifact": path}` lines to the file named by `$H2R_BUILD_EVENTS`; `time-stage` stamps them with its
+own clock and hashes the artifacts. `cut-build-record` then writes the record of a build that stops at one of them,
+so one long run can yield several entries without being repeated to time each.
 """
 
 from functools import lru_cache
@@ -23,6 +28,8 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 
 import numpy as np
@@ -34,6 +41,8 @@ from .layout import utc_now
 RECORD_FORMAT = "h2r-build-stage-v1"
 STAGES = ("prepare", "train")
 STATUSES = ("succeeded", "failed", "missing_artifact")
+EVENTS_VARIABLE = "H2R_BUILD_EVENTS"
+EVENTS_POLL_S = 0.2
 ONLINE_FIELDS = ("controller_start_wait_s", "controller_step_wait_s", "control_steps", "physics_ticks")
 
 
@@ -72,6 +81,59 @@ def timing_host():
             "gpus": [gpu["name"] for gpu in gpus] if gpus is not None else None}
 
 
+class _Milestones:
+    """Collects the milestones a running command appends to its events file, stamped on arrival.
+
+    A thread polls the file, so hashing an artifact delays neither the command nor its measured end. A line that is
+    not a valid new milestone is reported and ignored: it must not cost a finished training its record."""
+
+    def __init__(self, path, started):
+        self.path, self.started, self.found = Path(path), started, []
+        self._offset, self._finished = 0, threading.Event()
+        self._thread = threading.Thread(target=self._watch, daemon=True)
+        self._thread.start()
+
+    def _watch(self):
+        while not self._finished.wait(EVENTS_POLL_S):
+            self._read()
+
+    def _read(self, final=False):
+        try:
+            with self.path.open("rb") as stream:
+                stream.seek(self._offset)
+                data = stream.read()
+        except OSError as error:
+            if final:
+                print(f"time-stage: cannot read the build events: {error}", file=sys.stderr, flush=True)
+            return
+        wall = time.monotonic() - self.started
+        if not final:
+            data = data[:data.rfind(b"\n") + 1]  # a line still being written waits for the next poll
+        self._offset += len(data)
+        for line in data.splitlines():
+            if line.strip():
+                try:
+                    self._add(json.loads(line), wall)
+                except (OSError, ValueError) as error:
+                    print(f"time-stage: ignored build event {line[:200]!r}: {error}", file=sys.stderr, flush=True)
+
+    def _add(self, event, wall):
+        name, artifact = (event.get("name"), event.get("artifact")) if isinstance(event, dict) else (None, None)
+        if not isinstance(name, str) or not name or not isinstance(artifact, str) or not artifact:
+            raise ValueError("a milestone needs a name and an artifact path")
+        if any(m["name"] == name for m in self.found):
+            raise ValueError("this run already reported a milestone of that name")
+        path = Path(artifact).resolve()
+        self.found.append({"name": name, "wall_s": wall, "artifact": {"path": str(path), "sha256": sha256(path)}})
+
+    def finish(self, wall):
+        """The milestones of the ended command, whose measured duration is `wall`."""
+        self._finished.set()
+        self._thread.join()
+        self._read(final=True)
+        return [{**m, "wall_s": min(m["wall_s"], wall)} for m in self.found]
+
+
 def run_stage(record, stage, command, *, artifact=None, cases=None, continues=False):
     """Run one build command in the foreground, append its record and return the shell exit status.
 
@@ -95,8 +157,15 @@ def run_stage(record, stage, command, *, artifact=None, cases=None, continues=Fa
         entry["cases"] = list(cases)
     if continues:
         entry["continues"] = True
+    handle, events = tempfile.mkstemp(prefix=f"{record.name}.events-", dir=record.parent)
+    os.close(handle)
     started = time.monotonic()
-    process = subprocess.Popen(entry["command"])
+    try:
+        process = subprocess.Popen(entry["command"], env={**os.environ, EVENTS_VARIABLE: events})
+    except OSError:
+        os.unlink(events)
+        raise
+    milestones = _Milestones(events, started)
 
     def forward(signum, frame):
         process.send_signal(signum)
@@ -111,6 +180,9 @@ def run_stage(record, stage, command, *, artifact=None, cases=None, continues=Fa
             signal.signal(number, handler)
     entry.update(finished_at=utc_now().isoformat(), wall_s=time.monotonic() - started, returncode=returncode,
                  status="succeeded" if returncode == 0 else "failed")
+    if reported := milestones.finish(entry["wall_s"]):
+        entry["milestones"] = reported
+    os.unlink(events)
     if artifact is not None:
         path = Path(artifact).resolve()
         digest = sha256(path) if returncode == 0 and path.is_file() else None
@@ -123,6 +195,54 @@ def run_stage(record, stage, command, *, artifact=None, cases=None, continues=Fa
     if entry["status"] == "missing_artifact":
         return 1
     return 128 - returncode if returncode < 0 else returncode
+
+
+def cut_build_record(record, output, *, stop_at, artifact):
+    """Write to `output` the record of the build that stops training at milestone `stop_at` and delivers the
+    artifact of milestone `artifact`, reported no later. Returns the cut training stage.
+
+    Its time is the run's time up to the stop plus what the run spent after its last milestone (finishing up, which
+    the shorter build also does). Runs of the stage before it are kept, so the failed runs it continued still count;
+    later ones would not have happened. A run that failed after the stop yields a valid cut. Of a name reported by
+    several runs, the latest counts: a resumed run replaces what it repeats."""
+    record, output = Path(record).resolve(), Path(output).resolve()
+    if output.exists():
+        raise FileExistsError(output)
+    records = read_build_record(record)
+    if any("cases" in r for r in records):
+        raise ValueError(f"{record} holds shared stages, which cannot be cut")
+    runs = [r for r in records if r["stage"] == "train"]
+
+    def position(run, name):
+        return next((i for i, m in enumerate(run.get("milestones", ())) if m["name"] == name), None)
+
+    stop = next((i for i in reversed(range(len(runs))) if position(runs[i], stop_at) is not None), None)
+    if stop is None:
+        raise ValueError(f"{record} has no training milestone {stop_at!r}")
+    run = runs[stop]
+    milestones, end = run["milestones"], position(run, stop_at)
+    delivered = position(run, artifact)
+    if delivered is not None and delivered > end:
+        raise ValueError(f"Milestone {artifact!r} was reported after the stop {stop_at!r}")
+    if delivered is not None:
+        product = milestones[delivered]["artifact"]
+    else:
+        product = next((runs[i]["milestones"][at]["artifact"] for i in _continued(runs, stop)
+                        if (at := position(runs[i], artifact)) is not None), None)
+        if product is None:
+            raise ValueError(f"{record} has no milestone {artifact!r} up to the stop {stop_at!r}")
+    entry = {key: value for key, value in run.items() if key != "milestones"}
+    # started_at, finished_at and returncode still describe the whole run.
+    entry.update(status="succeeded", artifact=product,
+                 wall_s=milestones[end]["wall_s"] + run["wall_s"] - milestones[-1]["wall_s"],
+                 cut={"stop_at": stop_at, "artifact": artifact, "run_wall_s": run["wall_s"],
+                      "record_sha256": record_sha256(record)})
+    kept = [entry if r is run else r for r in records
+            if r["stage"] != "train" or any(r is earlier for earlier in runs[:stop + 1])]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x") as stream:
+        stream.writelines(json.dumps(r, allow_nan=False) + "\n" for r in kept)
+    return entry
 
 
 def _check_cases(cases):
@@ -194,21 +314,36 @@ def _parsed_build_record(path, mtime_ns, size):
             except ValueError as error:
                 raise ValueError(f"{path}:{number}: {error}") from None
             value["cases"] = _Cases(value["cases"])
+        if not _valid_milestones(value.get("milestones", [])) or not isinstance(value.get("cut", {}), dict):
+            raise ValueError(f"{path}:{number} has invalid milestones or cut")
         records.append(value)
     return tuple(records)
 
 
+def _valid_milestones(milestones):
+    return isinstance(milestones, list) and all(
+        isinstance(m, dict) and isinstance(m.get("name"), str) and type(m.get("wall_s")) in (int, float)
+        and 0 <= m["wall_s"] < math.inf and isinstance(m.get("artifact"), dict)
+        and set(m["artifact"]) == {"path", "sha256"} for m in milestones)
+
+
+def _continued(runs, index):
+    """The failed runs that run `index` of a stage continues, latest first: back along a chain of runs each
+    resuming the one before it."""
+    chain = []
+    while runs[index].get("continues") and index > 0 and runs[index - 1]["status"] == "failed":
+        index -= 1
+        chain.append(index)
+    return chain
+
+
 def _counted(runs):
     """The runs of one stage in one record whose time is build time: the successful ones and the failed runs a
-    successful run continued, back along a chain of runs each resuming the one before it."""
+    successful run continued."""
     counted = set()
     for index, run in enumerate(runs):
-        if run["status"] != "succeeded":
-            continue
-        counted.add(index)
-        while runs[index].get("continues") and index > 0 and runs[index - 1]["status"] == "failed":
-            index -= 1
-            counted.add(index)
+        if run["status"] == "succeeded":
+            counted.update((index, *_continued(runs, index)))
     return [run for index, run in enumerate(runs) if index in counted]
 
 
@@ -268,6 +403,9 @@ def build_resources(path, checkpoint_sha256=None, *, shared=None, case_id=None, 
                          "n_runs": sum(x[1] for x in present), "n_failed": sum(x[2] for x in present),
                          "failed_wall_s": float(sum(x[3] for x in present)),
                          "n_continued": sum(x[4] for x in present)}
+        cuts = [r["cut"] for r in own if r["stage"] == stage and "cut" in r]
+        if cuts:  # The time is that of a longer run up to one of its milestones.
+            stages[stage]["cut"] = cuts[-1]
         if parts[1][1]:
             stages[stage]["shared"] = {**shared_info, "wall_s": parts[1][0], "n_runs": parts[1][1],
                                        "n_failed": parts[1][2]}

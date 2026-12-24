@@ -58,6 +58,13 @@ scoring; such differences are reported as a warning, not a failure.
 
 An entry with fewer cases is listed with its case count, without a rank.
 
+### Several entries from one training
+
+Entries that trade offline time for accuracy may share one training per case, each with a record
+[cut at a milestone](README.md#milestones). State in the submission that they share it, and the stopping rule of each
+entry. One rule applies to every case of an entry, and it may use only what the method itself had measured by the time
+it stops, never bench results.
+
 ## Deployment artifacts
 
 The files the controller loads (checkpoints, plans, references, normalization data) form a second archive, next to

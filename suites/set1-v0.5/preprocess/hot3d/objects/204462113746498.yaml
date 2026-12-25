@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: '204462113746498'
+      mass_kg: 0.5
+      com_m:
+      - 0.005478301228568185
+      - 0.08999800781715678
+      - 0.004333479680314278
+      inertia_kg_m2:
+      - - 0.0020543847984917747
+        - -3.1936144627553464e-05
+        - -2.280376941589702e-09
+      - - -3.1936144627553464e-05
+        - 0.0007053227051345185
+        - 3.7275838134137368e-06
+      - - -2.280376941589702e-09
+        - 3.7275838134137368e-06
+        - 0.0020775313572440747
+      provenance: benchmark_nominal
+      basis: 'carton_oj: nominal mass based on object category and scale; uniform
+        thin-shell integration over the complete transformed source triangles. Not
+        measured HOT3D dynamics.'
+      source_mesh_sha256: 7c6d742b80b6df24b8de08b5f866522a452ddd2151da53073da577d5b4f6fefc

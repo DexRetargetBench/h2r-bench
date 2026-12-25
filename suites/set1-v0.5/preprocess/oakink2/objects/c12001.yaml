@@ -1,0 +1,23 @@
+# @package _global_
+physical:
+  bodies:
+    c12001:
+      source_id: C12001
+      mass_kg: 0.25
+      com_m:
+      - -7.362617009660687e-06
+      - 2.1607371774308887e-05
+      - -0.0070615566934723135
+      inertia_kg_m2:
+      - - 0.0004212829894045744
+        - 7.428110292150873e-08
+        - 7.584528207089964e-08
+      - - 7.428110292150873e-08
+        - 0.00041642826271164534
+        - -1.309684242685088e-07
+      - - 7.584528207089964e-08
+        - -1.309684242685088e-07
+        - 0.0006481159834351787
+      provenance: benchmark_nominal
+      basis: bowl. Small household bowl, approximately 15 cm diameter. Uniform material
+        density over the closed oriented source mesh, scaled to nominal mass.

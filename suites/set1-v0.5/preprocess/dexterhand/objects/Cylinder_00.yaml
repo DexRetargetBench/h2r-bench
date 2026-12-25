@@ -1,0 +1,31 @@
+# @package _global_
+physical:
+  bodies:
+    cylinder:
+      source_id: Cylinder_00
+      mass_kg: 0.15
+      com_m:
+      - 0.0
+      - 0.0
+      - 0.0
+      inertia_kg_m2:
+      - - 0.0003483138556
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 5.662771124e-05
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.0003483138556
+      provenance: benchmark_nominal
+      basis: Solid cylinder, 5.5 cm diameter and 16 cm long; nominal mass chosen by object category and size for
+        a hand-held manipulation primitive (mean density 395 kg/m^3). Inertia of the uniform solid generated mesh
+        about its COM, scaled to the nominal mass. Neither value is measured; DexterHand does not report object
+        material or mass.
+      source_mesh_sha256: cac4e3ef20e5dcb9048af8ae6da331507bf0fad54336c22f9967f725c53174c8
+primitive:
+  object_class: Cylinder
+  size_m:
+  - 0.055
+  - 0.16

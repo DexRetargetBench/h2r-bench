@@ -43,6 +43,8 @@ For Wuji, the [set1-v0.5 MJCF](../suites/set1-v0.5/robot/vw_free_wuji_hand2_2/bi
 `kp` to the lower of the MIT_V2 Base and corresponding Sharpa Wave values. It stores separate left and right
 `kv` values computed with the virtual wrists at `dampratio=0.9`. These gains replace the Stiffer gains described
 in the [source attribution](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md). Torque limits and armatures are unchanged.
+These finger parameters are provisional ([#16](https://github.com/DexRetargetBench/h2r-bench/issues/16)); a change gives
+the robot and its tasks new ids.
 
 The robot gives a wrist measurement frame (`wrist_frame_in_body`, a pose in the `wrist_body` frame) and joint membership, but no tracking points: a method chooses its own and does its own MANO calibration and IK. The URDFs expand each free wrist into three translations from the hand's zero position and three revolute joints (X-Y-Z); these are not protocol coordinates, so a method converts them to the wrist world pose before sending.
 

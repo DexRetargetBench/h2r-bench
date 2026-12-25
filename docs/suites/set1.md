@@ -10,6 +10,10 @@ The released versions use `vw_free_sharpa_wave`. The development version [`set1-
 pairs each demonstration with both Sharpa Wave and Wuji Hand 2.2 Glove on [free-floating wrists](../robots.md),
 giving 50 tasks per robot.
 
+`set1-v0.5` is for testing only. The finger gains of the Wuji hand are provisional
+([#16](https://github.com/DexRetargetBench/h2r-bench/issues/16)), so the robot and task ids of Wuji will change.
+Do not compare results across task ids; the leaderboard uses `v0.4`.
+
 The default suite (`suite/default.yaml`) holds the `included` sequences of
 `suites/<version>/preprocess/<dataset>/sequences.yaml`:
 

@@ -161,6 +161,18 @@ def test_rescored_episodes_differing_only_warn():
     assert len(missing["missing"]) == 2 and rescoring_check(missing, True, "r")[0] == "fail"
 
 
+def test_only_the_release_cells_of_a_shared_report_are_compared():
+    from h2r_bench.evaluation.submission import cell_key_of, episode_metrics
+
+    sources = [{"id": i, "method": "m", "evaluation_mode": "sim", "case_id": case, "training_seed": 42}
+               for i, case in enumerate(("pour/a", "pour/b"))]
+    report = {"inputs": sources, "episodes": [{"input_id": i, "seed": s, "metrics": {"case": i}}
+                                              for i in (0, 1) for s in (0, 1)]}
+    assert len(episode_metrics(report)) == 4
+    assert episode_metrics(report, {cell_key_of(sources[1])}) == {
+        ("m", "sim", "pour/b", 0): {"case": 1}, ("m", "sim", "pour/b", 1): {"case": 1}}
+
+
 def test_timing_package_and_validation(report_factory, tmp_path):
     import numpy as np
     from h2r_bench.evaluation.resources import online_control_time

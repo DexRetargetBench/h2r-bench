@@ -315,6 +315,33 @@ def released_versions() -> dict[str, dict]:
             if (suite_version_directory(version) / RELEASE).is_file()}
 
 
+def released_version(suite_id: str, cases: dict[str, str]) -> str:
+    """The released suite version of a result release, given its suite and its `cases` (case_id: task_id).
+
+    The suite must be the whole official suite of the version, and the cases all tasks of one of its robots:
+    results are listed per robot, and a table that leaves out cases would pass as complete.
+    """
+    versions = {version: record for version, record in released_versions().items() if record["suite_id"] == suite_id}
+    if not versions:
+        raise ValueError(f"Suite {suite_id[:12]} is not a released suite version (evaluate on the whole official "
+                         "suite; a suite built for one robot or some datasets has another id)")
+    version = min(versions)
+    official = versions[version]["cases"]
+    different = sorted(case for case, task in cases.items() if official.get(case) != task)
+    if different:
+        raise ValueError(f"{len(different)} cases are not tasks of suite version {version} (e.g. {different[0]})")
+    def robot(case):  # case_id: <dataset>/<sequence>/<robot>
+        return "/".join(case.split("/")[2:])
+
+    robots = {robot(case) for case in cases}
+    if len(robots) != 1:
+        raise ValueError(f"A result release holds one robot, not {', '.join(sorted(robots)) or 'none'}")
+    missing = sorted(case for case in official if case not in cases and robot(case) in robots)
+    if missing:
+        raise ValueError(f"{len(missing)} cases of suite version {version} are left out (e.g. {missing[0]})")
+    return version
+
+
 def overlap(release: dict, others: dict[str, dict]) -> dict[str, dict]:
     """Which tasks and robot packages a release shares with each other release; a record, not a gate."""
     tasks, robots = set(release["cases"].values()), set(release["robots"].values())

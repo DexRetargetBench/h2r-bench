@@ -23,6 +23,9 @@ Run the bench from a commit of the public repository with a clean working tree; 
 Evaluate [the whole suite](README.md#a-whole-suite) in `sim` with your build records. On set 1, use
 `evaluate-suite --timing` to include online control time. Missing timing gives a warning and leaves the column blank.
 
+Each robot of a suite version has its own table. For a version with several robots, evaluate on the whole official
+suite, not on one built for a single robot, and give `--robot <name>` to `evaluate-suite` and `create-release`.
+
 ```bash
 h2r-bench create-release --name my-method-v0.4 --suite "$SUITE" --method my-method --modes sim
 h2r-bench add-to-release runs/results/my-method-v0.4 --report "$BATCH/reports/<report_id>"

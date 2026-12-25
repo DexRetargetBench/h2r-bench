@@ -1,0 +1,28 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s01
+sequence: ketchup_use_02
+profile: s01-ketchup_use_02
+scene:
+  table:
+    center_xy_m: [0.01, -0.07]
+    size_xy_m: [0.20, 0.20]
+    height_m: 0.9528443427294493
+hinge:
+  friction: 0.004
+  damping: 0.0002
+  solimpfriction: [0.999, 0.999, 0.001, 0.5, 2.0]
+evidence:
+  table:
+    source: benchmark_sequence_setup
+    scope: full_sequence
+    height_source: derived
+    source_frame: 0
+    note: Retain the finite support for the full sequence. Set its top to the lowest vertex of both parts in source frame 0.
+  joints:
+    source: agent_passive_dynamics_review
+    reference: runs/checks/arctic/s01/ketchup_use_02/20261027-hinge-diagnosis/summary.md
+    scope: full_sequence
+    note: The open lid stays near 135 degrees while the base moves and hands are separated. Default friction impedance permits 30.41 degrees of drift in a two-second fixed-base release. Use 0.004 Nm holding friction and 0.999 impedance; tested source-base motion needs about 0.00304 Nm holding torque, four open intervals drift less than 0.4 degrees, and short 0.006 Nm pulses still open and close the lid. Retain damping at 0.0002 Nm s/rad. These are benchmark assumptions, not measured friction or a fitted latch model; passive tests used MuJoCo 3.11 at 120 Hz.

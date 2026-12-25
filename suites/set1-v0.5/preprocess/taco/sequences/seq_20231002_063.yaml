@@ -1,0 +1,59 @@
+# @package _global_
+defaults:
+- /taco/taco_defaults@_global_
+- /taco/objects@_global_:
+  - tool_139
+  - target_039
+- _self_
+profile: seq_20231002_063
+object_profile:
+- tool_139
+- target_039
+subject: v1
+sequence: '20231002_063'
+triplet: (hit, hammer, helmet)
+start: 0
+end: null
+physical:
+  roots:
+  - tool
+  - target
+  joints: {}
+  scoring_parts:
+  - tool
+  - target
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: bimanual_two_rigid_object_motion_reproduction
+    selection: Complete source sequence and both hands; both source objects remain
+      free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation.
+scene:
+  table:
+    height_m: -0.1787810126487785
+    center_xy_m:
+    - -0.09017520997548538
+    - 0.124999670611884
+    size_xy_m:
+    - 0.6739700037416825
+    - 0.7801655674944257
+evidence:
+  task:
+    source: TACO V1 (hit, hammer, helmet)/20231002_063
+    note: All source frames at official 30 Hz; no synthetic padding, crop, smoothing,
+      or speed change.
+  table:
+    source: benchmark_nominal
+    endpoint_bottom_heights_m:
+      tool_139:
+      - -0.1447576473199005
+      - -0.1782810126487785
+      target_039:
+      - -0.17497651216304266
+      - -0.1748844701951191
+    note: Minimum complete-mesh bottom height over both objects at first/last frames
+      minus 0.5 mm. Fixed horizontal support; whole-sequence XY envelope plus 15 cm
+      per side. Inferred from geometry, not a measured table.

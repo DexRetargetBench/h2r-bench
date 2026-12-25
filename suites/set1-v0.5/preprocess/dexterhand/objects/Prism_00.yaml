@@ -1,0 +1,31 @@
+# @package _global_
+physical:
+  bodies:
+    prism:
+      source_id: Prism_00
+      mass_kg: 0.09
+      com_m:
+      - 0.0
+      - 0.0
+      - 0.0
+      inertia_kg_m2:
+      - - 0.000201375
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 1.875e-05
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.000201375
+      provenance: benchmark_nominal
+      basis: Triangular prism, 5 cm base edge and 16 cm long; nominal mass chosen by object category and size for
+        a hand-held manipulation primitive (mean density 520 kg/m^3). Inertia of the uniform solid generated mesh
+        about its COM, scaled to the nominal mass. Neither value is measured; DexterHand does not report object
+        material or mass.
+      source_mesh_sha256: 0230143915ba7f79d5472e4285293b37081234886862d9f9362c284658375e2f
+primitive:
+  object_class: Prism
+  size_m:
+  - 0.05
+  - 0.16

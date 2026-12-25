@@ -1,0 +1,24 @@
+# @package _global_
+physical:
+  bodies:
+    o02_0030_00002:
+      source_id: O02@0030@00002
+      mass_kg: 0.02
+      com_m:
+      - -2.2522135758762514e-09
+      - -1.63186926618582e-08
+      - -5.391993568768617e-08
+      inertia_kg_m2:
+      - - 6.701008041074863e-05
+        - 1.9965413813595693e-08
+        - -5.031979610624667e-07
+      - - 1.9965413813595693e-08
+        - 6.79220658652504e-05
+        - -2.483113057979616e-07
+      - - -5.031979610624667e-07
+        - -2.483113057979616e-07
+        - 1.7852058849717173e-06
+      provenance: benchmark_nominal
+      basis: spoon. Thin metal spoon, approximately 19 cm long. Uniform thin-shell
+        mass integrated over source triangles; open scan, no volume or collision-hull
+        density estimate.

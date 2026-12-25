@@ -1,0 +1,107 @@
+# @package _global_
+defaults:
+- /hot3d/hot3d_defaults@_global_
+- /hot3d/objects@_global_: '111305855142671'
+- _self_
+profile: P0001_b2bcbe28_seg015
+object_profile: '111305855142671'
+subject: P0001
+sequence: P0001_b2bcbe28_seg015__continuous
+start: 3462
+end: 3683
+selection:
+  variant: continuous_observed_v1
+  clip_id: P0001_b2bcbe28_seg015
+  recording: P0001_b2bcbe28
+  device: aria
+  target_uid: '111305855142671'
+  target_name: aria_small
+  native_range:
+  - 3462
+  - 3683
+  timestamp_bounds_ns:
+  - 54818508280425
+  - 54825841533553
+  source_to_benchmark:
+  - - 0.9095131823993252
+    - 0.4156750786874911
+    - 0.0
+    - 0.0
+  - - -0.4156750786874911
+    - 0.9095131823993252
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  source_checksums:
+    metadata.json: ae716571c9c9347fc7643ac6e524e074fc0ce40078f8f64c33019dedd07ad9e0
+    mano_hand_pose_trajectory.jsonl: 7662f569bb0e4424855cd13c7908d34077681a432d620a136eb22697a865604f
+    dynamic_objects.csv: c6fbfc977825da4c9b9257c098c4f66b8b45b7718ff7e7c893ba0fa26b8b0ca5
+    headset_trajectory.csv: 9fd631ba74786f318042cedbe840aba5b7a687bd5b53ff7df53e336f793a24a8
+  retained_filtered_range:
+  - 2991
+  - 3212
+  crop_reason: Longest continuous observed segment; target pose missing in the discarded
+    gap.
+  upstream:
+    repo: https://github.com/Holiday-Robot/FlashDexRetarget
+    commit: 6f95e133aa4b7ca6a784eac93725df3de4d41509
+    filtered_range:
+    - 2991
+    - 3214
+    frames_60hz: 485
+    timestamp_bounds_ns:
+    - 54818508280425
+    - 54826408217233
+    source_frame_count: 223
+physical:
+  roots:
+  - target
+  joints: {}
+  scoring_parts:
+  - target
+  excluded_source_ids:
+  - '258906041248094'
+  - '163340972252026'
+  - '117658302265452'
+  - '232501673989606'
+  - '238686662724712'
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.02
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    selection: Both MANO hands and the common target; endpoint supports retained separately.
+      Unrelated recorded objects are excluded.
+scene:
+  table:
+    height_m: -0.7012844696698337
+    center_xy_m:
+    - 0.14900931459361166
+    - -0.36269284738271945
+    size_xy_m:
+    - 1.246934784252247
+    - 1.0682078944848004
+evidence:
+  task:
+    source: HOT3D v4 and fixed FlashDexRetarget selection
+    note: Continuous observed motion at native timestamps; no synthetic padding.
+  table:
+    source: benchmark_nominal
+    height_candidates_m:
+      '258906041248094': -0.7016644637601613
+      '163340972252026': -0.7012651276823866
+      '111305855142671': -0.7002464844548861
+      '117658302265452': -0.7005325815389157
+      '232501673989606': -0.7016364654289506
+      '238686662724712': -0.7013038116572807
+    note: Median of the largest 2 cm cluster of low-speed, low-angular-speed source
+      object bottom heights in the fixed window. Finite footprint encloses recorded
+      geometry plus 15 cm.

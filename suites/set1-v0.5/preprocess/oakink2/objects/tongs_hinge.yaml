@@ -1,0 +1,46 @@
+# @package _global_
+# Joint shared by the two tong-arm body profiles; positive q closes the jaws.
+physical:
+  joints:
+    tongs_hinge:
+      type: hinge
+      parent: o02_0032_00001
+      child: o02_0032_00002
+      axis:
+      - 0.9991860004807732
+      - -0.04004365522054834
+      - 0.004882839318900584
+      origin_m:
+      - 0.00011894471593733362
+      - -0.02015908735280063
+      - -0.18966248488404672
+      rest_pos_m:
+      - -6.998565263548092e-05
+      - -0.0017249279341015923
+      - 0.00017535957595796203
+      rest_quat_wxyz:
+      - -0.999989653708136
+      - -0.004545195602100405
+      - 0.00018215451929159965
+      - -2.2211539980891877e-05
+      limits_rad: [-0.45, 0.32]
+      stiffness: 3.0  # N*m/rad; passive torsional spring, not an actuator gain.
+      springref_rad: -0.067  # Fixed nominal unloaded opening, in the fitted q convention.
+      damping: 0.04  # N*m*s/rad.
+      friction: 0.0005  # N*m.
+      armature: 0.0
+      solimpfriction: null
+      provenance: benchmark_nominal
+      basis: >-
+        Passive torsional return spring between two rigid tong arms. The hinge geometry
+        is fitted over all 13338 source frames of scene_01__A005/
+        seq__529d7c756240d5a9d5b3__2023-04-24-18-30-05. Positive q closes the jaws;
+        q=0 is the fitted mean relative orientation, not the unloaded opening.
+        The nominal spring reference approximates the initial open pose of st06;
+        it is fixed and does not track the demonstration. Stiffness 3 N*m/rad gives
+        about 0.65 N*m restoring torque over the observed 0.215 rad closing stroke.
+        Damping 0.04 N*m*s/rad gives a damping ratio near 0.48 for the nominal free
+        relative-mode inertia of 5.70e-4 kg*m^2. Limits provide about 44 degrees of
+        travel; the +0.32 rad stop leaves a small source-mesh jaw clearance.
+        Elasticity, damping, friction and limits are authored physical assumptions,
+        not measured OakInk2 dynamics or identified hardware parameters.

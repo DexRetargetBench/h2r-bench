@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    target:
+      source_id: target_039
+      mass_kg: 0.3
+      com_m:
+      - -0.004880924100366
+      - 0.000136320508433612
+      - -0.001953941736706528
+      inertia_kg_m2:
+      - - 0.001748096696533321
+        - -1.1061545197484194e-05
+        - 1.6557534296477295e-06
+      - - -1.1061545197484194e-05
+        - 0.002171241418289577
+        - -2.1098672369189965e-06
+      - - 1.6557534296477295e-06
+        - -2.1098672369189965e-06
+        - 0.0028281897019456674
+      provenance: benchmark_nominal
+      basis: Light protective helmet shell; nominal mass based on category and full
+        source mesh dimensions. Uniform thin-shell inertia integrated over all source
+        triangles; not measured dynamics.
+      source_mesh_sha256: d8d144663ca14845c42ef81e6773c5bac022db674769f392636d8f69c4784361

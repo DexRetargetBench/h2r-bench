@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s07
+sequence: notebook_use_01
+profile: s07-notebook_use_01
+scene:
+  table:
+    center_xy_m: [0.05, -0.13]
+    size_xy_m: [0.12, 0.14]
+    height_m: 0.9584306842364426
+hinge:
+  friction: 0.005
+  damping: 0.002
+evidence:
+  shared:
+    source: agent_review
+    reference: runs/checks/arctic/20261028-notebook-replacement/s07/notebook_use_01/summary.md
+    scope: full_sequence
+    note: All 709 source frames retained at 30 Hz. Selected after human RGB review as a replacement for s07/notebook_use_02. Geometry and hinge diagnostics support benchmark priors, not measured dynamics or verified robot control.
+  table:
+    height_source: derived
+    source_frame: 0
+    note: Height is the lowest initial object vertex. The inset support covers the initial and final resting region. Across 709 frames, the selected size has no hand-vertex penetration and up to 1.25 mm object-vertex penetration; larger 0.14 by 0.16 m and 0.16 by 0.20 m candidates intersect source fingers. Source motion and support height are unchanged.
+  joints:
+    source: agent_tested
+    source_friction_Nm: 0.0
+    source_damping_Nm_s_rad: 0.0
+    note: Hand-separated intervals [0,31) and [661,709) show a closed notebook; no unassisted open hold was identified. Small friction and damping preserve gravity-driven motion and dissipate velocity. Tested fixed-base releases at source frames 0, 90 and 360, velocity decay, and opening under 0.12 Nm. No spring or latch is inferred.

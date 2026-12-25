@@ -111,6 +111,7 @@ def main():
     declare.add_argument("--batch", type=Path, required=True)
     declare.add_argument("--method", required=True, help="Controller binding identity, e.g. my-method")
     declare.add_argument("--suite", type=Path, help="Declare every case of this suite; replaces --case/--task/--spec/--run-prefix")
+    declare.add_argument("--robot", help="With --suite: only the cases of this robot")
     declare.add_argument("--case", help="case_id shared by paired methods")
     declare.add_argument("--task", type=Path, help="Task directory (relative to the batch or absolute)")
     declare.add_argument("--spec", type=Path, help="Metric spec directory (relative to the batch or absolute)")
@@ -161,10 +162,12 @@ def main():
                            help="Do not declare: run the declared cases of the batch that have no finished rollout "
                                 "(a rollout whose server did not finish is removed and run again)")
     suite_run.add_argument("--no-summary", action="store_true", help="Do not summarize the batch at the end")
+    suite_run.add_argument("--robot", help="Evaluate only the cases of this robot of the suite")
     suite_run.add_argument("--case", action="append", help="Evaluate only this case_id; repeat as needed")
     suite_run.add_argument("--cases-file", type=Path, help="Evaluate only the case_ids listed in this file")
     listing = parsers["list-suite"]
     listing.add_argument("suite", type=Path)
+    listing.add_argument("--robot", help="Only the cases of this robot")
     score = parsers["score-evaluation"]
     score.add_argument("--run", type=Path, required=True)
     score.add_argument("--spec", type=Path, required=True)
@@ -198,6 +201,7 @@ def main():
                          help="Start a new draft next to this release: same target grid and current selections; "
                               "--method then adds columns")
     release.add_argument("--suite", type=Path, help="Suite whose cases are the release's rows")
+    release.add_argument("--robot", help="The release's robot; required when the suite has several")
     release.add_argument("--method", action="append", default=[], help="Method identity; repeat, in display order")
     release.add_argument("--modes", nargs="+", choices=BATCH_MODES,
                          help=f"Evaluation modes (default: {' '.join(DEFAULT_MODES)})")
@@ -304,6 +308,8 @@ def main():
             single = (args.case, args.task, args.spec, args.run_prefix)
             if (args.suite is None) == any(value is None for value in single) or (args.suite and any(single)):
                 parser.error("declare-evaluation takes either --suite, or all of --case, --task, --spec and --run-prefix")
+            if args.robot and args.suite is None:
+                parser.error("--robot selects cases of a --suite")
             options = dict(method=args.method, backend=args.backend, modes=args.modes, seeds=args.seeds,
                            method_sim_trajectories=args.method_sim_trajectories,
                            training_seed=args.training_seed, training_backend=args.training_backend,
@@ -311,7 +317,7 @@ def main():
                            checkpoint_environment_steps=args.checkpoint_environment_steps, build_record=args.build_record,
                            timing=args.timing, shared_build_record=args.shared_build_record)
             if args.suite:
-                entries = declare_suite(args.batch, args.suite, **options)
+                entries = declare_suite(args.batch, args.suite, robot=args.robot, **options)
             else:
                 entries = declare(args.batch, case_id=args.case, task=args.task, spec=args.spec,
                                   run_prefix=args.run_prefix, **options)
@@ -351,7 +357,7 @@ def main():
             case_ids = list(args.case or [])
             if args.cases_file:
                 case_ids += args.cases_file.read_text().split()
-            report = evaluate_suite(args.batch, args.suite, case_ids=case_ids or None,
+            report = evaluate_suite(args.batch, args.suite, case_ids=case_ids or None, robot=args.robot,
                                     method=args.method, backend=args.backend, mode=args.mode,
                                     seeds=args.seeds, training_seed=args.training_seed,
                                     training_backend=args.training_backend, overrides=args.override,
@@ -365,8 +371,8 @@ def main():
             if report is not None:
                 print(report)
         elif args.command == "list-suite":
-            import h2r_io
-            for case in h2r_io.load_suite(args.suite).cases:
+            from .evaluation.declaration import suite_cases
+            for case in suite_cases(args.suite, robot=args.robot):
                 print(f"{case.case_id}\t{case.task}")
         elif args.command == "create-evaluation-batch":
             from .evaluation.layout import create_batch
@@ -374,7 +380,7 @@ def main():
         elif args.command == "create-release":
             from .evaluation import release as releases
             grid = {"root": args.root, "modes": args.modes, "training_seeds": args.training_seeds, "seeds": args.seeds,
-                    "backend": args.backend}
+                    "backend": args.backend, "robot": args.robot}
             if args.source is not None:
                 given = [k for k, v in grid.items() if v is not None] + [k for k in ("suite", "override",
                                                                                  "mode_methods") if getattr(args, k)]

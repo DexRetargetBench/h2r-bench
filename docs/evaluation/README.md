@@ -97,8 +97,8 @@ h2r-bench evaluate-suite --batch "$BATCH" --suite "$SUITE" --method my-method --
 `evaluate-suite` declares every case first (so a case that fails still counts), runs one `evaluate-server` per case,
 `--jobs` at a time, and summarizes the batch. The controller command runs once per rollout; a controller that serves
 many cases at once can instead watch `--socket-dir` (leave out `--controller-command`). `--case`/`--cases-file` try a
-few cases first, and `--override` takes the same condition overrides as `declare-evaluation`. The build
-record options are those of `declare-evaluation`. `--resume` continues an interrupted run: it skips the cases whose
+few cases first, `--robot` evaluates one robot of a suite with several, and `--override` takes the same condition
+overrides as `declare-evaluation`. The build record options are those of `declare-evaluation`. `--resume` continues an interrupted run: it skips the cases whose
 rollout finished, whatever the result, and runs a rollout whose server did not finish again.
 
 Add `--timing` to measure online control on each case's first declared seed, one case at a time before the
@@ -203,8 +203,8 @@ h2r-bench freeze-release runs/results/my-release   # --allow-incomplete to freez
 - A release is not self-contained: it records which report each cell comes from, and the dashboard reads the cells from those reports, which must stay unchanged under `--root`.
 - `add-to-release` reports what it skipped or rejected. A filled cell changes only with `--replace --reason "..."`.
 - A frozen release cannot change; `create-release --from <release>` starts a new draft from it, and `--method` there adds columns.
-- A release accepts only a single-robot suite. For a suite with a train/test split, the frozen release and its
-  leaderboard export keep the train and test cases apart.
+- A release holds one robot; `--robot` selects it in a suite with several. For a suite with a train/test split, the
+  frozen release and its leaderboard export keep the train and test cases apart.
 - `h2r-bench export-leaderboard <release> --output <file>.json` turns a complete, frozen release of a released suite
   version into data for the project page [leaderboard](leaderboard.md).
 - `h2r-bench pack-submission <release> --output <file>.tar.gz` packs a frozen release with the rollouts of its cells

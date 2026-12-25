@@ -209,21 +209,26 @@ def _suite_case(case, batch, metrics, options):
                                run_prefix=f"{directory_name(options['method'])}-{name}", **options)
 
 
-def suite_cases(suite, case_ids=None):
-    """The cases of a suite in suite order, or only `case_ids` (each must be a case of the suite)."""
+def suite_cases(suite, case_ids=None, robot=None):
+    """The cases of a suite in suite order, or only those of `robot` or `case_ids` (each must be in the suite)."""
     import h2r_io
 
     cases = h2r_io.load_suite(suite).cases
+    if robot is not None:
+        robots = sorted({c.robot for c in cases})
+        if robot not in robots:
+            raise ValueError(f"{suite} has no robot {robot}, only {', '.join(robots)}")
+        cases = tuple(c for c in cases if c.robot == robot)
     if case_ids is None:
         return cases
     wanted = set(case_ids)
     unknown = wanted - {c.case_id for c in cases}
     if unknown:
-        raise ValueError(f"Not cases of {suite}: {sorted(unknown)[:5]}")
+        raise ValueError(f"Not cases of {suite}{f' with robot {robot}' if robot else ''}: {sorted(unknown)[:5]}")
     return tuple(c for c in cases if c.case_id in wanted)
 
 
-def declare_suite(batch, suite, *, method, backend, overrides=(), workers=None, case_ids=None, **options):
+def declare_suite(batch, suite, *, method, backend, overrides=(), workers=None, case_ids=None, robot=None, **options):
     """Declare one method on every case of a suite, in suite order.
 
     Each case gets the default metric spec for the declared physics step, prepared once in the batch
@@ -232,7 +237,7 @@ def declare_suite(batch, suite, *, method, backend, overrides=(), workers=None, 
     A build record path must contain `{case_id}`: every case has its own build. A shared build record (one
     build serving several cases) is linked as is and must list each declared case. The cases are checked and
     their specs prepared in `workers` processes (default: the CPU count); the evaluation set is written once.
-    `case_ids` restricts the declaration to those cases of the suite.
+    `robot` and `case_ids` restrict the declaration to those cases of the suite.
     """
     from concurrent.futures import ProcessPoolExecutor
     from functools import partial
@@ -243,7 +248,7 @@ def declare_suite(batch, suite, *, method, backend, overrides=(), workers=None, 
     options = dict(options, method=method, backend=backend, overrides=overrides,
                    config=condition_config(overrides))
     metrics = OmegaConf.to_container(compose_config().metrics, resolve=True)
-    cases = suite_cases(suite, case_ids)
+    cases = suite_cases(suite, case_ids, robot)
     with ProcessPoolExecutor(max_workers=max(1, min(workers or os.cpu_count() or 1, len(cases)))) as pool:
         per_case = pool.map(partial(_suite_case, batch=batch, metrics=metrics, options=options), cases, chunksize=8)
         entries = [entry for case_entries in per_case for entry in case_entries]

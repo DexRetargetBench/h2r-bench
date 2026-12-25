@@ -1,0 +1,131 @@
+# @package _global_
+defaults:
+- /hot3d/hot3d_defaults@_global_
+- /hot3d/objects@_global_: '248247003992116'
+- _self_
+profile: P0018_3271b3c2_seg004
+object_profile: '248247003992116'
+subject: P0018
+sequence: P0018_3271b3c2_seg004__continuous
+start: 793
+end: 987
+selection:
+  variant: continuous_observed_v1
+  clip_id: P0018_3271b3c2_seg004
+  recording: P0018_3271b3c2
+  device: quest3
+  target_uid: '248247003992116'
+  target_name: plate_bamboo
+  native_range:
+  - 793
+  - 987
+  timestamp_bounds_ns:
+  - 57128600000000
+  - 57135033333333
+  source_to_benchmark:
+  - - -0.7362639477483557
+    - 0.0
+    - -0.6766944652101171
+    - 0.0
+  - - -0.6766944652101171
+    - 0.0
+    - 0.7362639477483557
+    - 0.0
+  - - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  source_checksums:
+    metadata.json: 819bd904fd8a4e0f7b820b40e0ba8122ad2922277d161b68e5886231d90000d8
+    mano_hand_pose_trajectory.jsonl: 5fd6b36328a399cef5034344368518da83e0055d4cfb7bfa0b4c5494c30db3eb
+    dynamic_objects.csv: 3aa3755885f2939645165c204c953b452eba9287c94e8075589c4457d47dfbd5
+    headset_trajectory.csv: 8ac5060419af8174f5f969bb6cc5ede3de05529227d22dc4ff6527b1d384f073
+  retained_filtered_range:
+  - 693
+  - 887
+  crop_reason: Original observed motion window; synthetic endpoint padding omitted.
+  upstream:
+    repo: https://github.com/Holiday-Robot/FlashDexRetarget
+    commit: 6f95e133aa4b7ca6a784eac93725df3de4d41509
+    filtered_range:
+    - 693
+    - 887
+    frames_60hz: 427
+    timestamp_bounds_ns:
+    - 57128600000000
+    - 57135033333333
+    source_frame_count: 194
+physical:
+  roots:
+  - target
+  joints: {}
+  scoring_parts:
+  - target
+  excluded_source_ids:
+  - '249541253457812'
+  - '258906041248094'
+  - '195041665639898'
+  - '225397651484143'
+  - '106957734975303'
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.02
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    selection: Both MANO hands and the common target; endpoint supports retained separately.
+      Unrelated recorded objects are excluded.
+scene:
+  table:
+    height_m: 0.727
+    center_xy_m:
+    - -0.18
+    - -0.32
+    size_xy_m:
+    - 0.44
+    - 0.44
+  supports:
+    lower_table:
+      pos_m: [-0.625, 0.15, 0.415]
+      quat_wxyz: [1.0, 0.0, 0.0, 0.0]
+      size_m: [0.44, 0.44, 0.02]
+      basis: Later stationary plate observations at native frames 1023-1073 have
+        a bottom near 0.4266 m and an XY footprint near [-0.768, -0.466] by
+        [-0.004, 0.298] m. A compact nominal tabletop at 0.425 m covers this
+        placement region. These later observations establish support geometry
+        only; the fixed task window remains [793, 987).
+support:
+  rest_checks:
+  - source_id: '248247003992116'
+    source_frame: 793
+    duration_s: 0.5
+    max_translation_m: 0.01
+    max_rotation_deg: 5.0
+evidence:
+  task:
+    source: HOT3D v4 and fixed FlashDexRetarget selection
+    note: Continuous observed motion at native timestamps; no synthetic padding.
+  table:
+    source: benchmark_nominal
+    height_candidates_m:
+      '249541253457812': 0.4203869575740069
+      '258906041248094': 0.7354725828229117
+      '195041665639898': 0.7332452172082491
+      '225397651484143': 0.7322185161043726
+      '248247003992116': 0.7281116640715176
+      '106957734975303': 0.4217050814583917
+    note: The stationary plate bottom is 0.7280-0.7282 m during the first 0.5 seconds.
+      Two compact 0.44 by 0.44 m tabletops cover the upper pickup and lower placement
+      regions. The upper top is 0.727 m, centered at [-0.18, -0.32] m; the lower
+      top is 0.425 m, centered at [-0.625, 0.15] m. Later stationary observations
+      at native frames 1023-1073 establish the lower height; the final selected
+      frame is still lowering and cannot define a resting tabletop. These are
+      authored benchmark supports, not a measured HOT3D table reconstruction.
+    rest_check_basis: The first-frame check uses the existing nominal-support
+      tolerances of 10 mm translation and 5 degrees rotation over 0.5 seconds,
+      allowing small settling of the collision approximation without changing
+      the source pose.

@@ -401,9 +401,9 @@ def finger_map(hand: str) -> Path | None:
 def finger_regions(model, hand: str, hands: dict) -> dict | None:
     """Ordered finger regions of the given hands, checked against a compiled model that contains them.
 
-    Every body below a wrist body belongs to exactly one finger of that side, so a fixed fingertip
-    cannot fall outside its finger. Each region lists its bodies that carry collision geometry, the
-    bodies whose contacts the finger reports. Returns None for a hand model without a finger map.
+    Bodies welded to the wrist are part of the palm. Every other body below the wrist belongs to
+    exactly one finger, including fixed pads and covers. Each finger reports contacts on its bodies
+    with collision geometry. Returns None for a hand model without a finger map.
     """
     import mujoco
 
@@ -425,7 +425,7 @@ def finger_regions(model, hand: str, hands: dict) -> dict | None:
         wrist = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, hands[side]["wrist_body"])
         if wrist < 0:
             raise ValueError(f"Missing wrist body: {hands[side]['wrist_body']}")
-        below = _subtree(model, wrist)
+        below = {b for b in _subtree(model, wrist) if model.body_weldid[b] != model.body_weldid[wrist]}
         for finger, patterns in fingers.items():
             bodies = []
             for name in (pattern.format(side=side) for pattern in patterns):
@@ -433,7 +433,7 @@ def finger_regions(model, hand: str, hands: dict) -> dict | None:
                 if body < 0:
                     raise ValueError(f"Finger body missing from the model: {name}")
                 if body not in below:
-                    raise ValueError(f"Finger body is not below the {side} wrist: {name}")
+                    raise ValueError(f"Finger body is not below a finger joint of the {side} hand: {name}")
                 if body in assigned:
                     raise ValueError(f"Finger body {name} belongs to both {assigned[body]} and {side}_{finger}")
                 assigned[body] = f"{side}_{finger}"

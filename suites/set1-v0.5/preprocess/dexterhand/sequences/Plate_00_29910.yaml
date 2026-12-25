@@ -1,0 +1,47 @@
+# @package _global_
+defaults:
+- /dexterhand/dexterhand_defaults@_global_
+- /dexterhand/objects@_global_:
+  - Plate_00
+- _self_
+profile: Plate_00_29910
+object_profile:
+- Plate_00
+sequence: Plate_00
+start: 29910
+end: 31110
+physical:
+  roots:
+  - plate
+  joints: {}
+  scoring_parts:
+  - plate
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: left_hand_in_hand_rigid_object_motion_reproduction
+    selection: 20 s window of the 60 Hz release; the object is in the left hand at both ends. One free rigid primitive; no grasp acquisition or placement.
+scene:
+  table:
+    height_m: -0.396682
+    center_xy_m:
+    - 0.091833
+    - -0.153667
+    size_xy_m:
+    - 0.801615
+    - 0.817632
+evidence:
+  task:
+    source: DexterHand Plate_00-fps_60.npz frames [29910, 31110) (20 Hz frames [9970, 10370))
+    note: Source frames at 60 Hz; no synthetic padding, smoothing, or speed change.
+  table:
+    source: benchmark_nominal
+    lowest_vertex_heights_m:
+      hand: -0.096682
+      object: -0.088333
+    note: DexterHand has no table; the object stays in the hand. Nominal floor whose top is 0.30 m below the
+      lowest hand or object vertex of the window, XY envelope of both plus 0.30 m per side. Not touched by the
+      demonstration; catches a dropped object.

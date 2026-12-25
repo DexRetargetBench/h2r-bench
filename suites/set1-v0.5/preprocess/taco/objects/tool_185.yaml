@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_185
+      mass_kg: 0.08
+      com_m:
+      - -0.0006485824287466182
+      - 0.0006911122795021861
+      - 0.000610244116397466
+      inertia_kg_m2:
+      - - 8.877647996367866e-06
+        - -1.0361980681033714e-06
+        - 6.320416994140867e-07
+      - - -1.0361980681033714e-06
+        - 0.0007258973712753966
+        - -8.201625142527478e-08
+      - - 6.320416994140867e-07
+        - -8.201625142527478e-08
+        - 0.0007287756320876054
+      provenance: benchmark_nominal
+      source_mesh_sha256: e01d37158b59882cd9a15cca8462d6ba9bdc881f1937dc09276060fe3171d50c
+      basis: Thick ruler, approximately 332 by 27 by 22 mm; agent-authored nominal
+        mass based on category and full source mesh dimensions. Uniform thin-shell
+        inertia integrated over all source triangles; not measured dynamics.

@@ -1,0 +1,25 @@
+# @package _global_
+physical:
+  bodies:
+    tool:
+      source_id: tool_024
+      mass_kg: 0.25
+      com_m:
+      - -0.00037349792611148517
+      - 0.00039892388039941106
+      - -0.0023403218675446553
+      inertia_kg_m2:
+      - - 0.0009591596576064415
+        - 3.724163693725024e-07
+        - 4.539866422673995e-06
+      - - 3.724163693725024e-07
+        - 0.0009599451196275555
+        - -4.5861687334498755e-06
+      - - 4.539866422673995e-06
+        - -4.5861687334498755e-06
+        - 0.0015310863677051735
+      provenance: benchmark_nominal
+      basis: Medium rigid bowl; nominal mass based on category and full source mesh
+        dimensions. Uniform thin-shell inertia integrated over all source triangles;
+        not measured dynamics.
+      source_mesh_sha256: ff07e548b1bc7d58998c92e0af1785db19868cd0247c81b5aaef18d6ebf08bb3

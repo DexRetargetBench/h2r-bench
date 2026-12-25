@@ -1,0 +1,150 @@
+# @package _global_
+defaults:
+- /oakink2/oakink2_defaults@_global_
+- /oakink2/objects@_global_:
+  - o02_0003_00005
+  - o02_0003_00004
+  - o02_0025_00001
+- _self_
+profile: scene_04__A005++seq__5d49e661a8fd8b21f4e1__2023-04-25-20-21-13__st03
+object_profile:
+- o02_0003_00005
+- o02_0003_00004
+- o02_0025_00001
+seq_key: scene_04__A005/seq__5d49e661a8fd8b21f4e1__2023-04-25-20-21-13
+start: 2746
+end: 3498
+smoothing:
+  enabled: false
+physical:
+  roots:
+  - o02_0003_00005
+  - o02_0025_00001
+  scoring_parts:
+  - o02_0003_00005
+  - o02_0003_00004
+  - o02_0025_00001
+  joints:
+    toothpaste_cap_hinge:
+      type: hinge
+      axis:
+      - 0.928388853329086
+      - -0.37135554133163406
+      - 0.013754960435910691
+      origin_m:
+      - 0.004432652381106246
+      - 0.013826932710243281
+      - 0.0741174811092202
+      rest_pos_m:
+      - -0.010950834124328943
+      - -0.026917322294674202
+      - 0.012412638664842296
+      rest_quat_wxyz:
+      - 0.9778737348779175
+      - -0.19421521729744345
+      - 0.07768608691897727
+      - -0.0028774824475743775
+      parent: o02_0003_00005
+      child: o02_0003_00004
+      limits_rad:
+      - -2.5
+      - 0.7
+      # Final nominal parameters for this squeeze stage; retain the passive hinge.
+      # Damping: N m s/rad. Friction: N m.
+      damping: 0.05
+      friction: 0.01
+      armature: 0.0
+      solimpfriction: null
+      provenance: benchmark_nominal
+      basis: Passive cap hinge fitted to this complete A005 recording. Child-frame
+        axis and pivot; q=0 is the mean relative orientation. Nominal stops enclose
+        the observed range. High nominal resistance for this squeeze stage uses
+        friction 0.01 N m and damping 0.05 N m s/rad suppress free cap motion.
+        These are authored approximations, not measured hinge properties.
+        No latch, spring or actuator.
+  excluded_source_ids:
+  - S10020
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands, toothpaste tube with a high-resistance passive flip cap, toothbrush, and
+      one local flat toothbrush table. No large tabletop, mug, deformable tube/bristles
+      or paste extrusion.
+    annotation_sha256: 6507f4c6fbc09a94852870695b184e64e0ae623fa487cae103f5cdf8b951b43a
+    selection: Preserve the complete annotated squeeze window and original hand,
+      tube, cap and brush trajectories. The
+      tube is already held; only the initially unheld toothbrush requires static support.
+scene:
+  table:
+    center_xy_m:
+    - 0.2566
+    - -0.07
+    size_xy_m:
+    - 0.03
+    - 0.06
+    height_m: 0.0453
+    thickness_m: 0.02
+support:
+  rest_checks_enabled: true
+  rest_checks:
+  - source_id: O02@0025@00001
+    source_frame: 2746
+    duration_s: 1.5
+    max_translation_m: 0.01
+    max_rotation_deg: 10.0
+collision_check:
+  enabled: true
+evidence:
+  task:
+    source: OakInk2 program_info
+    stage_index: 3
+    primitive: squeeze_tooth_paste
+    program_key: ((2746, 3498), (2938, 3498))
+    program_sha256: 605d5ff56da42488b55725625dba83bc89db28d1c1f96727e73084756fa2db4b
+    note: Left hand holds and manipulates the tube. Right hand picks up and holds
+      the brush; the final brush pose remains held. Full half-open stage at native
+      speed.
+  hinge:
+    source: Full-recording relative-transform least squares
+    calibration_source_frame_range:
+    - 0
+    - 5203
+    observed_range_rad:
+    - -2.3662445674191424
+    - 0.5934791366340869
+    stage_range_rad:
+    - -1.761239896238481
+    - -1.6403327687747007
+    note: Recording-specific rest transform; retain source articulation and check output
+      FK independently. Nominal high friction and damping approximate a cap that stays
+      open during free movement; the hinge remains passive and is not welded.
+  table:
+    source: benchmark_nominal
+    note: One 30 x 60 x 20 mm flat local table centered beneath the initial toothbrush,
+      top z=0.0453 m. No other tabletop or support rails. The source annotation says
+      table but the mesh floats about 45 mm above nominal z=0; actual furniture is
+      unknown. This is an authored support, not reconstructed source furniture. Footprint
+      avoids both human hand meshes across all 188 output frames. About 9 degrees
+      of free axial settling is accepted; the local rest-check limit is 10 degrees.
+      Robot hand clearance still requires method-side validation.
+  contact:
+    source: benchmark_nominal
+    note: Shared contact defaults and unchanged source-mesh CoACD geometry. Connected
+      tube/cap internal contacts excluded; brush/table and cross-object contacts retained.
+  selection:
+    source: Stage annotation and full-window geometry
+    interaction_source_ids:
+    - O02@0003@00005
+    - O02@0025@00001
+    retained_source_ids:
+    - O02@0003@00005
+    - O02@0003@00004
+    - O02@0025@00001
+    excluded_source_ids:
+    - S10020
+    note: The mug has no role in this stage. Its full-output-frame AABB separation
+      is at least 16.7 mm from the brush, 92.6 mm from the tube, and 64.4 mm from
+      the cap.

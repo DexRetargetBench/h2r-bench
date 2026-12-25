@@ -1,0 +1,81 @@
+# Finger gains in the MJCF use capped Base kp and explicit kv. See docs/robots.md.
+name: vw_free_wuji_hand2_2
+hand_selection: all
+physics:
+  contact_friction: [1.0, 0.005, 0.0001]
+  position_actuator_overrides: {}
+  pose_servo:
+    translation: {kp: 300.0, dampratio: 1.0, mass: 2.0}
+    rotation: {kp: 20.0, dampratio: 1.0, inertia: 0.2}
+  actuator_ctrl_limited: true
+  collision_mesh_simplification: {enabled: true, maxhullvert: 64}
+  finger_joints:  # null keeps the model's finger dynamics
+    kp: null
+    kv: null
+    dampratio: null
+    friction: 0.0
+    damping: 0.0
+    armature: null
+    max_torque_nm: null
+    actgravcomp: null
+hands:
+  # The wrist measurement frame lies 20.5 mm toward the forearm from the wrist body, so that it is as far from the
+  # middle finger's MCP joint as the MANO wrist is in the mean MANO hand (94.7 mm).
+  left:
+    wrist_body: left_wrist
+    wrist_frame_in_body: [0, 0, 0.0205, 1, 0, 0, 0]
+    arm:
+      joints: [left_wrist_joint]
+      control: pose
+    fingers:
+      joints:
+        - left_thumb_cmc_flex
+        - left_thumb_cmc_abd
+        - left_thumb_mcp
+        - left_thumb_ip
+        - left_index_finger_mcp_flex
+        - left_index_finger_mcp_abd
+        - left_index_finger_pip
+        - left_index_finger_dip
+        - left_middle_finger_mcp_flex
+        - left_middle_finger_mcp_abd
+        - left_middle_finger_pip
+        - left_middle_finger_dip
+        - left_ring_finger_mcp_flex
+        - left_ring_finger_mcp_abd
+        - left_ring_finger_pip
+        - left_ring_finger_dip
+        - left_pinky_mcp_flex
+        - left_pinky_mcp_abd
+        - left_pinky_pip
+        - left_pinky_dip
+      control: position
+  right:
+    wrist_body: right_wrist
+    wrist_frame_in_body: [0, 0, 0.0205, 1, 0, 0, 0]
+    arm:
+      joints: [right_wrist_joint]
+      control: pose
+    fingers:
+      joints:
+        - right_thumb_cmc_flex
+        - right_thumb_cmc_abd
+        - right_thumb_mcp
+        - right_thumb_ip
+        - right_index_finger_mcp_flex
+        - right_index_finger_mcp_abd
+        - right_index_finger_pip
+        - right_index_finger_dip
+        - right_middle_finger_mcp_flex
+        - right_middle_finger_mcp_abd
+        - right_middle_finger_pip
+        - right_middle_finger_dip
+        - right_ring_finger_mcp_flex
+        - right_ring_finger_mcp_abd
+        - right_ring_finger_pip
+        - right_ring_finger_dip
+        - right_pinky_mcp_flex
+        - right_pinky_mcp_abd
+        - right_pinky_pip
+        - right_pinky_dip
+      control: position

@@ -1,0 +1,27 @@
+# @package _global_
+defaults:
+- /scene_defaults@_global_
+- /processing_defaults@_global_
+- _self_
+dataset: dexterhand
+profile: null
+object_profile: null
+subject: null
+sequence: null  # DexterHand session, e.g. Cuboid_00; its 60 Hz file is read and checked against the 20 Hz file.
+reference_only: false
+input:
+  dexterhand_root: ${oc.env:H2R_DEXTERHAND_ROOT,null}
+  mano_root: ${oc.env:H2R_MANO_ROOT,null}
+  physics_source: benchmark_nominal
+task:
+  hand_sides: [left]  # The source has only the left hand.
+physical: null
+primitive:  # The object geometry comes from the source metadata; it is written out here and checked against it item by item.
+  object_class: null
+  size_m: null
+collision_check:
+  enabled: true
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Agent-authored nominal rigid-body physics by object category; not measured DexterHand dynamics.

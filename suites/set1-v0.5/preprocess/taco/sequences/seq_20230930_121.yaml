@@ -1,0 +1,78 @@
+# @package _global_
+defaults:
+- /taco/taco_defaults@_global_
+- /taco/objects@_global_:
+  - tool_099
+  - target_022
+- _self_
+profile: seq_20230930_121
+object_profile:
+- tool_099
+- target_022
+subject: v1
+sequence: '20230930_121'
+triplet: (pour in some, cup, bowl)
+start: 0
+end: null
+physical:
+  roots:
+  - tool
+  - target
+  joints: {}
+  scoring_parts:
+  - tool
+  - target
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: bimanual_two_rigid_object_motion_reproduction
+    selection: Complete source sequence and both hands; both source objects remain
+      free rigid bodies. No fluid, glue, screw-thread, or cutting-material simulation.
+scene:
+  table:
+    height_m: 0.5511441791338285
+    center_xy_m:
+    - 0.07364907106211528
+    - -0.04642548975510474
+    size_xy_m:
+    - 0.5906068890755289
+    - 0.5080891217328954
+evidence:
+  task:
+    source: TACO V1 (pour in some, cup, bowl)/20230930_121
+    note: Complete source sequence at official 30 Hz; no crop, padding, smoothing
+      or speed change.
+  table:
+    source: benchmark_nominal
+    endpoint_bottom_heights_m:
+      tool_099:
+      - 0.551695578509445
+      - 0.5516441791338285
+      target_022:
+      - 0.552379888759727
+      - 0.5520012347719259
+    note: Minimum complete-mesh bottom height over both objects at first/last frames
+      minus 0.5 mm. Fixed horizontal support; whole-sequence XY envelope plus 15 cm
+      per side. Inferred from geometry, not a measured table.
+  rest:
+    source: benchmark_nominal
+    note: First source frame, zero initial velocity, no hands, control or auxiliary
+      forces, both original free bodies, 10 s free dynamics, 5 mm / 2 degree limits.
+      Static checks use 300 Hz, matching the evaluation physics frequency.
+      Does not establish robot control success.
+support:
+  rest_checks_enabled: true
+  rest_checks:
+  - source_id: tool_099
+    source_frame: 0
+    duration_s: 10.0
+    max_translation_m: 0.005
+    max_rotation_deg: 2.0
+  - source_id: target_022
+    source_frame: 0
+    duration_s: 10.0
+    max_translation_m: 0.005
+    max_rotation_deg: 2.0

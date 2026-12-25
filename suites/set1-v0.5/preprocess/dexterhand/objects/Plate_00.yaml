@@ -1,0 +1,31 @@
+# @package _global_
+physical:
+  bodies:
+    plate:
+      source_id: Plate_00
+      mass_kg: 0.05
+      com_m:
+      - 0.0
+      - 0.0
+      - 0.0
+      inertia_kg_m2:
+      - - 3.161650757e-05
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 6.239968181e-05
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 3.161650757e-05
+      provenance: benchmark_nominal
+      basis: Disc, 10 cm diameter and 1 cm thick; nominal mass chosen by object category and size for a hand-held
+        manipulation primitive (mean density 638 kg/m^3). Inertia of the uniform solid generated mesh about its
+        COM, scaled to the nominal mass. Neither value is measured; DexterHand does not report object material or
+        mass.
+      source_mesh_sha256: dd845de977fd6dddb77cbfab53d1175bb00e4befee436d80fbd3b9046c33d0cf
+primitive:
+  object_class: Plate
+  size_m:
+  - 0.1
+  - 0.01

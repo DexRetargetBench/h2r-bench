@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - /arctic/arctic_defaults@_global_
+  - _self_
+subject: s04
+sequence: microwave_use_02
+profile: s04-microwave_use_02
+scene:
+  table:
+    center_xy_m: [0.05, -0.14]
+    size_xy_m: [0.14, 0.18]
+    height_m: 0.9556851925758963
+hinge:
+  friction: 0.002
+  damping: 0.005
+evidence:
+  shared:
+    source: agent_review
+    reference: runs/checks/arctic/20261027-053427-base-motion-reselection/s04/microwave_use_02/summary.md
+    scope: full_sequence
+    note: All 815 frames retained at 30 Hz. The base moves across 0.376 m, including a 0.313 m vertical range. Physics values are tested benchmark priors, not measured dynamics.
+  table:
+    height_source: derived
+    source_frame: 0
+    note: Height comes from the lowest initial mesh vertex. The inset support accommodates initial and final base COM projections while leaving the hands room underneath during lifting and placement. The wider 0.24 by 0.22 m candidate intersected the hands in 391 frames by more than 5 mm.
+  joints:
+    source: agent_tested
+    source_friction_Nm: 0.0001
+    source_damping_Nm_s_rad: 0.05
+    note: The base is lifted and tilted, with hinge gravity torque reaching 0.0193 Nm. Open-door motion remains hand-controlled; the hand-separated intervals are nearly closed. Low friction and damping permit passive motion under tilt and opening under 0.03 Nm. Tested releases at frames 0, 300 and 430 and velocity decay; no open-angle holding or latch behavior is inferred.

@@ -6,12 +6,14 @@ feasible. The [leaderboard](../evaluation/leaderboard.md) uses version `v0.4`. H
 
 ## Content
 
-Robot: `vw_free_sharpa_wave`, two Sharpa Wave hands on free-floating virtual wrists ([robots](../robots.md)).
+The released versions use `vw_free_sharpa_wave`. The development version [`set1-v0.5`](../../suites/set1-v0.5/suite/default.yaml)
+pairs each demonstration with both Sharpa Wave and Wuji Hand 2.2 Glove on [free-floating wrists](../robots.md),
+giving 50 tasks per robot.
 
-The official suite (`suite/default.yaml`) holds the `included` sequences of
+The default suite (`suite/default.yaml`) holds the `included` sequences of
 `suites/<version>/preprocess/<dataset>/sequences.yaml`:
 
-| Dataset | Tasks | Kind of interaction |
+| Dataset | Demonstrations | Kind of interaction |
 | --- | --- | --- |
 | ARCTIC | 10 | Two hands, one object with two parts on a hinge |
 | OakInk2 | 10 | Subtasks of everyday multi-object tasks |
@@ -55,6 +57,13 @@ The suite is not hosted: ARCTIC and HOT3D cannot be redistributed. Build from th
 environment; `check-suite` tells whether you hold the released tasks. The ids of `v0.1` and `v0.2` cover the bytes
 of the built files, which differ between processors, so for them `check-suite` may report different tasks on your
 machine although they are the same.
+
+For the development version, use the same data roots and choose either both robots or just Wuji.
+
+```bash
+h2r-bench prepare-suite suite_version=set1-v0.5
+h2r-bench prepare-suite suite_version=set1-v0.5 'suite.robots=[vw_free_wuji_hand2_2]' suite.name=h2r_suite_set1-v0.5_wuji
+```
 
 Without the registration datasets ARCTIC and HOT3D, drop them and give the subset its own name, so that it is not
 mistaken for the official suite:

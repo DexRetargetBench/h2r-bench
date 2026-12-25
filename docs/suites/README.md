@@ -10,6 +10,10 @@ official suite. Versions coexist; a new version does not retire an old one.
 | [Set 1: 50 diverse and challenging tasks](set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
 | [Set 3: Dexify's large-scale tasks](set3.md) | `set3-v0.0` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
+`set1-v0.5` (in development) adds [Wuji Hand 2.2 with gloves](../robots.md) and adjusts table heights for the
+phone, keyboard, mustard bottle, vegetable model and juice carton. Both robots use a higher Newton iteration
+limit, so all 50 Sharpa Wave tasks have new task IDs compared with `v0.4`.
+
 Each set's page lists its versions, the data to download and how to build it.
 
 Versions are named `set<N>-v<major>.<minor>`: the number of the task set, which is its identity and is never reused, and the version of that set. Task sets are independent; each may have its own scene physics. `v0.1`, `v0.2` and `v0.4` are versions of set 1 from before this naming and keep their names. A suite's `title` describes it and may change at any time; it is not part of the suite identity. Which updates are major or minor is the maintainers' call; as a guide, a change to what the set is (selection rules, robot, task protocol, coverage) raises the major version and a correction within it (single sequences, physics parameters, fixes) the minor one. Whether two results are comparable is decided per task by `task_id`.

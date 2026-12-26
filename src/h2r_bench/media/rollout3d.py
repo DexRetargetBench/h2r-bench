@@ -175,8 +175,8 @@ def export_track(run, seed, task_path, task_scene, out, robot_identity_expected=
     scene = display_scene(recording)
     model = scene.model
     source = json.loads((Path(task_scene) / "scene.json").read_text())
-    if source["task_id"] != recording.run["task_id"]:
-        raise ValueError(f"The task scene is not of the run's task: {task_scene}")
+    if source["demo_id"] != recording.task["demo_id"]:  # The scene has no robot: tasks of one demo share it.
+        raise ValueError(f"The task scene is not of the run's demo: {task_scene}")
     geoms, bodies = robot_geoms(model, recording.task)
     identity = robot_identity(model, geoms, bodies)
     if robot_identity_expected is not None and identity != robot_identity_expected:

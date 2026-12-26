@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import pytest
 
 from h2r_bench.media import cli
-from h2r_bench.media.leaderboard_media import task_scenes
+
+pytest.importorskip("PIL")  # The media extra.
 
 
 def two_robots(tmp_path):
@@ -21,6 +22,8 @@ def two_robots(tmp_path):
 
 
 def test_a_scene_serves_every_robot_of_its_demo(tmp_path):
+    from h2r_bench.media.leaderboard_media import task_scenes
+
     suite, scene = two_robots(tmp_path), tmp_path / "scenes/taco--pour"
     scene.mkdir(parents=True)
     (scene / "scene.json").write_text(json.dumps({"demo_id": "demo", "task_id": "task-a"}))
@@ -31,7 +34,9 @@ def test_a_scene_serves_every_robot_of_its_demo(tmp_path):
 
 
 def test_each_demo_is_exported_once(tmp_path, monkeypatch):
-    web3d = pytest.importorskip("h2r_bench.media.web3d")
+    pytest.importorskip("trimesh")
+    from h2r_bench.media import web3d
+
     jobs = []
 
     class Pool:

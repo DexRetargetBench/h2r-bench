@@ -99,7 +99,7 @@ def _run_case(case, run, socket_path, *, batch, server_args, controller_command,
 def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=tuple(range(10)), training_seed=None,
                    training_backend=None, overrides=(), server_options=(), jobs=1, workers=None, socket_dir=None,
                    controller_command=None, case_timeout_s=None, resume=False, timing=False, summarize=True, case_ids=None,
-                   log=print, **declaration):
+                   robot=None, log=print, **declaration):
     """Evaluate one method on every case of `suite` in `batch` and return the report directory (or None).
 
     The cases are declared first (all of them, so that a case that fails still counts); `declaration` holds
@@ -112,18 +112,18 @@ def evaluate_suite(batch, suite, *, method, backend="mujoco", mode="sim", seeds=
     threads of each server. `controller_command` is run once per rollout after its socket is ready, with
     {socket}, {case_id}, {method} and {task} replaced; without it the sockets wait in `socket_dir` for a
     controller that serves the directory. `case_timeout_s` ends a case, its server and controller command,
-    that takes longer. `case_ids` evaluates only those cases of the suite (a trial or a subset; the summary
-    then covers only them).
+    that takes longer. `robot` evaluates only the cases of one robot of the suite, `case_ids` only those cases
+    (a trial or a subset); the summary then covers only them.
     """
     batch = batch_path(batch)
-    cases = suite_cases(suite, case_ids)
+    cases = suite_cases(suite, case_ids, robot)
     if controller_command is not None and "{socket}" not in controller_command:
         raise ValueError("The controller command must contain {socket}")
     runs = [f"{method}-{case_name(case.case_id)}-{mode}" for case in cases]
     if resume:
         entries = resume_entries(batch, runs, timing=timing)
     else:
-        entries = declare_suite(batch, suite, case_ids=case_ids, method=method, backend=backend, modes=[mode],
+        entries = declare_suite(batch, suite, case_ids=case_ids, robot=robot, method=method, backend=backend, modes=[mode],
                                 seeds=list(seeds), timing=timing, training_seed=training_seed,
                                 training_backend=training_backend, overrides=list(overrides), **declaration)
         log(f"Declared {len(cases)} cases of {suite} for {method} ({mode}, {backend}, seeds {list(seeds)})")

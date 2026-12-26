@@ -3,7 +3,7 @@
 # (docs/evaluation/leaderboard.md): MuJoCo, sim, evaluation seeds 0-9, one controller container per case.
 #
 #   examples/submission/evaluate_image.sh --image IMAGE --method NAME --batch BATCH \
-#       (--suite SUITE | --task TASK --case NAME) [--artifacts DIR] [--gpus SPEC] \
+#       (--suite SUITE [--robot ROBOT] | --task TASK --case NAME) [--artifacts DIR] [--gpus SPEC] \
 #       [--training-seed N] [--build-record PATH] [--socket-dir DIR] [--seeds "S ..." | --random-seeds N] \
 #       [--jobs N] [--timing | --no-timing]
 #
@@ -16,15 +16,16 @@
 # same paths inside and outside it. --seeds replaces seeds 0-9; --random-seeds draws N unpublished seeds, which
 # are recorded in the batch but not printed. A batch holds one seed set: use another batch for another set.
 # --timing runs one episode per case serially first (default for set 1 and single tasks on public seeds).
+# --robot runs only the cases of one robot of the suite.
 # --jobs runs N cases at a time (default 1), each logged to <batch>/logs/<case>.log; they share --gpus.
 set -euo pipefail
 
 read -r -a h2r <<< "${H2R_BENCH:-h2r-bench}"
 image="" method="" batch="" suite="" task="" case="" artifacts="" gpus="" training_seed="" build_record="" socket_dir=""
-seeds="" random_seeds="" jobs=1 timing=auto
+robot="" seeds="" random_seeds="" jobs=1 timing=auto
 while [ $# -gt 0 ]; do
   case $1 in
-    --image|--method|--batch|--suite|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir|--seeds|--random-seeds|--jobs)
+    --image|--method|--batch|--suite|--robot|--task|--case|--artifacts|--gpus|--training-seed|--build-record|--socket-dir|--seeds|--random-seeds|--jobs)
       [ $# -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }
       printf -v "$(echo "${1#--}" | tr - _)" '%s' "$2"
       shift 2 ;;
@@ -38,6 +39,9 @@ done
 if { [ -n "$suite" ] && [ -n "$task" ]; } || { [ -z "$suite" ] && { [ -z "$task" ] || [ -z "$case" ]; }; }; then
   echo "Give either --suite, or --task with --case" >&2; exit 2
 fi
+if [ -n "$robot" ] && [ -z "$suite" ]; then
+  echo "--robot selects cases of a --suite" >&2; exit 2
+fi
 
 batch=$(realpath "$batch")
 created_socket_dir=""
@@ -49,14 +53,15 @@ mkdir -p "$socket_dir"
 socket_dir=$(realpath "$socket_dir")
 trap '[ -z "$created_socket_dir" ] || rm -rf "$created_socket_dir"' EXIT
 
-declare_args=() server_seed=()
+declare_args=() server_seed=() robot_args=()
+[ -z "$robot" ] || robot_args+=(--robot "$robot")
 if [ "$timing" = auto ]; then
   timing=yes
   if [ -n "$random_seeds" ]; then
     timing=no
   elif [ -n "$suite" ]; then
     version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("provenance", {}).get("suite_version", ""))' "$suite/suite.json")
-    [[ "$version" = v* ]] || timing=no
+    [[ "$version" = v* || "$version" = set1-* ]] || timing=no
   fi
 fi
 [ "$timing" = no ] || declare_args+=(--timing)
@@ -88,12 +93,12 @@ docker_extra=()
 cases=()
 if [ -n "$suite" ]; then
   suite=$(realpath "$suite")
-  "${h2r[@]}" declare-evaluation --batch "$batch" --suite "$suite" --method "$method" \
+  "${h2r[@]}" declare-evaluation --batch "$batch" --suite "$suite" "${robot_args[@]}" --method "$method" \
     --backend mujoco --modes sim "${declare_args[@]}"
   while IFS=$'\t' read -r case_id task_dir; do
     name=$(echo "$case_id" | tr '/+' '-_')
     cases+=("$case_id"$'\t'"$task_dir"$'\t'"$name")
-  done < <("${h2r[@]}" list-suite "$suite")
+  done < <("${h2r[@]}" list-suite "$suite" "${robot_args[@]}")
 else
   task=$(realpath "$task")
   "${h2r[@]}" prepare-metrics task="$task" batch="$batch" name="$case"

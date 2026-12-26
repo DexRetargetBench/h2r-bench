@@ -13,6 +13,7 @@ from h2r_bench.evaluation.reporting import read_report
 import test_comparison
 
 CONDITION, report_factory = test_comparison.CONDITION, test_comparison.report_factory  # A shared fixture.
+RELEASED = {"v9": {"suite_id": "suite", "cases": {"box": "box", "cup": "cup"}}}
 OWN = method_sim_condition(CONDITION["dt_s"], CONDITION["initialization"], CONDITION["termination"])
 
 
@@ -309,7 +310,7 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     freeze_release(incomplete, allow_incomplete=True)
     with pytest.raises(ValueError, match="2 empty cells"):
         export_leaderboard(incomplete)
-    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {"v9": {"suite_id": "suite"}})
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: RELEASED)
     complete, = export_leaderboard(incomplete, allow_incomplete=True)["groups"][0]["entries"]
     assert (complete["method"], complete["n_cases"], complete["ranked"]) == ("method-a", 2, True)
     half = make_release(tmp_path / "results", name="half", methods=("method-a",))
@@ -325,7 +326,7 @@ def test_leaderboard_exports_only_complete_frozen_releases_of_released_suites(re
     monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {})
     with pytest.raises(ValueError, match="not a released suite version"):
         export_leaderboard(release)
-    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {"v9": {"suite_id": "suite"}})
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: RELEASED)
     data = export_leaderboard(release)
     group, = data["groups"]
     entry, = group["entries"]
@@ -356,7 +357,7 @@ def test_leaderboard_reports_the_train_and_test_cases_of_a_split_suite_as_separa
         report_factory, tmp_path, monkeypatch):
     from h2r_bench.evaluation.leaderboard import export_leaderboard
 
-    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: {"v9": {"suite_id": "suite"}})
+    monkeypatch.setattr("h2r_bench.suite.released_versions", lambda: RELEASED)
     release = make_release(tmp_path / "results", methods=("method-a",), splits={"box": "train", "cup": "test"})
     add_to_release(release, report_factory("a", cases={"box": [(0, True, 90.), (1, True, 80.)],
                                                        "cup": [(0, False, 10.), (1, True, 60.)]}))

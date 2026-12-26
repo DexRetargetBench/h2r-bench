@@ -7,7 +7,7 @@ comparison report, and of all cases together, pooled by trajectory with the same
 The offline time comes from the authors' build records even when the maintainers re-ran the controller, so
 each entry also carries where it comes from: the GPUs the records name and how many cases match the evaluated
 checkpoint by hash.
-Only a frozen release of a released suite version is exported, and by default only a complete one; with
+Only a frozen release of all tasks of one robot of a released suite version is exported, and by default only a complete one; with
 `allow_incomplete`, an entry missing cases is exported with `ranked: false`, its pooled metrics covering only the
 cases it has. Display information (names, links, tier) is not part of the release and is added on the page side.
 """
@@ -71,7 +71,7 @@ def online_provenance(resources):
 
 
 def export_leaderboard(release, *, allow_incomplete=False):
-    from ..suite import released_versions
+    from ..suite import released_version
 
     path, spec, _ = load_release(release)
     if not is_frozen(path):
@@ -82,10 +82,7 @@ def export_leaderboard(release, *, allow_incomplete=False):
     if missing and not allow_incomplete:
         raise ValueError(f"Release {spec['name']} has {len(missing)} empty cells; the leaderboard ranks only "
                          "entries with every case (allow_incomplete lists them unranked)")
-    versions = sorted(version for version, record in released_versions().items()
-                      if record["suite_id"] == spec["suite"]["suite_id"])
-    if not versions:
-        raise ValueError(f"Suite {spec['suite']['name']} of release {spec['name']} is not a released suite version")
+    version = released_version(spec["suite"]["suite_id"], {case["case_id"]: case["task_id"] for case in spec["cases"]})
 
     splits = {case["case_id"]: case.get("split") for case in spec["cases"]}
     order = [None] if None in splits.values() else ["train", "test"]
@@ -144,6 +141,6 @@ def export_leaderboard(release, *, allow_incomplete=False):
             groups.append({"condition": cohort["condition"], "split": part, "n_cases": sizes[part],
                            "protocol_id": cohort["protocol_id"], "entries": entries})
     return {"format": FORMAT, "release": spec["name"], "title": spec["title"], "frozen": report["created_at"],
-            "suite": {"version": versions[0], "name": spec["suite"]["name"], "suite_id": spec["suite"]["suite_id"]},
+            "suite": {"version": version, "name": spec["suite"]["name"], "suite_id": spec["suite"]["suite_id"]},
             "robot": spec["robot_name"], "backend": spec["evaluation_simulator"],
             "seeds": spec["evaluation_seeds"], "n_cases": len(spec["cases"]), "groups": groups}

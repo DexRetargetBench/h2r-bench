@@ -210,12 +210,14 @@ def commit_status(commit):
     return "public" if git("branch", "-r", "--contains", commit).stdout.strip() else "local"
 
 
-def episode_metrics(report):
-    """(method, mode, case, seed) -> metrics of every episode of a report."""
+def episode_metrics(report, cells=None):
+    """(method, mode, case, seed) -> metrics of every episode of a report, or only those of `cells` (`cell_key_of`)."""
     inputs = {source["id"]: source for source in report["inputs"]}
     result = {}
     for episode in report["episodes"]:
         source = inputs[episode["input_id"]]
+        if cells is not None and cell_key_of(source) not in cells:
+            continue
         key = (source["method"], source.get("evaluation_mode"), source["case_id"], episode["seed"])
         result[key] = episode["metrics"]
     return result
@@ -495,7 +497,7 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     from .aggregate import summarize_set
     from .scoring import code_hashes
     from .specification import compose_config
-    from ..suite import released_versions
+    from ..suite import released_version
     from omegaconf import OmegaConf
 
     output = Path(output).resolve()
@@ -544,13 +546,17 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
 
     # Completeness against the release and its suite version.
     loaded = h2r_io.load_suite(suite)
-    released = [v for v, r in released_versions().items() if r["suite_id"] == spec["suite"]["suite_id"]]
-    if not released:
-        note("suite", "fail", f"Suite {spec['suite']['name']} of the release is not a released suite version")
+    try:
+        version, problem = released_version(spec["suite"]["suite_id"],
+                                            {case["case_id"]: case["task_id"] for case in spec["cases"]}), None
+    except ValueError as error:
+        problem = str(error)
+    if problem:
+        note("suite", "fail", problem)
     elif loaded.suite_id != spec["suite"]["suite_id"]:
         note("suite", "fail", f"The local suite {loaded.suite_id[:12]} is not the release's {spec['suite']['suite_id'][:12]}")
     else:
-        note("suite", "pass", f"suite version {released[0]}")
+        note("suite", "pass", f"suite version {version}, robot {spec['robot_name']}")
     targets = [key for key in target_cells(spec) if key[0] != METHOD_SIM]
     filled = {(c["record"]["evaluation_mode"], c["record"]["case_id"], c["record"]["method"],
                c["record"]["training_seed"]) for c in cells}
@@ -596,11 +602,12 @@ def check_submission(package, suite, output, *, replay=False, workers=4):
     # Re-score the cells and compare every episode with the reports the release took them from.
     rescored = summarize_set(evaluation_set, work / "report")
     report = read_report(rescored / "summary.json")
-    original = {}
+    # A report may hold more than the release, e.g. the other robot of its suite or another method of the batch.
+    original, chosen = {}, {cell_key_of(cell["record"]) for cell in cells}
     scoring = set()
     for source in submitted.values():
         scoring.add(tuple((source.get("code_hashes") or {}).get(k) for k in SCORING_FILES))
-        original.update(episode_metrics(source))
+        original.update(episode_metrics(source, chosen))
     current = tuple(code_hashes().get(k) for k in SCORING_FILES)
     note("re-scoring", *rescoring_check(compare_episodes(original, episode_metrics(report)), scoring == {current},
                                         rescored))

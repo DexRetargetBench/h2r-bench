@@ -181,6 +181,56 @@ def test_freezing_records_the_release_and_versions_with_the_same_content_share_t
         suite_module.freeze_suite_version(version, first)
 
 
+def test_a_result_release_covers_all_tasks_of_one_robot_of_a_released_version(monkeypatch):
+    from h2r_bench import suite as suite_module
+
+    def cases(*robots):
+        return {f"taco/{sequence}/{robot}": f"{sequence}-{robot}" for sequence in ("cut", "pour") for robot in robots}
+
+    monkeypatch.setattr(suite_module, "released_versions", lambda: {
+        "v1": {"suite_id": "one", "cases": cases("a")}, "v2": {"suite_id": "two", "cases": cases("a", "b")}})
+    released = suite_module.released_version
+    assert released("one", cases("a")) == "v1"
+    assert released("two", cases("a")) == released("two", cases("b")) == "v2"
+    with pytest.raises(ValueError, match="not a released suite version"):
+        released("three", cases("a"))
+    with pytest.raises(ValueError, match="one robot, not a, b"):
+        released("two", cases("a", "b"))
+    with pytest.raises(ValueError, match="1 cases of suite version v2 are left out .e.g. taco/pour/b"):
+        released("two", {"taco/cut/b": "cut-b"})
+    for wrong in ({**cases("b"), "taco/cut/b": "another task"}, {**cases("b"), "taco/stir/b": "stir-b"}):
+        with pytest.raises(ValueError, match="1 cases are not tasks of suite version v2"):
+            released("two", wrong)
+
+
+def test_one_robot_of_a_suite_with_several_is_declared_and_released(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from h2r_bench.evaluation import task as task_module
+    from h2r_bench.evaluation.declaration import suite_cases
+    from h2r_bench.evaluation.release import create_release, load_release
+
+    cases = tuple(SimpleNamespace(case_id=f"taco/{sequence}/{robot}", dataset="taco", profile=sequence, robot=robot,
+                                  task_id=f"{sequence}-{robot}", task=tmp_path / robot)
+                  for sequence in ("cut", "pour") for robot in ("a", "b"))
+    monkeypatch.setattr(h2r_io, "load_suite", lambda path: SimpleNamespace(
+        path=tmp_path, suite_id="two", name="toy", cases=cases))
+    monkeypatch.setattr(task_module, "load_task", lambda task, physics_hz: (
+        None, {"dt_s": 1 / 300, "robot_name": Path(task).name}))
+    assert [c.case_id for c in suite_cases("s", robot="b")] == ["taco/cut/b", "taco/pour/b"]
+    assert suite_cases("s") == cases
+    with pytest.raises(ValueError, match="no robot c, only a, b"):
+        suite_cases("s", robot="c")
+    with pytest.raises(ValueError, match="with robot b"):
+        suite_cases("s", ["taco/cut/a"], robot="b")
+    with pytest.raises(ValueError, match="select one of the suite's: a, b"):
+        create_release(tmp_path / "results", "both", suite="s", methods=["m"])
+    _, spec, _ = load_release(create_release(tmp_path / "results", "only-b", suite="s", methods=["m"], robot="b"))
+    # The release names the whole suite, which a released version is recognised by, and holds one robot's cases.
+    assert (spec["suite"]["suite_id"], spec["robot_name"]) == ("two", "b")
+    assert {c["case_id"]: c["task_id"] for c in spec["cases"]} == {"taco/cut/b": "cut-b", "taco/pour/b": "pour-b"}
+
+
 def test_parallel_steps_keep_the_input_order_and_raise_the_first_failure():
     import math
     from h2r_bench.suite import _run

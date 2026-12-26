@@ -56,16 +56,17 @@ def relative_path(target, release):
 
 
 def create_release(root, name, *, suite, methods, modes=DEFAULT_MODES, training_seeds=(42,),
-                   seeds=tuple(range(10)), backend="mujoco", overrides=(), title=None, mode_methods=None):
+                   seeds=tuple(range(10)), backend="mujoco", overrides=(), title=None, mode_methods=None, robot=None):
     """Write the target grid and resolved conditions; the condition identity matches declare-evaluation.
 
     `mode_methods` maps a mode to the methods it targets (default: all methods). A training seed of None
-    targets methods without training (`training_seed: null`).
+    targets methods without training (`training_seed: null`). A release holds one robot: `robot` selects its
+    cases in a suite with several.
     """
     import h2r_io
 
     from ..suite import suite_split
-    from .declaration import BACKENDS, condition_config
+    from .declaration import BACKENDS, condition_config, suite_cases
     from .execution_config import resolve_initialization, resolve_termination, validate_seeds, validate_training_seed
     from .randomization import resolve_disturbance, resolve_dr
     from .task import load_task
@@ -93,8 +94,12 @@ def create_release(root, name, *, suite, methods, modes=DEFAULT_MODES, training_
     suite_path = Path(suite).resolve()
     loaded = h2r_io.load_suite(suite_path)
     split = suite_split(loaded)  # A suite with a train/test split reports the two parts separately.
+    selected = suite_cases(suite_path, robot=robot)
+    names = sorted({case.robot for case in selected})
+    if len(names) != 1:
+        raise ValueError(f"A release holds one robot; select one of the suite's: {', '.join(names)}")
     cases, steps, robots = [], set(), set()
-    for case in loaded.cases:
+    for case in selected:
         view = load_task(case.task, physics_hz=config["physics_hz"])[1]
         steps.add(view["dt_s"])
         robots.add(view["robot_name"])

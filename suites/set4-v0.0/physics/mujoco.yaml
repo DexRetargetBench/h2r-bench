@@ -6,7 +6,7 @@ nativeccd: true
 multiccd: true
 integrator: implicitfast
 solver: Newton
-iterations: 20
+iterations: 100
 ls_iterations: 50
 tolerance: 1.0e-8
 cone: elliptic

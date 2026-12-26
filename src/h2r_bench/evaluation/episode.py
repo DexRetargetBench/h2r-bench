@@ -115,7 +115,7 @@ class Episodes:
         self.base_profile = None
         self.task, self.seeds = task, list(seeds)
         self.contact_observation_enabled = bool(task["observation"]["contacts"]
-                                               and contact_sensing["enabled"])
+                                               and contact_sensing["enabled"] and simulator != "motrixsim")
         self.log_contact_observations = contact_sensing["log_observations"]
         # The hands the task uses; a robot packaged whole may carry another, which is neither recorded nor scored.
         self.hands = (metric_spec["hands"] if metric_spec is not None
@@ -178,7 +178,7 @@ class Episodes:
         self.manifest["termination"] = {**self.termination, "object_deviation_bodies":
                                         list(self.base_reference) if self.base_reference else []}
         self.manifest["body_state_timing"] = "post_integration"
-        if simulator == "mjwarp":
+        if simulator in {"mjwarp", "motrixsim"}:
             self.manifest["physics_time_clock"] = FLOAT32_CLOCK
         self.physics_times = physics_time_grid(task, self.manifest.get("physics_time_clock"))
         if metric_spec is not None:
@@ -193,7 +193,7 @@ class Episodes:
             options = {"workers": evaluation_config["workers"]} if evaluation_config["workers"] else {}
             if simulator == "mjwarp":
                 options["mjwarp_capacity"] = evaluation_config.get("mjwarp_capacity")  # None: evaluate.yaml
-            if not contact_sensing["enabled"]:
+            if not contact_sensing["enabled"] or simulator == "motrixsim":
                 options["observe_contacts"] = False
             if self.contact_observation_enabled:
                 options["observe_robot_robot_contacts"] = contact_sensing["include_robot_robot"]
@@ -205,7 +205,10 @@ class Episodes:
             if active(self.dr, "object_force") and self.dr["shared"]["object_force"]["only_when_lifted"]:
                 # Only gated pulses register the object-support contact query.
                 options["support_contacts"] = True
-            self.physics = PhysicsBatch(task_path, task, simulator, len(seeds), self.output, **options)
+            batch = PhysicsBatch
+            if simulator == "motrixsim":
+                from .backends.motrix import MotrixBatch as batch
+            self.physics = batch(task_path, task, simulator, len(seeds), self.output, **options)
             if not set(self.record_bodies) <= set(self.physics.bodies):
                 raise ValueError("Recorded object parts and wrists must be observed bodies")
             if self.physics.contacts is not None:

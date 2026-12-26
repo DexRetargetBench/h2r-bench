@@ -9,7 +9,7 @@ defaults:
 # sim-dr has to be selected explicitly.
 task: ???
 mode: null  # null -> sim
-backend: null  # null -> mujoco; mjwarp is the other choice
+backend: null  # null -> mujoco; or mjwarp, or motrixsim (experimental: only mode sim, no contact observations)
 workers: 0  # CPU workers; 0 lets UniSim choose, independent of the number of trajectories
 training_seed: null  # Training seed; may stay empty for a method without training; not used for physics randomization
 training_backend: null  # Provenance of the method; not part of the evaluation random streams

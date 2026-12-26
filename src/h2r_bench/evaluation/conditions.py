@@ -15,9 +15,11 @@ CONDITION_FIELDS = ("evaluation_mode", "backend_implementation", "dr_config_sha2
 METHOD_SIM = "method-sim"
 DEFAULT_MODES = (METHOD_SIM, "sim")
 BATCH_MODES = (*DEFAULT_MODES, "sim-dr")
-# The bench's own physical modes, each on either backend.
+# The bench's own physical modes.
 PHYSICAL_MODES = ("sim", "sim-dr")
-BACKENDS = ("mujoco", "mjwarp")
+# motrixsim (experimental) runs on the CPU, in sim only, and without contact observations and finger forces.
+BACKENDS = ("mujoco", "mjwarp", "motrixsim")
+DR_BACKENDS = ("mujoco", "mjwarp")
 
 
 def method_sim_condition(dt_s, initialization, termination):

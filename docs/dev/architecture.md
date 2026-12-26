@@ -13,7 +13,7 @@ src/h2r_bench/
   preprocess/         # common demonstrations, scenes, quality, demo viewer
   robots/             # robot packages, scene assembly, robot viewer
   evaluation/         # tasks, evaluation server, conditions, recording, scoring, reports, releases, viewers
-      backends/       # physics stepping through UniSim (MuJoCo / MJWarp)
+      backends/       # physics stepping through UniSim (MuJoCo / MJWarp / MotrixSim)
   media/              # project page media: task scenes, 3D data, leaderboard rollout videos and tracks
   suite.py            # prepare-suite / freeze-suite-version / check-suite
   equivalence.py      # whether two builds of one recipe hold the same content
@@ -86,7 +86,7 @@ flowchart LR
 | Server | `cli.py`, `server.py`, `protocol.py`, `suite_run.py` | `evaluate-server`, socket handshake and timeouts; `evaluate-suite` optionally times one episode per case serially before running scored cases in parallel |
 | Conditions | `conditions.py`, `execution_config.py`, `declaration.py`, `layout.py` | Condition identity shared by declaration, run, scoring and release; batch directories and manifests |
 | Episode | `episode.py`, `observations.py`, `randomization.py`, `contacts.py`, `base_profile.py` | Per-seed lifecycle, controller observations, DR and seed disturbance, contact sensing, mobile base reference |
-| Physics | `backends/` (`unisim.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
+| Physics | `backends/` (`unisim.py`, `motrix.py`, `physics_randomization.py`) | All physics stepping and all UniSim code, including the per-world physical DR; the rest of `evaluation` uses MuJoCo only for compilation, forward kinematics and the initial collision check |
 | Records | `recording.py`, `method_rollout.py` | Rollout record format on the common grid; import of `method-sim` rollouts |
 | Scoring | `specification.py`, `metrics.py`, `scoring.py` | Seal the metric spec; compute per-trajectory metrics from the records |
 | Reports | `aggregate.py`, `reporting.py`, `comparison.py`, `resources.py` | Aggregation over the declared set, Markdown report, cross-batch comparison, build timing (`time-stage`, `cut-build-record`) and validation and pooling of single-episode control times |

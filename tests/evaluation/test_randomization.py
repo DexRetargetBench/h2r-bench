@@ -35,14 +35,15 @@ def config(tmp_path, *overrides):
 
 
 @pytest.mark.parametrize("arguments,mode,backend", [
-    ([], "sim", "mujoco"), (["mode=sim-dr"], "sim-dr", "mujoco"), (["backend=mjwarp"], "sim", "mjwarp")])
+    ([], "sim", "mujoco"), (["mode=sim-dr"], "sim-dr", "mujoco"), (["backend=mjwarp"], "sim", "mjwarp"),
+    (["backend=motrixsim"], "sim", "motrixsim")])
 def test_mode_defaults_and_backend_normalization(tmp_path, arguments, mode, backend):
     c = config(tmp_path, *arguments)
     assert (c["mode"], c["backend"]) == (mode, backend)
 
 
 @pytest.mark.parametrize("arguments", [
-    ["backend=other-engine"], ["mode=method-sim"], ["dr.enabled=true"],
+    ["backend=other-engine"], ["mode=method-sim"], ["dr.enabled=true"], ["mode=sim-dr", "backend=motrixsim"],
     ["dr.shared.observation_noise.finger_joint_half_range_rad=-1"],
     ["dr.shared.object_mass.multiplier_range=[1.2,0.8]"], ["dr.shared.object_mass.multiplier_range=[0,1]"],
     ["dr.shared.action_lag.choices_s=[]"], ["dr.shared.action_lag.choices_s=[0,-1]"],
@@ -467,10 +468,12 @@ def test_disturbance_settings_follow_the_mode(tmp_path):
     assert nominal["enabled"] and nominal == config(tmp_path, "mode=sim-dr")["disturbance"]
 
 
-@pytest.mark.parametrize("pulses", [False, True])
-@pytest.mark.parametrize("backend", ["mujoco", "mjwarp"])
+@pytest.mark.parametrize("backend,pulses", [("mujoco", False), ("mujoco", True), ("mjwarp", False), ("mjwarp", True),
+                                            ("motrixsim", False)])
 def test_disturbance_is_held_per_segment_seeded_and_moves_each_object(tmp_path, backend, pulses):
     """Held wrenches per segment; with DR pulses the two add up on the same object."""
+    if backend == "motrixsim":
+        pytest.importorskip("motrixsim")
     if backend == "mjwarp" and not os.environ.get("H2R_TEST_GPU"):
         pytest.skip("set H2R_TEST_GPU=1 for GPU batch checks")
     path, task = write_physical_task(tmp_path, ball=True)

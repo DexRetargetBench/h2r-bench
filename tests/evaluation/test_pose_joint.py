@@ -103,8 +103,10 @@ def run(e, frames, targets):
     return seen
 
 
-@pytest.mark.parametrize("backend", ["mujoco", "mjwarp"])
+@pytest.mark.parametrize("backend", ["mujoco", "mjwarp", "motrixsim"])
 def test_a_pose_target_moves_the_wrist_to_its_world_pose(pose_task, tmp_path, backend):
+    if backend == "motrixsim":
+        pytest.importorskip("motrixsim")
     if backend == "mjwarp" and not os.environ.get("H2R_TEST_GPU"):
         pytest.skip("set H2R_TEST_GPU=1 for GPU batch checks")
     path, task = pose_task

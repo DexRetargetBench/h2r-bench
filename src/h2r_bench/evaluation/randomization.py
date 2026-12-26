@@ -10,7 +10,7 @@ from omegaconf import OmegaConf
 
 from ..config import config_directory
 from h2r_io.files import content_hash
-from .conditions import BACKENDS, PHYSICAL_MODES
+from .conditions import DR_BACKENDS, PHYSICAL_MODES
 
 
 def default_dr():
@@ -49,8 +49,8 @@ def resolve_dr(value, mode, backend):
     if value["enabled"] is not None and type(value["enabled"]) is not bool:
         raise ValueError("dr.enabled must be boolean or null")
     enabled = mode == "sim-dr" if value["enabled"] is None else value["enabled"]
-    if enabled and (mode != "sim-dr" or backend not in BACKENDS):
-        raise ValueError("DR requires mode=sim-dr and a supported physical backend")
+    if enabled and (mode != "sim-dr" or backend not in DR_BACKENDS):
+        raise ValueError(f"DR requires mode=sim-dr on backend {'|'.join(DR_BACKENDS)}")
     for name, term in value["shared"].items():
         label = f"dr.shared.{name}"
         if type(term["enabled"]) is not bool:

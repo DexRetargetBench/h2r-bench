@@ -6,7 +6,7 @@ Evaluation modes:
 
 | mode | What it is |
 | --- | --- |
-| `sim` (default) | Independent rollout on MuJoCo or MJWarp (`backend=mujoco` by default, or `mjwarp`), nominal physics plus a tiny seeded disturbance |
+| `sim` (default) | Independent rollout on MuJoCo or MJWarp (`backend=mujoco` by default, or `mjwarp`; [`motrixsim`](#motrixsim) is experimental), nominal physics plus a tiny seeded disturbance |
 | `sim-dr` | The same, plus the common observation, timing and physics perturbations |
 | `method-sim` | The method's own simulator rollout, imported and scored; self-reported |
 
@@ -226,3 +226,11 @@ Replays the recorded states of a rollout in the browser at `http://127.0.0.1:111
 - Freeze the metric spec with `prepare-metrics` and declare the evaluation set before running. Do not drop failed runs.
 - Run each training seed x checkpoint x condition with the same evaluation seeds (10 by default). Repeated evaluation does not replace independent training seeds.
 - A completed rollout does not mean the task succeeded; only the metrics say that.
+
+## MotrixSim
+
+`backend=motrixsim` runs `mode=sim` on [MotrixSim](https://pypi.org/project/motrixsim-core/) through UniSim's CPU adapter. It is experimental: its results are not part of the leaderboard, and reports keep them apart from those on other backends. Install it with `uv sync --locked --extra evaluation --extra motrix`.
+
+- The task, the servos, the seed disturbance and the scoring are the same as on MuJoCo. The contact model is MotrixSim's own.
+- `sim-dr` and contact observations are not available, and the contact metrics stay empty.
+- Each run lists what MotrixSim could not take from the task in `native_physics.json`, e.g. collision pieces below about 100 mm³, which are replaced by their bounding boxes.

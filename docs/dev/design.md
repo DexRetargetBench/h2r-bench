@@ -48,4 +48,4 @@ Given the same human hand-object demonstration, the same robot and the same phys
 | Metric coverage | The metrics do not assess whether the demonstrated grasp is preserved |
 | Robot scope | Every released suite version has one robot, the free-floating virtual wrist with two Sharpa Wave hands, although the schema supports real arms ([robots](../robots.md)) |
 | Install size | The evaluation extra installs MJWarp and CUDA PyTorch even on CPU-only machines |
-| Other backends | The experimental sim2sim backend is not on `main`; it is kept on the `dev` branch |
+| Other backends | MotrixSim is an experimental backend of `sim` ([usage](../evaluation/README.md#motrixsim)) |

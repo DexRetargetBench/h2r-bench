@@ -114,7 +114,7 @@ class Scorer:
             condition_metadata(run)
             clock = run.get("physics_time_clock")
             if clock not in {None, FLOAT32_CLOCK} or (
-                    clock is not None and run.get("simulator") != "mjwarp"):
+                    clock is not None and run.get("simulator") not in {"mjwarp", "motrixsim"}):
                 raise ValueError("Unsupported backend physics time clock")
             if "num_trajectories" in run and (type(run["num_trajectories"]) is not int
                                                or run["num_trajectories"] != len(seeds)):

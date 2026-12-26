@@ -77,7 +77,7 @@ def create_release(root, name, *, suite, methods, modes=DEFAULT_MODES, training_
         raise ValueError("A release needs distinct, nonempty method names")
     if (backend not in BACKENDS or not modes or len(set(modes)) != len(modes)
             or not set(modes).issubset(BATCH_MODES)):
-        raise ValueError("A release uses sim/sim-dr on mujoco or mjwarp, and method-sim")
+        raise ValueError(f"A release uses sim/sim-dr on {' or '.join(BACKENDS)}, and method-sim")
     if not training_seeds or len(set(training_seeds)) != len(training_seeds):
         raise ValueError("A release needs distinct training seeds")
     mode_methods = {mode: list(selected) for mode, selected in (mode_methods or {}).items()}

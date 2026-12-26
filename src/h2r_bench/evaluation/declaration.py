@@ -113,7 +113,7 @@ def declaration_entries(batch, *, method, case_id, task, spec, run_prefix, backe
         raise ValueError("method must be the controller's binding identity")
     if (backend not in BACKENDS or not modes or len(set(modes)) != len(modes)
             or not set(modes).issubset(BATCH_MODES)):
-        raise ValueError("Standard declarations use sim/sim-dr on mujoco or mjwarp, and method-sim")
+        raise ValueError(f"Standard declarations use sim/sim-dr on {' or '.join(BACKENDS)}, and method-sim")
     seeds = list(seeds)
     validate_seeds(seeds)
     if type(method_sim_trajectories) is not int or method_sim_trajectories < 1:

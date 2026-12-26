@@ -22,7 +22,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from h2r_io.files import sha256, write_json
+from h2r_io.files import read_json, sha256, write_json
 from h2r_io.suite import load_suite
 from ..evaluation.layout import bench_source, utc_now
 from ..evaluation.release import is_frozen
@@ -36,14 +36,17 @@ CAMERA_KEYS = ("lookat", "distance", "azimuth", "elevation")
 
 
 def task_scenes(tasks, suite):
-    """case_id -> task scene directory, checked against the suite's task identities."""
+    """case_id -> task scene directory, checked against the suite's demos.
+
+    A scene shows the demonstration without a robot, so the cases of one demo share it.
+    """
     scenes = {}
     for case in suite.cases:
         directory = Path(tasks) / "scenes" / scene_name(case)
         if (directory / "scene.json").is_file():
-            meta = json.loads((directory / "scene.json").read_text())
-            if meta["task_id"] != case.task_id:
-                raise ValueError(f"Task scene {directory} is of another task than {case.case_id}")
+            demo_id = read_json(case.task / "task.json")["demo"]["demo_id"]
+            if read_json(directory / "scene.json")["demo_id"] != demo_id:
+                raise ValueError(f"Task scene {directory} is of another demo than {case.case_id}")
             scenes[case.case_id] = directory
     return scenes
 

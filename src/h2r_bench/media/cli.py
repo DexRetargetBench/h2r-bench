@@ -32,8 +32,11 @@ def export_task_media(suite_path, output, *, cases=(), datasets=(), framing="clo
     from .web3d import STYLE, export_mano
 
     suite = load_suite(suite_path)
-    chosen = [case for case in suite.cases
-              if (not cases or case.case_id in cases) and (not datasets or case.dataset in datasets)]
+    scenes = {}  # One per demo: the cases of several robots show the same scene.
+    for case in suite.cases:
+        if (not cases or case.case_id in cases) and (not datasets or case.dataset in datasets):
+            scenes.setdefault(scene_name(case), case)
+    chosen = list(scenes.values())
     if not chosen:
         raise ValueError("No matching suite case")
     output = Path(output).resolve()

@@ -1,0 +1,578 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="vw_free_unitree_dex5s">
+  <compiler angle="radian" meshdir="" balanceinertia="true" />
+  <asset>
+    <mesh name="left_palm_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_palm_link.STL" />
+    <mesh name="left_thumb_pitch_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_pitch_link.STL" />
+    <mesh name="left_thumb_roll_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_roll_link.STL" />
+    <mesh name="left_thumb_yaw1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw1_link.STL" />
+    <mesh name="left_thumb_yaw2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw2_link.STL" />
+    <mesh name="left_thumb_yaw3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw3_link.STL" />
+    <mesh name="left_thumb_silicone_yaw3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_silicone_yaw3_link.STL" />
+    <mesh name="left_thumb_silicone_yaw2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_silicone_yaw2_link.STL" />
+    <mesh name="left_thumb_silicone_yaw1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_silicone_yaw1_link.STL" />
+    <mesh name="left_index_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll1_link.STL" />
+    <mesh name="left_index_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_yaw_link.STL" />
+    <mesh name="left_index_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll2_link.STL" />
+    <mesh name="left_index_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll3_link.STL" />
+    <mesh name="left_index_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_roll3_link.STL" />
+    <mesh name="left_index_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_roll2_link.STL" />
+    <mesh name="left_index_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_yaw_link.STL" />
+    <mesh name="left_index_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_roll1_link.STL" />
+    <mesh name="left_middle_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll1_link.STL" />
+    <mesh name="left_middle_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_yaw_link.STL" />
+    <mesh name="left_middle_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll2_link.STL" />
+    <mesh name="left_middle_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll3_link.STL" />
+    <mesh name="left_middle_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_roll3_link.STL" />
+    <mesh name="left_middle_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_roll2_link.STL" />
+    <mesh name="left_middle_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_yaw_link.STL" />
+    <mesh name="left_middle_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_roll1_link.STL" />
+    <mesh name="left_ring_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll1_link.STL" />
+    <mesh name="left_ring_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_yaw_link.STL" />
+    <mesh name="left_ring_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll2_link.STL" />
+    <mesh name="left_ring_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll3_link.STL" />
+    <mesh name="left_ring_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_roll3_link.STL" />
+    <mesh name="left_ring_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_roll2_link.STL" />
+    <mesh name="left_ring_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_yaw_link.STL" />
+    <mesh name="left_ring_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_roll1_link.STL" />
+    <mesh name="left_little_finger_pitch_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_pitch_link.STL" />
+    <mesh name="left_little_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll1_link.STL" />
+    <mesh name="left_little_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_yaw_link.STL" />
+    <mesh name="left_little_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll2_link.STL" />
+    <mesh name="left_little_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll3_link.STL" />
+    <mesh name="left_little_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_roll3_link.STL" />
+    <mesh name="left_little_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_roll2_link.STL" />
+    <mesh name="left_little_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_yaw_link.STL" />
+    <mesh name="left_little_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_roll1_link.STL" />
+    <mesh name="left_little_finger_silicone_pitch_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_pitch_link.STL" />
+    <mesh name="left_palm_silicone_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_palm_silicone_link.STL" />
+    <mesh name="left_thumb_pitch_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_pitch_link_hull.stl" />
+    <mesh name="left_thumb_roll_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_roll_link_hull.stl" />
+    <mesh name="left_thumb_yaw1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw1_link_hull.stl" />
+    <mesh name="left_thumb_yaw2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw2_link_hull.stl" />
+    <mesh name="left_thumb_yaw3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw3_link_hull.stl" />
+    <mesh name="left_index_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll1_link_hull.stl" />
+    <mesh name="left_index_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_yaw_link_hull.stl" />
+    <mesh name="left_index_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll2_link_hull.stl" />
+    <mesh name="left_index_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll3_link_hull.stl" />
+    <mesh name="left_middle_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll1_link_hull.stl" />
+    <mesh name="left_middle_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_yaw_link_hull.stl" />
+    <mesh name="left_middle_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll2_link_hull.stl" />
+    <mesh name="left_middle_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll3_link_hull.stl" />
+    <mesh name="left_ring_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll1_link_hull.stl" />
+    <mesh name="left_ring_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_yaw_link_hull.stl" />
+    <mesh name="left_ring_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll2_link_hull.stl" />
+    <mesh name="left_ring_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll3_link_hull.stl" />
+    <mesh name="left_little_finger_pitch_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_pitch_link_hull.stl" />
+    <mesh name="left_little_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll1_link_hull.stl" />
+    <mesh name="left_little_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_yaw_link_hull.stl" />
+    <mesh name="left_little_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll2_link_hull.stl" />
+    <mesh name="left_little_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll3_link_hull.stl" />
+    <mesh name="right_palm_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_palm_link.STL" />
+    <mesh name="right_thumb_pitch_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_pitch_link.STL" />
+    <mesh name="right_thumb_roll_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_roll_link.STL" />
+    <mesh name="right_thumb_yaw1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw1_link.STL" />
+    <mesh name="right_thumb_yaw2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw2_link.STL" />
+    <mesh name="right_thumb_yaw3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw3_link.STL" />
+    <mesh name="right_thumb_silicone_yaw3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_silicone_yaw3_link.STL" />
+    <mesh name="right_thumb_silicone_yaw2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_silicone_yaw2_link.STL" />
+    <mesh name="right_thumb_silicone_yaw1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_silicone_yaw1_link.STL" />
+    <mesh name="right_index_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll1_link.STL" />
+    <mesh name="right_index_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_yaw_link.STL" />
+    <mesh name="right_index_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll2_link.STL" />
+    <mesh name="right_index_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll3_link.STL" />
+    <mesh name="right_index_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_roll3_link.STL" />
+    <mesh name="right_index_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_roll2_link.STL" />
+    <mesh name="right_index_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_yaw_link.STL" />
+    <mesh name="right_index_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_roll1_link.STL" />
+    <mesh name="right_middle_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll1_link.STL" />
+    <mesh name="right_middle_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_yaw_link.STL" />
+    <mesh name="right_middle_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll2_link.STL" />
+    <mesh name="right_middle_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll3_link.STL" />
+    <mesh name="right_middle_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_roll3_link.STL" />
+    <mesh name="right_middle_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_roll2_link.STL" />
+    <mesh name="right_middle_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_yaw_link.STL" />
+    <mesh name="right_middle_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_roll1_link.STL" />
+    <mesh name="right_ring_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll1_link.STL" />
+    <mesh name="right_ring_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_yaw_link.STL" />
+    <mesh name="right_ring_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll2_link.STL" />
+    <mesh name="right_ring_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll3_link.STL" />
+    <mesh name="right_ring_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_roll3_link.STL" />
+    <mesh name="right_ring_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_roll2_link.STL" />
+    <mesh name="right_ring_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_yaw_link.STL" />
+    <mesh name="right_ring_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_roll1_link.STL" />
+    <mesh name="right_little_finger_pitch_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_pitch_link.STL" />
+    <mesh name="right_little_finger_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll1_link.STL" />
+    <mesh name="right_little_finger_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_yaw_link.STL" />
+    <mesh name="right_little_finger_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll2_link.STL" />
+    <mesh name="right_little_finger_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll3_link.STL" />
+    <mesh name="right_little_finger_silicone_roll3_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_roll3_link.STL" />
+    <mesh name="right_little_finger_silicone_roll2_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_roll2_link.STL" />
+    <mesh name="right_little_finger_silicone_yaw_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_yaw_link.STL" />
+    <mesh name="right_little_finger_silicone_roll1_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_roll1_link.STL" />
+    <mesh name="right_little_finger_silicone_pitch_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_pitch_link.STL" />
+    <mesh name="right_palm_silicone_link_mesh" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_palm_silicone_link.STL" />
+    <mesh name="right_thumb_pitch_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_pitch_link_hull.stl" />
+    <mesh name="right_thumb_roll_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_roll_link_hull.stl" />
+    <mesh name="right_thumb_yaw1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw1_link_hull.stl" />
+    <mesh name="right_thumb_yaw2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw2_link_hull.stl" />
+    <mesh name="right_thumb_yaw3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw3_link_hull.stl" />
+    <mesh name="right_index_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll1_link_hull.stl" />
+    <mesh name="right_index_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_index_finger_yaw_link_hull.stl" />
+    <mesh name="right_index_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll2_link_hull.stl" />
+    <mesh name="right_index_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll3_link_hull.stl" />
+    <mesh name="right_middle_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll1_link_hull.stl" />
+    <mesh name="right_middle_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_yaw_link_hull.stl" />
+    <mesh name="right_middle_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll2_link_hull.stl" />
+    <mesh name="right_middle_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll3_link_hull.stl" />
+    <mesh name="right_ring_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll1_link_hull.stl" />
+    <mesh name="right_ring_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_yaw_link_hull.stl" />
+    <mesh name="right_ring_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll2_link_hull.stl" />
+    <mesh name="right_ring_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll3_link_hull.stl" />
+    <mesh name="right_little_finger_pitch_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_pitch_link_hull.stl" />
+    <mesh name="right_little_finger_roll1_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll1_link_hull.stl" />
+    <mesh name="right_little_finger_yaw_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_yaw_link_hull.stl" />
+    <mesh name="right_little_finger_roll2_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll2_link_hull.stl" />
+    <mesh name="right_little_finger_roll3_link_hull" content_type="model/stl" file="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll3_link_hull.stl" />
+  </asset>
+  <worldbody>
+    <body name="left_wrist_carriage" pos="0 -0.15 0" gravcomp="1">
+      <inertial pos="0 0 0" mass="2" diaginertia="0.2 0.2 0.2" />
+      <joint name="left_wrist_joint" type="free" />
+      <body name="left_palm_link" gravcomp="1">
+        <inertial pos="-0.004815 0.053145 -0.000891" mass="0.212120676624303" fullinertia="0.00013616 0.00006075 0.00017271 0.00001312 -0.00000206 0.00000864" />
+        <geom name="left_palm_link_visual" mesh="left_palm_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+        <body name="left_thumb_pitch_link" pos="-0.021171 0.039938 -7.5E-05" quat="0.9958053654653 0 0 0.09149685300913" gravcomp="1">
+          <inertial pos="0.001304 -0.022183 0.000089" mass="0.02009503" fullinertia="0.00000234 8.8e-7 0.00000223 -2e-8 -1e-8 2e-8" />
+          <joint name="left_thumb_pitch_joint" axis="0 -1 0" range="-1.50412316 0.0341964670113" actuatorfrcrange="-1.39419956288 1.39419956288" armature="0.0007282806094315162" damping="0.008890199209903991" frictionloss="0.0382522782251807" />
+          <geom name="left_thumb_pitch_link_visual" mesh="left_thumb_pitch_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="left_thumb_roll_link" pos="0.008 -0.015 0" gravcomp="1">
+            <inertial pos="-0.016731 0.004064 0.000053" mass="0.01528851" fullinertia="9e-7 0.0000019 0.00000177 -2.8e-7 -1.2e-7 -6e-8" />
+            <joint name="left_thumb_roll_joint" axis="-1 0 0" range="-1.44250004776 0.140329016645" actuatorfrcrange="-1.33510048728 1.33510048728" armature="0.0012289958974396784" damping="0.002998043835217052" frictionloss="0.11418859115059284" />
+            <geom name="left_thumb_roll_link_visual" mesh="left_thumb_roll_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="left_thumb_yaw1_link" pos="-0.03045 0.0015838 0.0079938" gravcomp="1">
+              <inertial pos="0.000881 -0.010081 -0.001957" mass="0.02394703" fullinertia="0.00000298 0.00000124 0.00000319 1.8e-7 2e-8 -1.3e-7" />
+              <joint name="left_thumb_yaw1_joint" axis="0 0 -1" range="-1.59017636592 0.0239804253545" actuatorfrcrange="-1.39249911645 1.39249911645" armature="0.0009992607438330857" damping="0.0019412440612287295" frictionloss="0.09644166965379458" />
+              <geom name="left_thumb_yaw1_link_visual" mesh="left_thumb_yaw1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="left_thumb_yaw2_link" pos="0.0019821 0.03091 0.0015698" gravcomp="1">
+                <inertial pos="0.001363 -0.008772 -0.001976" mass="0.01620137" fullinertia="0.00000147 6.8e-7 0.00000146 9e-8 2e-8 -5e-8" />
+                <joint name="left_thumb_yaw2_joint" axis="0 0 -1" range="-0.0974187573112 1.57137507686" actuatorfrcrange="-0.713987641792 0.713987641792" armature="0.0002124329958825251" damping="0.004353943942889" frictionloss="0.05501562974021913" />
+                <geom name="left_thumb_yaw2_link_visual" mesh="left_thumb_yaw2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <body name="left_thumb_yaw3_link" pos="0 0.026774 0.0012029" gravcomp="1">
+                  <inertial pos="-0.001582 0.008253 -0.006996" mass="0.01680868" fullinertia="0.00000137 6.5e-7 0.00000142 1.2e-7 -3e-8 5e-8" />
+                  <joint name="left_thumb_yaw3_joint" axis="0 0 -1" range="-0.111738094226 1.62971882214" actuatorfrcrange="-0.75 0.75" armature="0.0001219229638119567" damping="0.005524312534486807" frictionloss="0.03271707510270047" />
+                  <geom name="left_thumb_yaw3_link_visual" mesh="left_thumb_yaw3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                  <geom name="left_thumb_silicone_yaw3_link_visual" mesh="left_thumb_silicone_yaw3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                  <geom name="left_thumb_yaw3_link_collision" type="mesh" mesh="left_thumb_yaw3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                  <body name="left_thumb_fingertip" pos="0.00650545742518 0.0249198723647 -0.00589090160405" gravcomp="1" />
+                </body>
+                <geom name="left_thumb_silicone_yaw2_link_visual" mesh="left_thumb_silicone_yaw2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="left_thumb_yaw2_link_collision" type="mesh" mesh="left_thumb_yaw2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+              </body>
+              <geom name="left_thumb_silicone_yaw1_link_visual" mesh="left_thumb_silicone_yaw1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="left_thumb_yaw1_link_collision" type="mesh" mesh="left_thumb_yaw1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="left_thumb_roll_link_collision" type="mesh" mesh="left_thumb_roll_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="left_thumb_pitch_link_collision" type="mesh" mesh="left_thumb_pitch_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="left_index_finger_roll1_link" pos="-0.019777 0.078369 -0.000125" quat="0.9983915685478 0 0 0.05669458397959" gravcomp="1">
+          <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+          <joint name="left_index_finger_roll1_joint" axis="-1 0 0" range="-1.65438454025 0.0251223711055" actuatorfrcrange="-1.38806725382 1.38806725382" armature="0.0003666215626137631" damping="0.0037512622628101053" frictionloss="0.05264859871887551" />
+          <geom name="left_index_finger_roll1_link_visual" mesh="left_index_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="left_index_finger_yaw_link" pos="-0.008 0.01715 -0.00765" gravcomp="1">
+            <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+            <joint name="left_index_finger_yaw_joint" axis="0 0 -1" range="-0.307984162618 0.308281268067" actuatorfrcrange="-0.689008004098 0.689008004098" armature="0.00039801361430629383" damping="0.007038932714803244" frictionloss="0.042165796816973786" />
+            <geom name="left_index_finger_yaw_link_visual" mesh="left_index_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="left_index_finger_roll2_link" pos="-0.00795 0.0268 0.00925" gravcomp="1">
+              <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+              <joint name="left_index_finger_roll2_joint" axis="-1 0 0" range="-1.58371748009 0.00526623002781" actuatorfrcrange="-0.75 0.75" armature="0.00017850820230005574" damping="0.001918244872090054" frictionloss="0.039592595310611385" />
+              <geom name="left_index_finger_roll2_link_visual" mesh="left_index_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="left_index_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                <joint name="left_index_finger_roll3_joint" axis="-1 0 0" range="-1.61840150547 0.0832301826626" actuatorfrcrange="-0.738776475048 0.738776475048" armature="0.00025325062159577567" damping="0.0019896187096928577" frictionloss="0.04668510230882568" />
+                <geom name="left_index_finger_roll3_link_visual" mesh="left_index_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <geom name="left_index_finger_silicone_roll3_link_visual" mesh="left_index_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="left_index_finger_roll3_link_collision" type="mesh" mesh="left_index_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                <body name="left_index_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972507318" gravcomp="1" />
+              </body>
+              <geom name="left_index_finger_silicone_roll2_link_visual" mesh="left_index_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="left_index_finger_roll2_link_collision" type="mesh" mesh="left_index_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="left_index_finger_silicone_yaw_link_visual" mesh="left_index_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="left_index_finger_yaw_link_collision" type="mesh" mesh="left_index_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="left_index_finger_silicone_roll1_link_visual" mesh="left_index_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="left_index_finger_roll1_link_collision" type="mesh" mesh="left_index_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="left_middle_finger_roll1_link" pos="0.00048394 0.090357 -0.000125" quat="0.9999619243405 0 0 0.008726389243971" gravcomp="1">
+          <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+          <joint name="left_middle_finger_roll1_joint" axis="-1 0 0" range="-1.57800003523 -0.0071697277422" actuatorfrcrange="-1.46 1.46" armature="0.000603264121450743" damping="0.00023205512299917405" frictionloss="0.042395858465421064" />
+          <geom name="left_middle_finger_roll1_link_visual" mesh="left_middle_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="left_middle_finger_yaw_link" pos="-0.008 0.01715 -0.00765" gravcomp="1">
+            <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+            <joint name="left_middle_finger_yaw_joint" axis="0 0 -1" range="-0.372083005607 0.35720895252" actuatorfrcrange="-0.75 0.75" armature="0.0001219229638119567" damping="0.004364661333231545" frictionloss="0.024" />
+            <geom name="left_middle_finger_yaw_link_visual" mesh="left_middle_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="left_middle_finger_roll2_link" pos="-0.00795 0.0268 0.00925" gravcomp="1">
+              <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+              <joint name="left_middle_finger_roll2_joint" axis="-1 0 0" range="-1.61973977389 0.0167794911302" actuatorfrcrange="-0.75 0.75" armature="0.00015457992195530196" damping="0.00784176070472155" frictionloss="0.029594133240572196" />
+              <geom name="left_middle_finger_roll2_link_visual" mesh="left_middle_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="left_middle_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                <joint name="left_middle_finger_roll3_joint" axis="-1 0 0" range="-1.55764014023 0.079831557259" actuatorfrcrange="-0.645190657157 0.645190657157" armature="0.0001219229638119567" damping="0.006720841013337248" frictionloss="0.024" />
+                <geom name="left_middle_finger_roll3_link_visual" mesh="left_middle_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <geom name="left_middle_finger_silicone_roll3_link_visual" mesh="left_middle_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="left_middle_finger_roll3_link_collision" type="mesh" mesh="left_middle_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                <body name="left_middle_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972507318" gravcomp="1" />
+              </body>
+              <geom name="left_middle_finger_silicone_roll2_link_visual" mesh="left_middle_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="left_middle_finger_roll2_link_collision" type="mesh" mesh="left_middle_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="left_middle_finger_silicone_yaw_link_visual" mesh="left_middle_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="left_middle_finger_yaw_link_collision" type="mesh" mesh="left_middle_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="left_middle_finger_silicone_roll1_link_visual" mesh="left_middle_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="left_middle_finger_roll1_link_collision" type="mesh" mesh="left_middle_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="left_ring_finger_roll1_link" pos="0.020738 0.081102 -0.000125" quat="0.9992290326355 0 0 -0.0392599075184" gravcomp="1">
+          <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+          <joint name="left_ring_finger_roll1_joint" axis="-1 0 0" range="-1.73762721538 0.0551483881669" actuatorfrcrange="-1.24154598089 1.24154598089" armature="0.0010800748849349247" damping="0.0" frictionloss="0.08718775492413082" />
+          <geom name="left_ring_finger_roll1_link_visual" mesh="left_ring_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="left_ring_finger_yaw_link" pos="-0.008 0.01715 -0.00765" gravcomp="1">
+            <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+            <joint name="left_ring_finger_yaw_joint" axis="0 0 -1" range="-0.337600451697 0.35012145886" actuatorfrcrange="-0.613073096577 0.613073096577" armature="0.00013322987497072332" damping="0.0014385320350997237" frictionloss="0.024" />
+            <geom name="left_ring_finger_yaw_link_visual" mesh="left_ring_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="left_ring_finger_roll2_link" pos="-0.00795 0.0268 0.00925" gravcomp="1">
+              <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+              <joint name="left_ring_finger_roll2_joint" axis="-1 0 0" range="-1.55595138537 0.0407958740281" actuatorfrcrange="-0.678703376188 0.678703376188" armature="0.00028658944734674495" damping="0.004735872259302782" frictionloss="0.05231169172680451" />
+              <geom name="left_ring_finger_roll2_link_visual" mesh="left_ring_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="left_ring_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                <inertial pos="0.00789586989616795 0.00817468230017181 -0.00177918804502063" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                <joint name="left_ring_finger_roll3_joint" axis="-1 0 0" range="-1.58354275844 0.0758117011353" actuatorfrcrange="-0.698448004759 0.698448004759" armature="0.00014628532112775404" damping="0.0" frictionloss="0.034920047650380204" />
+                <geom name="left_ring_finger_roll3_link_visual" mesh="left_ring_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <geom name="left_ring_finger_silicone_roll3_link_visual" mesh="left_ring_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="left_ring_finger_roll3_link_collision" type="mesh" mesh="left_ring_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                <body name="left_ring_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972507318" gravcomp="1" />
+              </body>
+              <geom name="left_ring_finger_silicone_roll2_link_visual" mesh="left_ring_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="left_ring_finger_roll2_link_collision" type="mesh" mesh="left_ring_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="left_ring_finger_silicone_yaw_link_visual" mesh="left_ring_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="left_ring_finger_yaw_link_collision" type="mesh" mesh="left_ring_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="left_ring_finger_silicone_roll1_link_visual" mesh="left_ring_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="left_ring_finger_roll1_link_collision" type="mesh" mesh="left_ring_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="left_little_finger_pitch_link" pos="0.019219 0.043567 0.004425" quat="0.9391331964362 -0.01640443534007 0.3401592524396 -0.04529256928427" gravcomp="1">
+          <inertial pos="0.010037 0.005856 0.001620" mass="0.05209523" fullinertia="0.00001269 0.00000448 0.00001249 -0.00000158 7e-8 -9.9e-7" />
+          <joint name="left_little_finger_pitch_joint" axis="0 -1 0" range="0.0188744487913 0.405063836375" actuatorfrcrange="-0.692598903236 0.692598903236" armature="0.00026298892992189445" damping="0.0016734162428479833" frictionloss="0.02999489774647397" />
+          <geom name="left_little_finger_pitch_link_visual" mesh="left_little_finger_pitch_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="left_little_finger_roll1_link" pos="0.016627 0.024029 0.0098028" quat="0.938869113225 0.05091596317712 -0.3367290743702 -0.05045674780974" gravcomp="1">
+            <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+            <joint name="left_little_finger_roll1_joint" axis="-1 0 0" range="-1.75399774073 0.122619207207" actuatorfrcrange="-1.37416315098 1.37416315098" armature="0.0007893085691544866" damping="0.002739505305817992" frictionloss="0.06095899953718588" />
+            <geom name="left_little_finger_roll1_link_visual" mesh="left_little_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="left_little_finger_yaw_link" pos="-0.008 0.01715 -0.00765" gravcomp="1">
+              <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+              <joint name="left_little_finger_yaw_joint" axis="0 0 -1" range="-0.360280467855 0.31241520456" actuatorfrcrange="-0.665999261349 0.665999261349" armature="0.00027952022629791374" damping="0.0025462142037610274" frictionloss="0.031096484101244503" />
+              <geom name="left_little_finger_yaw_link_visual" mesh="left_little_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="left_little_finger_roll2_link" pos="-0.00795 0.0268 0.00925" gravcomp="1">
+                <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+                <joint name="left_little_finger_roll2_joint" axis="-1 0 0" range="-1.64130120525 0.023124075518" actuatorfrcrange="-0.722127467712 0.722127467712" armature="0.00019905047970187557" damping="0.002121301362257842" frictionloss="0.024" />
+                <geom name="left_little_finger_roll2_link_visual" mesh="left_little_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <body name="left_little_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                  <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                  <joint name="left_little_finger_roll3_joint" axis="-1 0 0" range="-1.59141565993 0.101993299144" actuatorfrcrange="-0.728482979678 0.728482979678" armature="0.00017903906111756596" damping="0.007526839183915954" frictionloss="0.04458753777792153" />
+                  <geom name="left_little_finger_roll3_link_visual" mesh="left_little_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                  <geom name="left_little_finger_silicone_roll3_link_visual" mesh="left_little_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                  <geom name="left_little_finger_roll3_link_collision" type="mesh" mesh="left_little_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                  <body name="left_pinky_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972460751" gravcomp="1" />
+                </body>
+                <geom name="left_little_finger_silicone_roll2_link_visual" mesh="left_little_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="left_little_finger_roll2_link_collision" type="mesh" mesh="left_little_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+              </body>
+              <geom name="left_little_finger_silicone_yaw_link_visual" mesh="left_little_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="left_little_finger_yaw_link_collision" type="mesh" mesh="left_little_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="left_little_finger_silicone_roll1_link_visual" mesh="left_little_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="left_little_finger_roll1_link_collision" type="mesh" mesh="left_little_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="left_little_finger_silicone_pitch_link_visual" mesh="left_little_finger_silicone_pitch_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="left_little_finger_pitch_link_collision" type="mesh" mesh="left_little_finger_pitch_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <geom name="left_palm_silicone_link_visual" mesh="left_palm_silicone_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+        <geom name="left_palm_link_collision_0" type="mesh" mesh="left_palm_link_mesh" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        <geom name="left_palm_link_collision_1" type="mesh" mesh="left_palm_silicone_link_mesh" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+      </body>
+    </body>
+    <body name="right_wrist_carriage" pos="0 0.15 0" gravcomp="1">
+      <inertial pos="0 0 0" mass="2" diaginertia="0.2 0.2 0.2" />
+      <joint name="right_wrist_joint" type="free" />
+      <body name="right_palm_link" gravcomp="1">
+        <inertial pos="0.00696745 0.05533136 -0.0019307" mass="0.16610693" fullinertia="0.00011803 5.527E-05 0.00015585 -1.285E-05 4.3E-07 8.2E-07" />
+        <geom name="right_palm_link_visual" mesh="right_palm_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+        <body name="right_thumb_pitch_link" pos="0.02120186975 0.03507660464 0" quat="0.9958049171 0 0 -0.09150173296" gravcomp="1">
+          <inertial pos="-0.001000 -0.022000 -0.000089" mass="0.02009503" fullinertia="0.00000234 8.8e-7 0.00000222 2e-8 -1e-8 7e-8" />
+          <joint name="right_thumb_pitch_joint" axis="0 1 0" range="-1.50412316 0.0341964670113" actuatorfrcrange="-1.39419956288 1.39419956288" armature="0.0007282806094315162" damping="0.008890199209903991" frictionloss="0.0382522782251807" />
+          <geom name="right_thumb_pitch_link_visual" mesh="right_thumb_pitch_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="right_thumb_roll_link" pos="-0.008 -0.01 0" gravcomp="1">
+            <inertial pos="0.016967 0.003931 0.001052" mass="0.01743225" fullinertia="0.000001 0.00000192 0.00000178 2.9e-7 -3e-8 -2e-8" />
+            <joint name="right_thumb_roll_joint" axis="-1 0 0" range="-1.44250004776 0.140329016645" actuatorfrcrange="-1.33510048728 1.33510048728" armature="0.0012289958974396784" damping="0.002998043835217052" frictionloss="0.11418859115059284" />
+            <geom name="right_thumb_roll_link_visual" mesh="right_thumb_roll_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="right_thumb_yaw1_link" pos="0.02895 0.0024159 -0.0078844" gravcomp="1">
+              <inertial pos="0.000881 0.010089 0.007203" mass="0.02393246" fullinertia="0.00000298 0.00000124 0.00000318 -1.8e-7 -2e-8 -1.3e-7" />
+              <joint name="right_thumb_yaw1_joint" axis="0 0 -1" range="-0.0239804253545 1.59017636592" actuatorfrcrange="-1.39249911645 1.39249911645" armature="0.0009992607438330857" damping="0.0019412440612287295" frictionloss="0.09644166965379458" />
+              <geom name="right_thumb_yaw1_link_visual" mesh="right_thumb_yaw1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="right_thumb_yaw2_link" pos="-0.0019821 0.030904 0.0016697" gravcomp="1">
+                <inertial pos="0.001363 0.008785 0.007218" mass="0.0161832" fullinertia="0.00000147 6.8e-7 0.00000146 -9e-8 -2e-8 -5e-8" />
+                <joint name="right_thumb_yaw2_joint" axis="0 0 -1" range="-1.57137507686 0.0974187573112" actuatorfrcrange="-0.713987641792 0.713987641792" armature="0.0002124329958825251" damping="0.004353943942889" frictionloss="0.05501562974021913" />
+                <geom name="right_thumb_yaw2_link_visual" mesh="right_thumb_yaw2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <body name="right_thumb_yaw3_link" pos="0 0.026753 0.0016023" gravcomp="1">
+                  <inertial pos="0.001580 0.008275 0.006994" mass="0.01684498" fullinertia="0.00000138 6.5e-7 0.00000142 -1.2e-7 -3e-8 -5e-8" />
+                  <joint name="right_thumb_yaw3_joint" axis="0 0 -1" range="-1.62971882214 0.111738094226" actuatorfrcrange="-0.75 0.75" armature="0.0001219229638119567" damping="0.005524312534486807" frictionloss="0.03271707510270047" />
+                  <geom name="right_thumb_yaw3_link_visual" mesh="right_thumb_yaw3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                  <geom name="right_thumb_silicone_yaw3_link_visual" mesh="right_thumb_silicone_yaw3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                  <geom name="right_thumb_yaw3_link_collision" type="mesh" mesh="right_thumb_yaw3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                  <body name="right_thumb_fingertip" pos="-0.00651972443157 0.0241003757868 0.0095440671075" gravcomp="1" />
+                </body>
+                <geom name="right_thumb_silicone_yaw2_link_visual" mesh="right_thumb_silicone_yaw2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="right_thumb_yaw2_link_collision" type="mesh" mesh="right_thumb_yaw2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+              </body>
+              <geom name="right_thumb_silicone_yaw1_link_visual" mesh="right_thumb_silicone_yaw1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="right_thumb_yaw1_link_collision" type="mesh" mesh="right_thumb_yaw1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="right_thumb_roll_link_collision" type="mesh" mesh="right_thumb_roll_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="right_thumb_pitch_link_collision" type="mesh" mesh="right_thumb_pitch_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="right_index_finger_roll1_link" pos="0.03579001732 0.07675116448 -5.000255929e-05" quat="0.9983916706 0 0 -0.05669278756" gravcomp="1">
+          <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+          <joint name="right_index_finger_roll1_joint" axis="1 0 0" range="-0.0251223711055 1.65438454025" actuatorfrcrange="-1.38806725382 1.38806725382" armature="0.0003666215626137631" damping="0.0037512622628101053" frictionloss="0.05264859871887551" />
+          <geom name="right_index_finger_roll1_link_visual" mesh="right_index_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="right_index_finger_yaw_link" pos="-0.008 0.01715 -0.00765" gravcomp="1">
+            <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+            <joint name="right_index_finger_yaw_joint" axis="0 0 -1" range="-0.308281268067 0.307984162618" actuatorfrcrange="-0.689008004098 0.689008004098" armature="0.00039801361430629383" damping="0.007038932714803244" frictionloss="0.042165796816973786" />
+            <geom name="right_index_finger_yaw_link_visual" mesh="right_index_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="right_index_finger_roll2_link" pos="-0.00795 0.02680000037 0.009249998924" gravcomp="1">
+              <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+              <joint name="right_index_finger_roll2_joint" axis="-1 0 0" range="-1.58371748009 0.00526623002781" actuatorfrcrange="-0.75 0.75" armature="0.00017850820230005574" damping="0.001918244872090054" frictionloss="0.039592595310611385" />
+              <geom name="right_index_finger_roll2_link_visual" mesh="right_index_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="right_index_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                <joint name="right_index_finger_roll3_joint" axis="-1 0 0" range="-1.61840150547 0.0832301826626" actuatorfrcrange="-0.738776475048 0.738776475048" armature="0.00025325062159577567" damping="0.0019896187096928577" frictionloss="0.04668510230882568" />
+                <geom name="right_index_finger_roll3_link_visual" mesh="right_index_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <geom name="right_index_finger_silicone_roll3_link_visual" mesh="right_index_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="right_index_finger_roll3_link_collision" type="mesh" mesh="right_index_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                <body name="right_index_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972507318" gravcomp="1" />
+              </body>
+              <geom name="right_index_finger_silicone_roll2_link_visual" mesh="right_index_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="right_index_finger_roll2_link_collision" type="mesh" mesh="right_index_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="right_index_finger_silicone_yaw_link_visual" mesh="right_index_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="right_index_finger_yaw_link_collision" type="mesh" mesh="right_index_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="right_index_finger_silicone_roll1_link_visual" mesh="right_index_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="right_index_finger_roll1_link_collision" type="mesh" mesh="right_index_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="right_middle_finger_roll1_link" pos="0.01642398767 0.09018000742 -5.000455661e-05" quat="0.9999619231 0 0 -0.008726535498" gravcomp="1">
+          <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+          <joint name="right_middle_finger_roll1_joint" axis="1 0 0" range="0.0071697277422 1.57800003523" actuatorfrcrange="-1.46 1.46" armature="0.000603264121450743" damping="0.00023205512299917405" frictionloss="0.042395858465421064" />
+          <geom name="right_middle_finger_roll1_link_visual" mesh="right_middle_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="right_middle_finger_yaw_link" pos="-0.008 0.01714999969 -0.007650000684" gravcomp="1">
+            <inertial pos="0.000027 0.008924 0.007000" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+            <joint name="right_middle_finger_yaw_joint" axis="0 0 -0.999999999999999" range="-0.35720895252 0.372083005607" actuatorfrcrange="-0.75 0.75" armature="0.0001219229638119567" damping="0.004364661333231545" frictionloss="0.024" />
+            <geom name="right_middle_finger_yaw_link_visual" mesh="right_middle_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="right_middle_finger_roll2_link" pos="-0.00795 0.02680000037 0.00924999893" gravcomp="1">
+              <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+              <joint name="right_middle_finger_roll2_joint" axis="-1 0 0" range="-1.61973977389 0.0167794911302" actuatorfrcrange="-0.75 0.75" armature="0.00015457992195530196" damping="0.00784176070472155" frictionloss="0.029594133240572196" />
+              <geom name="right_middle_finger_roll2_link_visual" mesh="right_middle_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="right_middle_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                <joint name="right_middle_finger_roll3_joint" axis="-1 0 0" range="-1.55764014023 0.079831557259" actuatorfrcrange="-0.645190657157 0.645190657157" armature="0.0001219229638119567" damping="0.006720841013337248" frictionloss="0.024" />
+                <geom name="right_middle_finger_roll3_link_visual" mesh="right_middle_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <geom name="right_middle_finger_silicone_roll3_link_visual" mesh="right_middle_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="right_middle_finger_roll3_link_collision" type="mesh" mesh="right_middle_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                <body name="right_middle_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972507318" gravcomp="1" />
+              </body>
+              <geom name="right_middle_finger_silicone_roll2_link_visual" mesh="right_middle_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="right_middle_finger_roll2_link_collision" type="mesh" mesh="right_middle_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="right_middle_finger_silicone_yaw_link_visual" mesh="right_middle_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="right_middle_finger_yaw_link_collision" type="mesh" mesh="right_middle_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="right_middle_finger_silicone_roll1_link_visual" mesh="right_middle_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="right_middle_finger_roll1_link_collision" type="mesh" mesh="right_middle_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="right_ring_finger_roll1_link" pos="-0.003877607 0.08246026872 -5.000460455e-05" quat="0.9992290362 0 0 0.03925981576" gravcomp="1">
+          <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+          <joint name="right_ring_finger_roll1_joint" axis="1 0 0" range="-0.0551483881669 1.73762721538" actuatorfrcrange="-1.24154598089 1.24154598089" armature="0.0010800748849349247" damping="0.0" frictionloss="0.08718775492413082" />
+          <geom name="right_ring_finger_roll1_link_visual" mesh="right_ring_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="right_ring_finger_yaw_link" pos="-0.008 0.01714999969 -0.007650000686" gravcomp="1">
+            <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+            <joint name="right_ring_finger_yaw_joint" axis="0 0 -0.999999999999999" range="-0.35012145886 0.337600451697" actuatorfrcrange="-0.613073096577 0.613073096577" armature="0.00013322987497072332" damping="0.0014385320350997237" frictionloss="0.024" />
+            <geom name="right_ring_finger_yaw_link_visual" mesh="right_ring_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="right_ring_finger_roll2_link" pos="-0.00795 0.02680000037 0.009249998927" gravcomp="1">
+              <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+              <joint name="right_ring_finger_roll2_joint" axis="-1 0 0" range="-1.55595138537 0.0407958740281" actuatorfrcrange="-0.678703376188 0.678703376188" armature="0.00028658944734674495" damping="0.004735872259302782" frictionloss="0.05231169172680451" />
+              <geom name="right_ring_finger_roll2_link_visual" mesh="right_ring_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="right_ring_finger_roll3_link" pos="0.0002 0.0268 0" gravcomp="1">
+                <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                <joint name="right_ring_finger_roll3_joint" axis="-1 0 0" range="-1.58354275844 0.0758117011353" actuatorfrcrange="-0.698448004759 0.698448004759" armature="0.00014628532112775404" damping="0.0" frictionloss="0.034920047650380204" />
+                <geom name="right_ring_finger_roll3_link_visual" mesh="right_ring_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <geom name="right_ring_finger_silicone_roll3_link_visual" mesh="right_ring_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="right_ring_finger_roll3_link_collision" type="mesh" mesh="right_ring_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                <body name="right_ring_fingertip" pos="0.00791717995231 0.0245783524884 0.00651972507318" gravcomp="1" />
+              </body>
+              <geom name="right_ring_finger_silicone_roll2_link_visual" mesh="right_ring_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="right_ring_finger_roll2_link_collision" type="mesh" mesh="right_ring_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="right_ring_finger_silicone_yaw_link_visual" mesh="right_ring_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="right_ring_finger_yaw_link_collision" type="mesh" mesh="right_ring_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="right_ring_finger_silicone_roll1_link_visual" mesh="right_ring_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="right_ring_finger_roll1_link_collision" type="mesh" mesh="right_ring_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <body name="right_little_finger_pitch_link" pos="-0.01818413098 0.04287367046 0.004499998567" quat="0.939213176 -0.01640054703 -0.3399357926 0.04531323113" gravcomp="1">
+          <inertial pos="-0.009190 0.005970 0.000744" mass="0.05391627" fullinertia="0.0000128 0.00000458 0.00001266 0.000001 -3.8e-7 2.3e-7" />
+          <joint name="right_little_finger_pitch_joint" axis="0 -1 0" range="-0.405063836375 -0.0188744487913" actuatorfrcrange="-0.692598903236 0.692598903236" armature="0.00026298892992189445" damping="0.0016734162428479833" frictionloss="0.02999489774647397" />
+          <geom name="right_little_finger_pitch_link_visual" mesh="right_little_finger_pitch_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+          <body name="right_little_finger_roll1_link" pos="-0.0043418 0.026899 -0.00016795" quat="0.9391708523 0.05079819452 0.3359048307 0.05045392408" gravcomp="1">
+            <inertial pos="-0.008195 0.010409 -0.001819" mass="0.00583422" fullinertia="3.9e-7 3.8e-7 4.4e-7 0 0 0" />
+            <joint name="right_little_finger_roll1_joint" axis="-1 0 0" range="-1.75399774073 0.122619207207" actuatorfrcrange="-1.37416315098 1.37416315098" armature="0.0007893085691544866" damping="0.002739505305817992" frictionloss="0.06095899953718588" />
+            <geom name="right_little_finger_roll1_link_visual" mesh="right_little_finger_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+            <body name="right_little_finger_yaw_link" pos="-0.008 0.0171512389 -0.007647221999" gravcomp="1">
+              <inertial pos="0.000027 0.008924 0.006036" mass="0.0170698" fullinertia="0.00000155 7.1e-7 0.00000157 1e-8 0 4e-8" />
+              <joint name="right_little_finger_yaw_joint" axis="0 0.00016197668772461 -0.999999986881776" range="-0.31241520456 0.360280467855" actuatorfrcrange="-0.665999261349 0.665999261349" armature="0.00027952022629791374" damping="0.0025462142037610274" frictionloss="0.031096484101244503" />
+              <geom name="right_little_finger_yaw_link_visual" mesh="right_little_finger_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+              <body name="right_little_finger_roll2_link" pos="-0.00795 0.02679850136 0.009254340854" gravcomp="1">
+                <inertial pos="0.007218 0.008785 -0.001363" mass="0.0161832" fullinertia="0.00000146 6.8e-7 0.00000147 -5e-8 2e-8 9e-8" />
+                <joint name="right_little_finger_roll2_joint" axis="-1 0 0" range="-1.64130120525 0.023124075518" actuatorfrcrange="-0.722127467712 0.722127467712" armature="0.00019905047970187557" damping="0.002121301362257842" frictionloss="0.024" />
+                <geom name="right_little_finger_roll2_link_visual" mesh="right_little_finger_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                <body name="right_little_finger_roll3_link" pos="0.0002 0.02679999965 0" gravcomp="1">
+                  <inertial pos="0.006994 0.008275 -0.001580" mass="0.01684498" fullinertia="0.00000142 6.5e-7 0.00000138 -5e-8 3e-8 1.2e-7" />
+                  <joint name="right_little_finger_roll3_joint" axis="-1 0 0" range="-1.59141565993 0.101993299144" actuatorfrcrange="-0.728482979678 0.728482979678" armature="0.00017903906111756596" damping="0.007526839183915954" frictionloss="0.04458753777792153" />
+                  <geom name="right_little_finger_roll3_link_visual" mesh="right_little_finger_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.79216 0.81961 0.93333 1" />
+                  <geom name="right_little_finger_silicone_roll3_link_visual" mesh="right_little_finger_silicone_roll3_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                  <geom name="right_little_finger_roll3_link_collision" type="mesh" mesh="right_little_finger_roll3_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+                  <body name="right_pinky_fingertip" pos="0.00791717995231 0.0245772952168 0.00652370711232" gravcomp="1" />
+                </body>
+                <geom name="right_little_finger_silicone_roll2_link_visual" mesh="right_little_finger_silicone_roll2_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+                <geom name="right_little_finger_roll2_link_collision" type="mesh" mesh="right_little_finger_roll2_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+              </body>
+              <geom name="right_little_finger_silicone_yaw_link_visual" mesh="right_little_finger_silicone_yaw_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+              <geom name="right_little_finger_yaw_link_collision" type="mesh" mesh="right_little_finger_yaw_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+            </body>
+            <geom name="right_little_finger_silicone_roll1_link_visual" mesh="right_little_finger_silicone_roll1_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+            <geom name="right_little_finger_roll1_link_collision" type="mesh" mesh="right_little_finger_roll1_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+          </body>
+          <geom name="right_little_finger_silicone_pitch_link_visual" mesh="right_little_finger_silicone_pitch_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+          <geom name="right_little_finger_pitch_link_collision" type="mesh" mesh="right_little_finger_pitch_link_hull" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        </body>
+        <geom name="right_palm_silicone_link_visual" mesh="right_palm_silicone_link_mesh" type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.34 0.36 0.4 1" />
+        <geom name="right_palm_link_collision_0" type="mesh" mesh="right_palm_link_mesh" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+        <geom name="right_palm_link_collision_1" type="mesh" mesh="right_palm_silicone_link_mesh" group="3" density="0" rgba="0.45 0.55 0.7 0.35" />
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="left_palm_link" body2="left_thumb_pitch_link" />
+    <exclude body1="left_thumb_pitch_link" body2="left_thumb_roll_link" />
+    <exclude body1="left_thumb_roll_link" body2="left_thumb_yaw1_link" />
+    <exclude body1="left_thumb_yaw1_link" body2="left_thumb_yaw2_link" />
+    <exclude body1="left_thumb_yaw2_link" body2="left_thumb_yaw3_link" />
+    <exclude body1="left_palm_link" body2="left_index_finger_roll1_link" />
+    <exclude body1="left_index_finger_roll1_link" body2="left_index_finger_yaw_link" />
+    <exclude body1="left_index_finger_yaw_link" body2="left_index_finger_roll2_link" />
+    <exclude body1="left_index_finger_roll2_link" body2="left_index_finger_roll3_link" />
+    <exclude body1="left_palm_link" body2="left_middle_finger_roll1_link" />
+    <exclude body1="left_middle_finger_roll1_link" body2="left_middle_finger_yaw_link" />
+    <exclude body1="left_middle_finger_yaw_link" body2="left_middle_finger_roll2_link" />
+    <exclude body1="left_middle_finger_roll2_link" body2="left_middle_finger_roll3_link" />
+    <exclude body1="left_palm_link" body2="left_ring_finger_roll1_link" />
+    <exclude body1="left_ring_finger_roll1_link" body2="left_ring_finger_yaw_link" />
+    <exclude body1="left_ring_finger_yaw_link" body2="left_ring_finger_roll2_link" />
+    <exclude body1="left_ring_finger_roll2_link" body2="left_ring_finger_roll3_link" />
+    <exclude body1="left_palm_link" body2="left_little_finger_pitch_link" />
+    <exclude body1="left_little_finger_pitch_link" body2="left_little_finger_roll1_link" />
+    <exclude body1="left_little_finger_roll1_link" body2="left_little_finger_yaw_link" />
+    <exclude body1="left_little_finger_yaw_link" body2="left_little_finger_roll2_link" />
+    <exclude body1="left_little_finger_roll2_link" body2="left_little_finger_roll3_link" />
+    <exclude body1="left_palm_link" body2="left_thumb_roll_link" />
+    <exclude body1="left_palm_link" body2="left_thumb_yaw1_link" />
+    <exclude body1="left_palm_link" body2="left_little_finger_roll1_link" />
+    <exclude body1="left_palm_link" body2="left_index_finger_yaw_link" />
+    <exclude body1="left_palm_link" body2="left_ring_finger_yaw_link" />
+    <exclude body1="right_palm_link" body2="right_thumb_pitch_link" />
+    <exclude body1="right_thumb_pitch_link" body2="right_thumb_roll_link" />
+    <exclude body1="right_thumb_roll_link" body2="right_thumb_yaw1_link" />
+    <exclude body1="right_thumb_yaw1_link" body2="right_thumb_yaw2_link" />
+    <exclude body1="right_thumb_yaw2_link" body2="right_thumb_yaw3_link" />
+    <exclude body1="right_palm_link" body2="right_index_finger_roll1_link" />
+    <exclude body1="right_index_finger_roll1_link" body2="right_index_finger_yaw_link" />
+    <exclude body1="right_index_finger_yaw_link" body2="right_index_finger_roll2_link" />
+    <exclude body1="right_index_finger_roll2_link" body2="right_index_finger_roll3_link" />
+    <exclude body1="right_palm_link" body2="right_middle_finger_roll1_link" />
+    <exclude body1="right_middle_finger_roll1_link" body2="right_middle_finger_yaw_link" />
+    <exclude body1="right_middle_finger_yaw_link" body2="right_middle_finger_roll2_link" />
+    <exclude body1="right_middle_finger_roll2_link" body2="right_middle_finger_roll3_link" />
+    <exclude body1="right_palm_link" body2="right_ring_finger_roll1_link" />
+    <exclude body1="right_ring_finger_roll1_link" body2="right_ring_finger_yaw_link" />
+    <exclude body1="right_ring_finger_yaw_link" body2="right_ring_finger_roll2_link" />
+    <exclude body1="right_ring_finger_roll2_link" body2="right_ring_finger_roll3_link" />
+    <exclude body1="right_palm_link" body2="right_little_finger_pitch_link" />
+    <exclude body1="right_little_finger_pitch_link" body2="right_little_finger_roll1_link" />
+    <exclude body1="right_little_finger_roll1_link" body2="right_little_finger_yaw_link" />
+    <exclude body1="right_little_finger_yaw_link" body2="right_little_finger_roll2_link" />
+    <exclude body1="right_little_finger_roll2_link" body2="right_little_finger_roll3_link" />
+    <exclude body1="right_palm_link" body2="right_thumb_roll_link" />
+    <exclude body1="right_palm_link" body2="right_thumb_yaw1_link" />
+    <exclude body1="right_palm_link" body2="right_little_finger_roll1_link" />
+    <exclude body1="right_palm_link" body2="right_index_finger_yaw_link" />
+    <exclude body1="right_palm_link" body2="right_ring_finger_yaw_link" />
+  </contact>
+  <actuator>
+    <position name="left_thumb_pitch_ctrl" joint="left_thumb_pitch_joint" kp="2.0831181091014237" kv="0.11516270492318892" ctrlrange="-1.50412316 0.0341964670113" />
+    <position name="left_thumb_roll_ctrl" joint="left_thumb_roll_joint" kp="1.6223366490444158" kv="0.10423634282545916" ctrlrange="-1.44250004776 0.140329016645" />
+    <position name="left_thumb_yaw1_ctrl" joint="left_thumb_yaw1_joint" kp="1.9251894966289917" kv="0.08788164231410975" ctrlrange="-1.59017636592 0.0239804253545" />
+    <position name="left_thumb_yaw2_ctrl" joint="left_thumb_yaw2_joint" kp="2.2212071195934517" kv="0.08021215748275322" ctrlrange="-0.0974187573112 1.57137507686" />
+    <position name="left_thumb_yaw3_ctrl" joint="left_thumb_yaw3_joint" kp="2.122650542666548" kv="0.09652161877694439" ctrlrange="-0.111738094226 1.62971882214" />
+    <position name="left_index_finger_roll1_ctrl" joint="left_index_finger_roll1_joint" kp="2.1237321964347746" kv="0.10462149524020077" ctrlrange="-1.65438454025 0.0251223711055" />
+    <position name="left_index_finger_yaw_ctrl" joint="left_index_finger_yaw_joint" kp="1.9531513510057104" kv="0.09296630557743996" ctrlrange="-0.307984162618 0.308281268067" />
+    <position name="left_index_finger_roll2_ctrl" joint="left_index_finger_roll2_joint" kp="2.174123363910524" kv="0.08611388849817941" ctrlrange="-1.58371748009 0.00526623002781" />
+    <position name="left_index_finger_roll3_ctrl" joint="left_index_finger_roll3_joint" kp="2.388604724776348" kv="0.09143423124997666" ctrlrange="-1.61840150547 0.0832301826626" />
+    <position name="left_middle_finger_roll1_ctrl" joint="left_middle_finger_roll1_joint" kp="2.3029153013698944" kv="0.11500185168191626" ctrlrange="-1.57800003523 -0.0071697277422" />
+    <position name="left_middle_finger_yaw_ctrl" joint="left_middle_finger_yaw_joint" kp="2.025164126797946" kv="0.09400863526361404" ctrlrange="-0.372083005607 0.35720895252" />
+    <position name="left_middle_finger_roll2_ctrl" joint="left_middle_finger_roll2_joint" kp="1.682906178075259" kv="0.08316854260808025" ctrlrange="-1.61973977389 0.0167794911302" />
+    <position name="left_middle_finger_roll3_ctrl" joint="left_middle_finger_roll3_joint" kp="1.9336118970362945" kv="0.11791588274930263" ctrlrange="-1.55764014023 0.079831557259" />
+    <position name="left_ring_finger_roll1_ctrl" joint="left_ring_finger_roll1_joint" kp="1.7847453928380315" kv="0.07800717100001603" ctrlrange="-1.73762721538 0.0551483881669" />
+    <position name="left_ring_finger_yaw_ctrl" joint="left_ring_finger_yaw_joint" kp="1.8133200945302959" kv="0.08695035276670747" ctrlrange="-0.337600451697 0.35012145886" />
+    <position name="left_ring_finger_roll2_ctrl" joint="left_ring_finger_roll2_joint" kp="2.1657663447253217" kv="0.06999999999999999" ctrlrange="-1.55595138537 0.0407958740281" />
+    <position name="left_ring_finger_roll3_ctrl" joint="left_ring_finger_roll3_joint" kp="1.5732051755888208" kv="0.0842278451179905" ctrlrange="-1.58354275844 0.0758117011353" />
+    <position name="left_little_finger_pitch_ctrl" joint="left_little_finger_pitch_joint" kp="2.2369084988811934" kv="0.11486460869862657" ctrlrange="0.0188744487913 0.405063836375" />
+    <position name="left_little_finger_roll1_ctrl" joint="left_little_finger_roll1_joint" kp="2.401775671074452" kv="0.08565303324310264" ctrlrange="-1.75399774073 0.122619207207" />
+    <position name="left_little_finger_yaw_ctrl" joint="left_little_finger_yaw_joint" kp="2.2715818644695958" kv="0.11250210760520699" ctrlrange="-0.360280467855 0.31241520456" />
+    <position name="left_little_finger_roll2_ctrl" joint="left_little_finger_roll2_joint" kp="1.962773182536444" kv="0.11299338707187029" ctrlrange="-1.64130120525 0.023124075518" />
+    <position name="left_little_finger_roll3_ctrl" joint="left_little_finger_roll3_joint" kp="2.2047703917453902" kv="0.1008585099524014" ctrlrange="-1.59141565993 0.101993299144" />
+    <position name="right_thumb_pitch_ctrl" joint="right_thumb_pitch_joint" kp="2.0831181091014237" kv="0.11516270492318892" ctrlrange="-1.50412316 0.0341964670113" />
+    <position name="right_thumb_roll_ctrl" joint="right_thumb_roll_joint" kp="1.6223366490444158" kv="0.10423634282545916" ctrlrange="-1.44250004776 0.140329016645" />
+    <position name="right_thumb_yaw1_ctrl" joint="right_thumb_yaw1_joint" kp="1.9251894966289917" kv="0.08788164231410975" ctrlrange="-0.0239804253545 1.59017636592" />
+    <position name="right_thumb_yaw2_ctrl" joint="right_thumb_yaw2_joint" kp="2.2212071195934517" kv="0.08021215748275322" ctrlrange="-1.57137507686 0.0974187573112" />
+    <position name="right_thumb_yaw3_ctrl" joint="right_thumb_yaw3_joint" kp="2.122650542666548" kv="0.09652161877694439" ctrlrange="-1.62971882214 0.111738094226" />
+    <position name="right_index_finger_roll1_ctrl" joint="right_index_finger_roll1_joint" kp="2.1237321964347746" kv="0.10462149524020077" ctrlrange="-0.0251223711055 1.65438454025" />
+    <position name="right_index_finger_yaw_ctrl" joint="right_index_finger_yaw_joint" kp="1.9531513510057104" kv="0.09296630557743996" ctrlrange="-0.308281268067 0.307984162618" />
+    <position name="right_index_finger_roll2_ctrl" joint="right_index_finger_roll2_joint" kp="2.174123363910524" kv="0.08611388849817941" ctrlrange="-1.58371748009 0.00526623002781" />
+    <position name="right_index_finger_roll3_ctrl" joint="right_index_finger_roll3_joint" kp="2.388604724776348" kv="0.09143423124997666" ctrlrange="-1.61840150547 0.0832301826626" />
+    <position name="right_middle_finger_roll1_ctrl" joint="right_middle_finger_roll1_joint" kp="2.3029153013698944" kv="0.11500185168191626" ctrlrange="0.0071697277422 1.57800003523" />
+    <position name="right_middle_finger_yaw_ctrl" joint="right_middle_finger_yaw_joint" kp="2.025164126797946" kv="0.09400863526361404" ctrlrange="-0.35720895252 0.372083005607" />
+    <position name="right_middle_finger_roll2_ctrl" joint="right_middle_finger_roll2_joint" kp="1.682906178075259" kv="0.08316854260808025" ctrlrange="-1.61973977389 0.0167794911302" />
+    <position name="right_middle_finger_roll3_ctrl" joint="right_middle_finger_roll3_joint" kp="1.9336118970362945" kv="0.11791588274930263" ctrlrange="-1.55764014023 0.079831557259" />
+    <position name="right_ring_finger_roll1_ctrl" joint="right_ring_finger_roll1_joint" kp="1.7847453928380315" kv="0.07800717100001603" ctrlrange="-0.0551483881669 1.73762721538" />
+    <position name="right_ring_finger_yaw_ctrl" joint="right_ring_finger_yaw_joint" kp="1.8133200945302959" kv="0.08695035276670747" ctrlrange="-0.35012145886 0.337600451697" />
+    <position name="right_ring_finger_roll2_ctrl" joint="right_ring_finger_roll2_joint" kp="2.1657663447253217" kv="0.06999999999999999" ctrlrange="-1.55595138537 0.0407958740281" />
+    <position name="right_ring_finger_roll3_ctrl" joint="right_ring_finger_roll3_joint" kp="1.5732051755888208" kv="0.0842278451179905" ctrlrange="-1.58354275844 0.0758117011353" />
+    <position name="right_little_finger_pitch_ctrl" joint="right_little_finger_pitch_joint" kp="2.2369084988811934" kv="0.11486460869862657" ctrlrange="-0.405063836375 -0.0188744487913" />
+    <position name="right_little_finger_roll1_ctrl" joint="right_little_finger_roll1_joint" kp="2.401775671074452" kv="0.08565303324310264" ctrlrange="-1.75399774073 0.122619207207" />
+    <position name="right_little_finger_yaw_ctrl" joint="right_little_finger_yaw_joint" kp="2.2715818644695958" kv="0.11250210760520699" ctrlrange="-0.31241520456 0.360280467855" />
+    <position name="right_little_finger_roll2_ctrl" joint="right_little_finger_roll2_joint" kp="1.962773182536444" kv="0.11299338707187029" ctrlrange="-1.64130120525 0.023124075518" />
+    <position name="right_little_finger_roll3_ctrl" joint="right_little_finger_roll3_joint" kp="2.2047703917453902" kv="0.1008585099524014" ctrlrange="-1.59141565993 0.101993299144" />
+  </actuator>
+</mujoco>

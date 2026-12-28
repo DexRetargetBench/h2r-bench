@@ -1,0 +1,1775 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="vw_free_unitree_dex5s">
+  <mujoco>
+    <compiler meshdir="" balanceinertia="true" discardvisual="false" strippath="false" />
+  </mujoco>
+  <link name="world" />
+  <link name="left_root_1">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="left_x_joint" type="prismatic">
+    <parent link="world" />
+    <child link="left_root_1" />
+    <origin xyz="0 -0.15 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-5" upper="5" effort="1000" velocity="5" />
+  </joint>
+  <link name="left_root_2">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="left_y_joint" type="prismatic">
+    <parent link="left_root_1" />
+    <child link="left_root_2" />
+    <axis xyz="0 1 0" />
+    <limit lower="-5" upper="5" effort="1000" velocity="5" />
+  </joint>
+  <link name="left_root_3">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="left_z_joint" type="prismatic">
+    <parent link="left_root_2" />
+    <child link="left_root_3" />
+    <axis xyz="0 0 1" />
+    <limit lower="-5" upper="5" effort="1000" velocity="5" />
+  </joint>
+  <link name="left_root_4">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="left_roll_joint" type="revolute">
+    <parent link="left_root_3" />
+    <child link="left_root_4" />
+    <axis xyz="1 0 0" />
+    <limit lower="-6.2" upper="6.2" effort="1000" velocity="5" />
+  </joint>
+  <link name="left_root_5">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="left_pitch_joint" type="revolute">
+    <parent link="left_root_4" />
+    <child link="left_root_5" />
+    <axis xyz="0 1 0" />
+    <limit lower="-6.2" upper="6.2" effort="1000" velocity="5" />
+  </joint>
+  <joint name="left_yaw_joint" type="revolute">
+    <parent link="left_root_5" />
+    <child link="left_palm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.2" upper="6.2" effort="1000" velocity="5" />
+  </joint>
+  <link name="left_palm_link">
+    <inertial>
+      <origin xyz="-0.004815 0.053145 -0.000891" />
+      <mass value="0.212120676624303" />
+      <inertia ixx="0.00013616" iyy="0.00006075" izz="0.00017271" ixy="0.00001312" ixz="-0.00000206" iyz="0.00000864" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_palm_link.STL" />
+      </geometry>
+      <material name="left_palm_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_palm_silicone_link.STL" />
+      </geometry>
+      <material name="left_palm_silicone_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_palm_link.STL" />
+      </geometry>
+    </collision>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_palm_silicone_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="left_thumb_pitch_link">
+    <inertial>
+      <origin xyz="0.001304 -0.022183 0.000089" />
+      <mass value="0.02009503" />
+      <inertia ixx="0.00000234" iyy="8.8e-7" izz="0.00000223" ixy="-2e-8" ixz="-1e-8" iyz="2e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_pitch_link.STL" />
+      </geometry>
+      <material name="left_thumb_pitch_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_pitch_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_thumb_pitch_joint" type="revolute">
+    <parent link="left_palm_link" />
+    <child link="left_thumb_pitch_link" />
+    <origin xyz="-0.021171 0.039938 -7.5E-05" rpy="0 0 0.18325" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.50412316" upper="0.0341964670113" effort="1.39419956288" velocity="15.2" />
+  </joint>
+  <link name="left_thumb_roll_link">
+    <inertial>
+      <origin xyz="-0.016731 0.004064 0.000053" />
+      <mass value="0.01528851" />
+      <inertia ixx="9e-7" iyy="0.0000019" izz="0.00000177" ixy="-2.8e-7" ixz="-1.2e-7" iyz="-6e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_roll_link.STL" />
+      </geometry>
+      <material name="left_thumb_roll_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_roll_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_thumb_roll_joint" type="revolute">
+    <parent link="left_thumb_pitch_link" />
+    <child link="left_thumb_roll_link" />
+    <origin xyz="0.008 -0.015 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.44250004776" upper="0.140329016645" effort="1.33510048728" velocity="15.2" />
+  </joint>
+  <link name="left_thumb_yaw1_link">
+    <inertial>
+      <origin xyz="0.000881 -0.010081 -0.001957" />
+      <mass value="0.02394703" />
+      <inertia ixx="0.00000298" iyy="0.00000124" izz="0.00000319" ixy="1.8e-7" ixz="2e-8" iyz="-1.3e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw1_link.STL" />
+      </geometry>
+      <material name="left_thumb_yaw1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_silicone_yaw1_link.STL" />
+      </geometry>
+      <material name="left_thumb_silicone_yaw1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_thumb_yaw1_joint" type="revolute">
+    <parent link="left_thumb_roll_link" />
+    <child link="left_thumb_yaw1_link" />
+    <origin xyz="-0.03045 0.0015838 0.0079938" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.59017636592" upper="0.0239804253545" effort="1.39249911645" velocity="15.2" />
+  </joint>
+  <link name="left_thumb_yaw2_link">
+    <inertial>
+      <origin xyz="0.001363 -0.008772 -0.001976" />
+      <mass value="0.01620137" />
+      <inertia ixx="0.00000147" iyy="6.8e-7" izz="0.00000146" ixy="9e-8" ixz="2e-8" iyz="-5e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw2_link.STL" />
+      </geometry>
+      <material name="left_thumb_yaw2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_silicone_yaw2_link.STL" />
+      </geometry>
+      <material name="left_thumb_silicone_yaw2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_thumb_yaw2_joint" type="revolute">
+    <parent link="left_thumb_yaw1_link" />
+    <child link="left_thumb_yaw2_link" />
+    <origin xyz="0.0019821 0.03091 0.0015698" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.0974187573112" upper="1.57137507686" effort="0.713987641792" velocity="15.2" />
+  </joint>
+  <link name="left_thumb_yaw3_link">
+    <inertial>
+      <origin xyz="-0.001582 0.008253 -0.006996" />
+      <mass value="0.01680868" />
+      <inertia ixx="0.00000137" iyy="6.5e-7" izz="0.00000142" ixy="1.2e-7" ixz="-3e-8" iyz="5e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw3_link.STL" />
+      </geometry>
+      <material name="left_thumb_yaw3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_silicone_yaw3_link.STL" />
+      </geometry>
+      <material name="left_thumb_silicone_yaw3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_thumb_yaw3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_thumb_yaw3_joint" type="revolute">
+    <parent link="left_thumb_yaw2_link" />
+    <child link="left_thumb_yaw3_link" />
+    <origin xyz="0 0.026774 0.0012029" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.111738094226" upper="1.62971882214" effort="0.75" velocity="15.2" />
+  </joint>
+  <link name="left_thumb_fingertip" />
+  <joint name="left_thumb_fingertip_fixed" type="fixed">
+    <parent link="left_thumb_yaw3_link" />
+    <child link="left_thumb_fingertip" />
+    <origin xyz="0.00650545742518 0.0249198723647 -0.00589090160405" rpy="0 0 0" />
+  </joint>
+  <link name="left_index_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll1_link.STL" />
+      </geometry>
+      <material name="left_index_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="left_index_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_index_finger_roll1_joint" type="revolute">
+    <parent link="left_palm_link" />
+    <child link="left_index_finger_roll1_link" />
+    <origin xyz="-0.019777 0.078369 -0.000125" rpy="0 0 0.11345" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.65438454025" upper="0.0251223711055" effort="1.38806725382" velocity="15.2" />
+  </joint>
+  <link name="left_index_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_yaw_link.STL" />
+      </geometry>
+      <material name="left_index_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="left_index_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_index_finger_yaw_joint" type="revolute">
+    <parent link="left_index_finger_roll1_link" />
+    <child link="left_index_finger_yaw_link" />
+    <origin xyz="-0.008 0.01715 -0.00765" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.307984162618" upper="0.308281268067" effort="0.689008004098" velocity="15.2" />
+  </joint>
+  <link name="left_index_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll2_link.STL" />
+      </geometry>
+      <material name="left_index_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="left_index_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_index_finger_roll2_joint" type="revolute">
+    <parent link="left_index_finger_yaw_link" />
+    <child link="left_index_finger_roll2_link" />
+    <origin xyz="-0.00795 0.0268 0.00925" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.58371748009" upper="0.00526623002781" effort="0.75" velocity="15.2" />
+  </joint>
+  <link name="left_index_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll3_link.STL" />
+      </geometry>
+      <material name="left_index_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="left_index_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_index_finger_roll3_joint" type="revolute">
+    <parent link="left_index_finger_roll2_link" />
+    <child link="left_index_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.61840150547" upper="0.0832301826626" effort="0.738776475048" velocity="15.2" />
+  </joint>
+  <link name="left_index_fingertip" />
+  <joint name="left_index_fingertip_fixed" type="fixed">
+    <parent link="left_index_finger_roll3_link" />
+    <child link="left_index_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972507318" rpy="0 0 0" />
+  </joint>
+  <link name="left_middle_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll1_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_middle_finger_roll1_joint" type="revolute">
+    <parent link="left_palm_link" />
+    <child link="left_middle_finger_roll1_link" />
+    <origin xyz="0.00048394 0.090357 -0.000125" rpy="0 0 0.017453" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.57800003523" upper="-0.0071697277422" effort="1.46" velocity="15.2" />
+  </joint>
+  <link name="left_middle_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_yaw_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_middle_finger_yaw_joint" type="revolute">
+    <parent link="left_middle_finger_roll1_link" />
+    <child link="left_middle_finger_yaw_link" />
+    <origin xyz="-0.008 0.01715 -0.00765" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.372083005607" upper="0.35720895252" effort="0.75" velocity="15.2" />
+  </joint>
+  <link name="left_middle_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll2_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_middle_finger_roll2_joint" type="revolute">
+    <parent link="left_middle_finger_yaw_link" />
+    <child link="left_middle_finger_roll2_link" />
+    <origin xyz="-0.00795 0.0268 0.00925" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.61973977389" upper="0.0167794911302" effort="0.75" velocity="15.2" />
+  </joint>
+  <link name="left_middle_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll3_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="left_middle_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_middle_finger_roll3_joint" type="revolute">
+    <parent link="left_middle_finger_roll2_link" />
+    <child link="left_middle_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.55764014023" upper="0.079831557259" effort="0.645190657157" velocity="15.2" />
+  </joint>
+  <link name="left_middle_fingertip" />
+  <joint name="left_middle_fingertip_fixed" type="fixed">
+    <parent link="left_middle_finger_roll3_link" />
+    <child link="left_middle_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972507318" rpy="0 0 0" />
+  </joint>
+  <link name="left_ring_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll1_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_ring_finger_roll1_joint" type="revolute">
+    <parent link="left_palm_link" />
+    <child link="left_ring_finger_roll1_link" />
+    <origin xyz="0.020738 0.081102 -0.000125" rpy="0 0 -0.07854" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.73762721538" upper="0.0551483881669" effort="1.24154598089" velocity="15.2" />
+  </joint>
+  <link name="left_ring_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_yaw_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_ring_finger_yaw_joint" type="revolute">
+    <parent link="left_ring_finger_roll1_link" />
+    <child link="left_ring_finger_yaw_link" />
+    <origin xyz="-0.008 0.01715 -0.00765" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.337600451697" upper="0.35012145886" effort="0.613073096577" velocity="15.2" />
+  </joint>
+  <link name="left_ring_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll2_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_ring_finger_roll2_joint" type="revolute">
+    <parent link="left_ring_finger_yaw_link" />
+    <child link="left_ring_finger_roll2_link" />
+    <origin xyz="-0.00795 0.0268 0.00925" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.55595138537" upper="0.0407958740281" effort="0.678703376188" velocity="15.2" />
+  </joint>
+  <link name="left_ring_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.00789586989616795 0.00817468230017181 -0.00177918804502063" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll3_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="left_ring_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_ring_finger_roll3_joint" type="revolute">
+    <parent link="left_ring_finger_roll2_link" />
+    <child link="left_ring_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.58354275844" upper="0.0758117011353" effort="0.698448004759" velocity="15.2" />
+  </joint>
+  <link name="left_ring_fingertip" />
+  <joint name="left_ring_fingertip_fixed" type="fixed">
+    <parent link="left_ring_finger_roll3_link" />
+    <child link="left_ring_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972507318" rpy="0 0 0" />
+  </joint>
+  <link name="left_little_finger_pitch_link">
+    <inertial>
+      <origin xyz="0.010037 0.005856 0.001620" />
+      <mass value="0.05209523" />
+      <inertia ixx="0.00001269" iyy="0.00000448" izz="0.00001249" ixy="-0.00000158" ixz="7e-8" iyz="-9.9e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_pitch_link.STL" />
+      </geometry>
+      <material name="left_little_finger_pitch_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_pitch_link.STL" />
+      </geometry>
+      <material name="left_little_finger_silicone_pitch_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_pitch_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_little_finger_pitch_joint" type="revolute">
+    <parent link="left_palm_link" />
+    <child link="left_little_finger_pitch_link" />
+    <origin xyz="0.019219 0.043567 0.004425" rpy="-0.080065 0.69115 -0.12522" />
+    <axis xyz="0 -1 0" />
+    <limit lower="0.0188744487913" upper="0.405063836375" effort="0.692598903236" velocity="15.2" />
+  </joint>
+  <link name="left_little_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll1_link.STL" />
+      </geometry>
+      <material name="left_little_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="left_little_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_little_finger_roll1_joint" type="revolute">
+    <parent link="left_little_finger_pitch_link" />
+    <child link="left_little_finger_roll1_link" />
+    <origin xyz="0.016627 0.024029 0.0098028" rpy="0.16715 -0.67789 -0.16643" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.75399774073" upper="0.122619207207" effort="1.37416315098" velocity="15.2" />
+  </joint>
+  <link name="left_little_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_yaw_link.STL" />
+      </geometry>
+      <material name="left_little_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="left_little_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_little_finger_yaw_joint" type="revolute">
+    <parent link="left_little_finger_roll1_link" />
+    <child link="left_little_finger_yaw_link" />
+    <origin xyz="-0.008 0.01715 -0.00765" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.360280467855" upper="0.31241520456" effort="0.665999261349" velocity="15.2" />
+  </joint>
+  <link name="left_little_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll2_link.STL" />
+      </geometry>
+      <material name="left_little_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="left_little_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_little_finger_roll2_joint" type="revolute">
+    <parent link="left_little_finger_yaw_link" />
+    <child link="left_little_finger_roll2_link" />
+    <origin xyz="-0.00795 0.0268 0.00925" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.64130120525" upper="0.023124075518" effort="0.722127467712" velocity="15.2" />
+  </joint>
+  <link name="left_little_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll3_link.STL" />
+      </geometry>
+      <material name="left_little_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="left_little_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_little_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_little_finger_roll3_joint" type="revolute">
+    <parent link="left_little_finger_roll2_link" />
+    <child link="left_little_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.59141565993" upper="0.101993299144" effort="0.728482979678" velocity="15.2" />
+  </joint>
+  <link name="left_pinky_fingertip" />
+  <joint name="left_pinky_fingertip_fixed" type="fixed">
+    <parent link="left_little_finger_roll3_link" />
+    <child link="left_pinky_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972460751" rpy="0 0 0" />
+  </joint>
+  <link name="right_root_1">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="right_x_joint" type="prismatic">
+    <parent link="world" />
+    <child link="right_root_1" />
+    <origin xyz="0 0.15 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-5" upper="5" effort="1000" velocity="5" />
+  </joint>
+  <link name="right_root_2">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="right_y_joint" type="prismatic">
+    <parent link="right_root_1" />
+    <child link="right_root_2" />
+    <axis xyz="0 1 0" />
+    <limit lower="-5" upper="5" effort="1000" velocity="5" />
+  </joint>
+  <link name="right_root_3">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="right_z_joint" type="prismatic">
+    <parent link="right_root_2" />
+    <child link="right_root_3" />
+    <axis xyz="0 0 1" />
+    <limit lower="-5" upper="5" effort="1000" velocity="5" />
+  </joint>
+  <link name="right_root_4">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="right_roll_joint" type="revolute">
+    <parent link="right_root_3" />
+    <child link="right_root_4" />
+    <axis xyz="1 0 0" />
+    <limit lower="-6.2" upper="6.2" effort="1000" velocity="5" />
+  </joint>
+  <link name="right_root_5">
+    <inertial>
+      <mass value="1e-6" />
+      <inertia ixx="2e-12" iyy="2e-12" izz="2e-12" ixy="0" iyz="0" ixz="0" />
+    </inertial>
+  </link>
+  <joint name="right_pitch_joint" type="revolute">
+    <parent link="right_root_4" />
+    <child link="right_root_5" />
+    <axis xyz="0 1 0" />
+    <limit lower="-6.2" upper="6.2" effort="1000" velocity="5" />
+  </joint>
+  <joint name="right_yaw_joint" type="revolute">
+    <parent link="right_root_5" />
+    <child link="right_palm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.2" upper="6.2" effort="1000" velocity="5" />
+  </joint>
+  <link name="right_palm_link">
+    <inertial>
+      <origin xyz="0.00696745 0.05533136 -0.0019307" />
+      <mass value="0.16610693" />
+      <inertia ixx="0.00011803" iyy="5.527E-05" izz="0.00015585" ixy="-1.285E-05" ixz="4.3E-07" iyz="8.2E-07" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_palm_link.STL" />
+      </geometry>
+      <material name="right_palm_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_palm_silicone_link.STL" />
+      </geometry>
+      <material name="right_palm_silicone_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_palm_link.STL" />
+      </geometry>
+    </collision>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_palm_silicone_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="right_thumb_pitch_link">
+    <inertial>
+      <origin xyz="-0.001000 -0.022000 -0.000089" />
+      <mass value="0.02009503" />
+      <inertia ixx="0.00000234" iyy="8.8e-7" izz="0.00000222" ixy="2e-8" ixz="-1e-8" iyz="7e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_pitch_link.STL" />
+      </geometry>
+      <material name="right_thumb_pitch_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_pitch_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_thumb_pitch_joint" type="revolute">
+    <parent link="right_palm_link" />
+    <child link="right_thumb_pitch_link" />
+    <origin xyz="0.02120186975 0.03507660464 0" rpy="0 0 -0.183259801011" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.50412316" upper="0.0341964670113" effort="1.39419956288" velocity="11" />
+  </joint>
+  <link name="right_thumb_roll_link">
+    <inertial>
+      <origin xyz="0.016967 0.003931 0.001052" />
+      <mass value="0.01743225" />
+      <inertia ixx="0.000001" iyy="0.00000192" izz="0.00000178" ixy="2.9e-7" ixz="-3e-8" iyz="-2e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_roll_link.STL" />
+      </geometry>
+      <material name="right_thumb_roll_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_roll_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_thumb_roll_joint" type="revolute">
+    <parent link="right_thumb_pitch_link" />
+    <child link="right_thumb_roll_link" />
+    <origin xyz="-0.008 -0.01 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.44250004776" upper="0.140329016645" effort="1.33510048728" velocity="11" />
+  </joint>
+  <link name="right_thumb_yaw1_link">
+    <inertial>
+      <origin xyz="0.000881 0.010089 0.007203" />
+      <mass value="0.02393246" />
+      <inertia ixx="0.00000298" iyy="0.00000124" izz="0.00000318" ixy="-1.8e-7" ixz="-2e-8" iyz="-1.3e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw1_link.STL" />
+      </geometry>
+      <material name="right_thumb_yaw1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_silicone_yaw1_link.STL" />
+      </geometry>
+      <material name="right_thumb_silicone_yaw1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_thumb_yaw1_joint" type="revolute">
+    <parent link="right_thumb_roll_link" />
+    <child link="right_thumb_yaw1_link" />
+    <origin xyz="0.02895 0.0024159 -0.0078844" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.0239804253545" upper="1.59017636592" effort="1.39249911645" velocity="11" />
+  </joint>
+  <link name="right_thumb_yaw2_link">
+    <inertial>
+      <origin xyz="0.001363 0.008785 0.007218" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000147" iyy="6.8e-7" izz="0.00000146" ixy="-9e-8" ixz="-2e-8" iyz="-5e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw2_link.STL" />
+      </geometry>
+      <material name="right_thumb_yaw2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_silicone_yaw2_link.STL" />
+      </geometry>
+      <material name="right_thumb_silicone_yaw2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_thumb_yaw2_joint" type="revolute">
+    <parent link="right_thumb_yaw1_link" />
+    <child link="right_thumb_yaw2_link" />
+    <origin xyz="-0.0019821 0.030904 0.0016697" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.57137507686" upper="0.0974187573112" effort="0.713987641792" velocity="9.3" />
+  </joint>
+  <link name="right_thumb_yaw3_link">
+    <inertial>
+      <origin xyz="0.001580 0.008275 0.006994" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000138" iyy="6.5e-7" izz="0.00000142" ixy="-1.2e-7" ixz="-3e-8" iyz="-5e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw3_link.STL" />
+      </geometry>
+      <material name="right_thumb_yaw3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_silicone_yaw3_link.STL" />
+      </geometry>
+      <material name="right_thumb_silicone_yaw3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_thumb_yaw3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_thumb_yaw3_joint" type="revolute">
+    <parent link="right_thumb_yaw2_link" />
+    <child link="right_thumb_yaw3_link" />
+    <origin xyz="0 0.026753 0.0016023" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.62971882214" upper="0.111738094226" effort="0.75" velocity="9.3" />
+  </joint>
+  <link name="right_thumb_fingertip" />
+  <joint name="right_thumb_fingertip_fixed" type="fixed">
+    <parent link="right_thumb_yaw3_link" />
+    <child link="right_thumb_fingertip" />
+    <origin xyz="-0.00651972443157 0.0241003757868 0.0095440671075" rpy="0 0 0" />
+  </joint>
+  <link name="right_index_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll1_link.STL" />
+      </geometry>
+      <material name="right_index_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="right_index_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_index_finger_roll1_joint" type="revolute">
+    <parent link="right_palm_link" />
+    <child link="right_index_finger_roll1_link" />
+    <origin xyz="0.03579001732 0.07675116448 -5.000255929e-05" rpy="0 0 -0.113446401368" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.0251223711055" upper="1.65438454025" effort="1.38806725382" velocity="11" />
+  </joint>
+  <link name="right_index_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_yaw_link.STL" />
+      </geometry>
+      <material name="right_index_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="right_index_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_index_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_index_finger_yaw_joint" type="revolute">
+    <parent link="right_index_finger_roll1_link" />
+    <child link="right_index_finger_yaw_link" />
+    <origin xyz="-0.008 0.01715 -0.00765" rpy="0 0 0" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.308281268067" upper="0.307984162618" effort="0.689008004098" velocity="9.3" />
+  </joint>
+  <link name="right_index_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll2_link.STL" />
+      </geometry>
+      <material name="right_index_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="right_index_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_index_finger_roll2_joint" type="revolute">
+    <parent link="right_index_finger_yaw_link" />
+    <child link="right_index_finger_roll2_link" />
+    <origin xyz="-0.00795 0.02680000037 0.009249998924" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.58371748009" upper="0.00526623002781" effort="0.75" velocity="9.3" />
+  </joint>
+  <link name="right_index_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll3_link.STL" />
+      </geometry>
+      <material name="right_index_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="right_index_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_index_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_index_finger_roll3_joint" type="revolute">
+    <parent link="right_index_finger_roll2_link" />
+    <child link="right_index_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.61840150547" upper="0.0832301826626" effort="0.738776475048" velocity="9.3" />
+  </joint>
+  <link name="right_index_fingertip" />
+  <joint name="right_index_fingertip_fixed" type="fixed">
+    <parent link="right_index_finger_roll3_link" />
+    <child link="right_index_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972507318" rpy="0 0 0" />
+  </joint>
+  <link name="right_middle_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll1_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_middle_finger_roll1_joint" type="revolute">
+    <parent link="right_palm_link" />
+    <child link="right_middle_finger_roll1_link" />
+    <origin xyz="0.01642398767 0.09018000742 -5.000455661e-05" rpy="0 0 -0.0174532925186" />
+    <axis xyz="1 0 0" />
+    <limit lower="0.0071697277422" upper="1.57800003523" effort="1.46" velocity="11" />
+  </joint>
+  <link name="right_middle_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.007000" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_yaw_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_middle_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_middle_finger_yaw_joint" type="revolute">
+    <parent link="right_middle_finger_roll1_link" />
+    <child link="right_middle_finger_yaw_link" />
+    <origin xyz="-0.008 0.01714999969 -0.007650000684" rpy="0 0 0" />
+    <axis xyz="0 0 -0.999999999999999" />
+    <limit lower="-0.35720895252" upper="0.372083005607" effort="0.75" velocity="9.3" />
+  </joint>
+  <link name="right_middle_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll2_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_middle_finger_roll2_joint" type="revolute">
+    <parent link="right_middle_finger_yaw_link" />
+    <child link="right_middle_finger_roll2_link" />
+    <origin xyz="-0.00795 0.02680000037 0.00924999893" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.61973977389" upper="0.0167794911302" effort="0.75" velocity="9.3" />
+  </joint>
+  <link name="right_middle_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll3_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="right_middle_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_middle_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_middle_finger_roll3_joint" type="revolute">
+    <parent link="right_middle_finger_roll2_link" />
+    <child link="right_middle_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.55764014023" upper="0.079831557259" effort="0.645190657157" velocity="9.3" />
+  </joint>
+  <link name="right_middle_fingertip" />
+  <joint name="right_middle_fingertip_fixed" type="fixed">
+    <parent link="right_middle_finger_roll3_link" />
+    <child link="right_middle_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972507318" rpy="0 0 0" />
+  </joint>
+  <link name="right_ring_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll1_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/left_ring_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_ring_finger_roll1_joint" type="revolute">
+    <parent link="right_palm_link" />
+    <child link="right_ring_finger_roll1_link" />
+    <origin xyz="-0.003877607 0.08246026872 -5.000460455e-05" rpy="0 0 0.0785398163448" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.0551483881669" upper="1.73762721538" effort="1.24154598089" velocity="11" />
+  </joint>
+  <link name="right_ring_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_yaw_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_ring_finger_yaw_joint" type="revolute">
+    <parent link="right_ring_finger_roll1_link" />
+    <child link="right_ring_finger_yaw_link" />
+    <origin xyz="-0.008 0.01714999969 -0.007650000686" rpy="0 0 0" />
+    <axis xyz="0 0 -0.999999999999999" />
+    <limit lower="-0.35012145886" upper="0.337600451697" effort="0.613073096577" velocity="9.3" />
+  </joint>
+  <link name="right_ring_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll2_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_ring_finger_roll2_joint" type="revolute">
+    <parent link="right_ring_finger_yaw_link" />
+    <child link="right_ring_finger_roll2_link" />
+    <origin xyz="-0.00795 0.02680000037 0.009249998927" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.55595138537" upper="0.0407958740281" effort="0.678703376188" velocity="9.3" />
+  </joint>
+  <link name="right_ring_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll3_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="right_ring_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_ring_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_ring_finger_roll3_joint" type="revolute">
+    <parent link="right_ring_finger_roll2_link" />
+    <child link="right_ring_finger_roll3_link" />
+    <origin xyz="0.0002 0.0268 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.58354275844" upper="0.0758117011353" effort="0.698448004759" velocity="9.3" />
+  </joint>
+  <link name="right_ring_fingertip" />
+  <joint name="right_ring_fingertip_fixed" type="fixed">
+    <parent link="right_ring_finger_roll3_link" />
+    <child link="right_ring_fingertip" />
+    <origin xyz="0.00791717995231 0.0245783524884 0.00651972507318" rpy="0 0 0" />
+  </joint>
+  <link name="right_little_finger_pitch_link">
+    <inertial>
+      <origin xyz="-0.009190 0.005970 0.000744" />
+      <mass value="0.05391627" />
+      <inertia ixx="0.0000128" iyy="0.00000458" izz="0.00001266" ixy="0.000001" ixz="-3.8e-7" iyz="2.3e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_pitch_link.STL" />
+      </geometry>
+      <material name="right_little_finger_pitch_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_pitch_link.STL" />
+      </geometry>
+      <material name="right_little_finger_silicone_pitch_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_pitch_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_little_finger_pitch_joint" type="revolute">
+    <parent link="right_palm_link" />
+    <child link="right_little_finger_pitch_link" />
+    <origin xyz="-0.01818413098 0.04287367046 0.004499998567" rpy="-0.0800193733331 -0.690675517724 0.125217802138" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-0.405063836375" upper="-0.0188744487913" effort="0.692598903236" velocity="9.3" />
+  </joint>
+  <link name="right_little_finger_roll1_link">
+    <inertial>
+      <origin xyz="-0.008195 0.010409 -0.001819" />
+      <mass value="0.00583422" />
+      <inertia ixx="3.9e-7" iyy="3.8e-7" izz="4.4e-7" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll1_link.STL" />
+      </geometry>
+      <material name="right_little_finger_roll1_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_roll1_link.STL" />
+      </geometry>
+      <material name="right_little_finger_silicone_roll1_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll1_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_little_finger_roll1_joint" type="revolute">
+    <parent link="right_little_finger_pitch_link" />
+    <child link="right_little_finger_roll1_link" />
+    <origin xyz="-0.0043418 0.026899 -0.00016795" rpy="0.166560000001 0.676180000056 0.166020000006" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.75399774073" upper="0.122619207207" effort="1.37416315098" velocity="11" />
+  </joint>
+  <link name="right_little_finger_yaw_link">
+    <inertial>
+      <origin xyz="0.000027 0.008924 0.006036" />
+      <mass value="0.0170698" />
+      <inertia ixx="0.00000155" iyy="7.1e-7" izz="0.00000157" ixy="1e-8" ixz="0" iyz="4e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_yaw_link.STL" />
+      </geometry>
+      <material name="right_little_finger_yaw_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_yaw_link.STL" />
+      </geometry>
+      <material name="right_little_finger_silicone_yaw_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_yaw_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_little_finger_yaw_joint" type="revolute">
+    <parent link="right_little_finger_roll1_link" />
+    <child link="right_little_finger_yaw_link" />
+    <origin xyz="-0.008 0.0171512389 -0.007647221999" rpy="0 0 0" />
+    <axis xyz="0 0.00016197668772461 -0.999999986881776" />
+    <limit lower="-0.31241520456" upper="0.360280467855" effort="0.665999261349" velocity="9.3" />
+  </joint>
+  <link name="right_little_finger_roll2_link">
+    <inertial>
+      <origin xyz="0.007218 0.008785 -0.001363" />
+      <mass value="0.0161832" />
+      <inertia ixx="0.00000146" iyy="6.8e-7" izz="0.00000147" ixy="-5e-8" ixz="2e-8" iyz="9e-8" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll2_link.STL" />
+      </geometry>
+      <material name="right_little_finger_roll2_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_roll2_link.STL" />
+      </geometry>
+      <material name="right_little_finger_silicone_roll2_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll2_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_little_finger_roll2_joint" type="revolute">
+    <parent link="right_little_finger_yaw_link" />
+    <child link="right_little_finger_roll2_link" />
+    <origin xyz="-0.00795 0.02679850136 0.009254340854" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.64130120525" upper="0.023124075518" effort="0.722127467712" velocity="9.3" />
+  </joint>
+  <link name="right_little_finger_roll3_link">
+    <inertial>
+      <origin xyz="0.006994 0.008275 -0.001580" />
+      <mass value="0.01684498" />
+      <inertia ixx="0.00000142" iyy="6.5e-7" izz="0.00000138" ixy="-5e-8" ixz="3e-8" iyz="1.2e-7" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll3_link.STL" />
+      </geometry>
+      <material name="right_little_finger_roll3_link_visual">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_silicone_roll3_link.STL" />
+      </geometry>
+      <material name="right_little_finger_silicone_roll3_link_visual">
+        <color rgba="0.34 0.36 0.4 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="../../../_meshes/unitree_dex5s/meshes/right_little_finger_roll3_link_hull.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_little_finger_roll3_joint" type="revolute">
+    <parent link="right_little_finger_roll2_link" />
+    <child link="right_little_finger_roll3_link" />
+    <origin xyz="0.0002 0.02679999965 0" rpy="0 0 0" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.59141565993" upper="0.101993299144" effort="0.728482979678" velocity="9.3" />
+  </joint>
+  <link name="right_pinky_fingertip" />
+  <joint name="right_pinky_fingertip_fixed" type="fixed">
+    <parent link="right_little_finger_roll3_link" />
+    <child link="right_pinky_fingertip" />
+    <origin xyz="0.00791717995231 0.0245772952168 0.00652370711232" rpy="0 0 0" />
+  </joint>
+</robot>

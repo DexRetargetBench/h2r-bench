@@ -1,0 +1,5 @@
+# Unitree Dex5-S
+
+The meshes, joint axes and inertials come from Unitree's [Vision Teleop models](https://github.com/unitreerobotics/unitree_dex5s_vision_teleop/tree/0f03004a27989426322119fad9180624e1605288/assets/robots/unitree_dex5s) ([license](LICENSE.unitree_ros)). Each finger link has one collision hull including its silicone cover. The palm and its cover have separate hulls. The wrist frame is the palm frame, with a virtual carriage and free joint. Fixed fingertip markers lie midway around the pad arc.
+
+Both hands use the right-hand [Pen Spin fitted parameters](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/blob/0f39c6abad551d3d796b335b89b9449cfda1da9d/src/unitree_dex5s_pen_spin/assets/dex5s_sysid_v2.json) ([license](LICENSE.pen_spin)). Left joint limits follow the mirrored axes. This is an approximation for the left hand. The position servos use fitted stiffness, damping and torque limits. Passive dynamics use fitted armature, viscous friction and a constant sliding friction loss in place of the velocity-dependent Stribeck model.

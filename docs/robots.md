@@ -6,6 +6,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 | --- | --- | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0, set1-v0.5 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
 | `vw_free_wuji_hand2_2` | set1-v0.5 (in development) | `vw_free` | [Wuji Hand 2.2 with gloves](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) | 1 wrist pose joint + 20 finger joints |
+| `vw_free_unitree_dex5s` | set1-v0.5 (opt-in) | `vw_free` | [Unitree Dex5-S](../suites/_meshes/unitree_dex5s/ATTRIBUTION.md) | 1 wrist pose joint + 22 finger joints |
 
 ## Joint groups and control modes
 
@@ -49,6 +50,14 @@ the robot and its tasks new ids.
 The robot gives a wrist measurement frame (`wrist_frame_in_body`, a pose in the `wrist_body` frame) and joint membership, but no tracking points: a method chooses its own and does its own MANO calibration and IK. The URDFs expand each free wrist into three translations from the hand's zero position and three revolute joints (X-Y-Z); these are not protocol coordinates, so a method converts them to the wrist world pose before sending.
 
 ## Prepare and view
+
+Set `V04_SUITE` to a built v0.4 suite directory. To try Dex5-S on one demo, prepare a standalone task. It keeps the original demo and gets a new task ID outside the released suite.
+
+```bash
+ROBOT=$(h2r-bench prepare-robot suite_version=set1-v0.5 robot=vw_free_unitree_dex5s)
+h2r-bench prepare-task --demo "$V04_SUITE/demos/taco/seq_20231002_063" \
+  --robot "$ROBOT" --output runs/dex5s-taco-063
+```
 
 ```bash
 h2r-bench prepare-robot suite_version=v0.4                              # default robot

@@ -1,0 +1,11 @@
+fingers:
+  thumb: ['{side}_thumb_pitch_link', '{side}_thumb_roll_link', '{side}_thumb_yaw1_link', '{side}_thumb_yaw2_link', '{side}_thumb_yaw3_link',
+    '{side}_thumb_fingertip']
+  index: ['{side}_index_finger_roll1_link', '{side}_index_finger_yaw_link', '{side}_index_finger_roll2_link', '{side}_index_finger_roll3_link',
+    '{side}_index_fingertip']
+  middle: ['{side}_middle_finger_roll1_link', '{side}_middle_finger_yaw_link', '{side}_middle_finger_roll2_link', '{side}_middle_finger_roll3_link',
+    '{side}_middle_fingertip']
+  ring: ['{side}_ring_finger_roll1_link', '{side}_ring_finger_yaw_link', '{side}_ring_finger_roll2_link', '{side}_ring_finger_roll3_link',
+    '{side}_ring_fingertip']
+  pinky: ['{side}_little_finger_pitch_link', '{side}_little_finger_roll1_link', '{side}_little_finger_yaw_link', '{side}_little_finger_roll2_link',
+    '{side}_little_finger_roll3_link', '{side}_pinky_fingertip']

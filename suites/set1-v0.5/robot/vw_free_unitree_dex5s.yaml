@@ -1,0 +1,42 @@
+# Per-joint identified parameters are set in the MJCF.
+name: vw_free_unitree_dex5s
+hand_selection: all
+physics:
+  contact_friction: [1.0, 0.005, 0.0001]
+  position_actuator_overrides: {}
+  pose_servo:
+    translation: {kp: 300.0, dampratio: 1.0, mass: 2.0}
+    rotation: {kp: 20.0, dampratio: 1.0, inertia: 0.2}
+  actuator_ctrl_limited: true
+  collision_mesh_simplification: {enabled: true, maxhullvert: 64}
+  finger_joints: {kp: null, kv: null, dampratio: null, friction: null, damping: null, armature: null, max_torque_nm: null,
+    actgravcomp: null}
+hands:
+  left:
+    wrist_body: left_palm_link
+    wrist_frame_in_body: [0, 0, 0, 1, 0, 0, 0]
+    arm:
+      joints: [left_wrist_joint]
+      control: pose
+    fingers:
+      joints: [left_thumb_pitch_joint, left_thumb_roll_joint, left_thumb_yaw1_joint, left_thumb_yaw2_joint, left_thumb_yaw3_joint,
+        left_index_finger_roll1_joint, left_index_finger_yaw_joint, left_index_finger_roll2_joint, left_index_finger_roll3_joint,
+        left_middle_finger_roll1_joint, left_middle_finger_yaw_joint, left_middle_finger_roll2_joint, left_middle_finger_roll3_joint,
+        left_ring_finger_roll1_joint, left_ring_finger_yaw_joint, left_ring_finger_roll2_joint, left_ring_finger_roll3_joint,
+        left_little_finger_pitch_joint, left_little_finger_roll1_joint, left_little_finger_yaw_joint, left_little_finger_roll2_joint,
+        left_little_finger_roll3_joint]
+      control: position
+  right:
+    wrist_body: right_palm_link
+    wrist_frame_in_body: [0, 0, 0, 1, 0, 0, 0]
+    arm:
+      joints: [right_wrist_joint]
+      control: pose
+    fingers:
+      joints: [right_thumb_pitch_joint, right_thumb_roll_joint, right_thumb_yaw1_joint, right_thumb_yaw2_joint, right_thumb_yaw3_joint,
+        right_index_finger_roll1_joint, right_index_finger_yaw_joint, right_index_finger_roll2_joint, right_index_finger_roll3_joint,
+        right_middle_finger_roll1_joint, right_middle_finger_yaw_joint, right_middle_finger_roll2_joint, right_middle_finger_roll3_joint,
+        right_ring_finger_roll1_joint, right_ring_finger_yaw_joint, right_ring_finger_roll2_joint, right_ring_finger_roll3_joint,
+        right_little_finger_pitch_joint, right_little_finger_roll1_joint, right_little_finger_yaw_joint, right_little_finger_roll2_joint,
+        right_little_finger_roll3_joint]
+      control: position

@@ -6,12 +6,12 @@ hand_urdfs:
   left: left.urdf
   right: right.urdf
 files_sha256:
-  bimanual.urdf: ade1b567764205be1ba0ae16db379316be068590620eb91967773ed20b3b17ba
-  bimanual.xml: ab9d60c716b6dc80a7ec073e95ed34d9e754969ccff7481c01714ccc73075b9b
-  left.urdf: 5b1503d5849672cbfb4c36e94333235c70d434a4bb05b1aa96cb0c76ad76d16f
-  right.urdf: c52024e91049a35e1b2bda3893c60517429b70cb9dd45ba352e9e37d912162b3
+  bimanual.urdf: 8a79af42a31a337f65a15d421fc7613888364603bb0ffa4c66f941e2244aaa40
+  bimanual.xml: 9d5537799936cc623e5569bf724cbee8e10f8f534bebbd77e7190eaf26b3399e
+  left.urdf: 65092555115a1f693724f9311805f99ee230869b24357a9e2812d612f66e4cf5
+  right.urdf: 8aa1879d4e935a710a76c50ea99bf481e91d2d59dcaf2926aca2760869717c2d
 shared_files_sha256:
-  wuji_hand2_2/ATTRIBUTION.md: 4c8fcd6448e9cb7e8c64bb0b6234498efa22805ad26f3c3a2b0b5b98c5043fd0
+  wuji_hand2_2/ATTRIBUTION.md: af582522d9b50397ad69bbff652a3534ad59d0b5a8761445d4dbab8fe3078c26
   wuji_hand2_2/LICENSE.wuji: 38b27e3155e0c1c8d6f3e909e7a00359a302085dfd9ae963b52a91cbbe25afa3
   wuji_hand2_2/meshes/left/l_adductor_pollicis_cover.STL: d8704561e24d1eb23f6754a92a8ca9e609e79564c3ea9d694e1eaa6df2f78c12
   wuji_hand2_2/meshes/left/l_hypothenar_cover.STL: a7e852f4cbcc2044b2dd1d9d7db43b4386d0e90fbc8e464dbef98cf96a7bf821

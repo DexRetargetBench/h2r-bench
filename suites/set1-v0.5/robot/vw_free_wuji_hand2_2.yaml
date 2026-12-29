@@ -1,4 +1,4 @@
-# Finger gains in the MJCF use capped Base kp and explicit kv. See docs/robots.md.
+# The MJCF holds the finger gains, torque limits and armatures. See docs/robots.md.
 name: vw_free_wuji_hand2_2
 hand_selection: all
 physics:

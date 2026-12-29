@@ -39,10 +39,9 @@ The `physics` section of the robot configuration sets what the robot can do:
 
 The values are in the configuration file. Only these numeric values can be overridden when preparing a robot. Every robot body is gravity-compensated (`gravcomp="1"` in the model), so gravity acts on the objects but not on the robot.
 
-For Wuji, the [set1-v0.5 MJCF](../suites/set1-v0.5/robot/vw_free_wuji_hand2_2/bimanual.xml) sets each finger joint's
-`kp` to the lower of the MIT_V2 Base and corresponding Sharpa Wave values. It stores separate left and right
-`kv` values computed with the virtual wrists at `dampratio=0.9`. These gains replace the Stiffer gains described
-in the [source attribution](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md). Torque limits and armatures are unchanged.
+For Wuji in `set1-v0.5`, the finger gains are the vendor's MIT_V2 "Base" configuration, the torque limits are the
+firmware maximum, and the armatures are those of the vendor's model
+([sources](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md)).
 These finger parameters are provisional ([#16](https://github.com/DexRetargetBench/h2r-bench/issues/16)); a change gives
 the robot and its tasks new ids.
 

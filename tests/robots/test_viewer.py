@@ -3,7 +3,7 @@ import socket
 import numpy as np
 import pytest
 
-from h2r_bench.robots.viewer import RobotPose, geom_mesh, robot_package
+from h2r_bench.robots.viewer import RobotPose, geom_mesh, robot_package, start_pose
 
 mujoco = pytest.importorskip("mujoco")
 pytest.importorskip("trimesh")  # The viewer meshes geoms with trimesh.
@@ -36,6 +36,17 @@ def test_a_finger_slider_is_clipped_leaves_the_wrists_and_reset_restores(pose):
         np.testing.assert_allclose(orientation, before[side][1], atol=1e-12)
     pose.reset()
     assert pose.position("left_index_PIP") == initial
+
+
+def test_a_configured_start_pose_is_the_initial_pose_and_reset_returns_to_it(tmp_path):
+    robot = "dual_crx5ia_v2_sharpa_wave"
+    start = start_pose(robot)
+    pose = RobotPose(robot_package(suite_version="set4-v0.0", robot=robot, output_root=tmp_path), start)
+    pose.set({"right_J3": 0.0, "left_J1": 0.5})
+    pose.reset()
+    assert start and {c.name: pose.position(c.name) for c in pose.controls if pose.position(c.name)} == start
+    with pytest.raises(ValueError, match="no_such_joint"):
+        RobotPose(pose.package, {"no_such_joint": 0.0})
 
 
 def test_joint_axes_pass_through_each_anchor(pose):

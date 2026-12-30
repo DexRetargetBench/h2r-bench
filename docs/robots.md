@@ -60,7 +60,7 @@ h2r-bench prepare-robot --cfg job --resolve suite_version=v0.4          # print 
 
 The command prints the package directory, by default under `runs/preprocess/robots/`. The same configuration and model files give the same `robot_id` in every suite version and on every machine. `prepare-suite` accepts the same physics overrides for all selected robots, e.g. `robot.physics.command_delay_s.arm=0.1` for set4. `prepare-task` combines a robot with a demo ([formats](formats.md)).
 
-`view-robot` shows a robot in Viser (extras `mujoco` and `viser`), with a slider per scalar joint and a drag handle per wrist pose. With `Simulate` checked, the robot alone follows these targets in plain MuJoCo; this shows the servo response but is not evaluation.
+`view-robot` shows a robot in Viser (extras `mujoco` and `viser`), with a slider per scalar joint and a drag handle per wrist pose. It starts from the robot's `start_pose` in [view_placement.yaml](../conf/view_placement.yaml), if any. With `Simulate` checked, the robot alone follows these targets in plain MuJoCo; this shows the servo response but is not evaluation.
 
 ```bash
 h2r-bench view-robot --suite-version v0.4                     # prepares a temporary package

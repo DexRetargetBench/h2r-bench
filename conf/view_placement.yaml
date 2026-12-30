@@ -11,7 +11,7 @@ ik:
   position_tolerance_m: 0.01
   rotation_tolerance_deg: 10.0
   contact_depth_m: 0.002    # arm links penetrating the table, floor, supports or objects deeper than this
-# Per robot, the joint positions (rad) the IK starts from; other joints start at zero.
+# Per robot, the joint positions (rad) the IK and `view-robot` start from; other joints start at zero.
 start_pose:
   dual_crx5ia_v2_sharpa_wave:  # the robot_assets home pose: palms facing each other above the table
     left_J4: -1.5707963267948966

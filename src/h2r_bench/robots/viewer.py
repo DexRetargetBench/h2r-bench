@@ -73,11 +73,15 @@ class JointControl:
 
 
 class RobotPose:
-    """Joint positions of one robot package and the kinematic quantities the viewer draws."""
+    """Joint positions of one robot package and the kinematic quantities the viewer draws.
 
-    def __init__(self, package):
+    `start` gives initial positions of scalar joints by name (joint units); the others start at zero.
+    """
+
+    def __init__(self, package, start=None):
         import mujoco
 
+        start = start or {}
         self.package = package
         self.model = mujoco.MjModel.from_xml_path(str(package.mjcf))
         self.data = mujoco.MjData(self.model)
@@ -99,14 +103,16 @@ class RobotPose:
                     lower, upper = (float(v) for v in joint.range)
                 else:
                     lower, upper = -UNLIMITED[units[name]], UNLIMITED[units[name]]
-                initial = float(np.clip(self.model.qpos0[joint.qposadr[0]], lower, upper))
+                initial = float(np.clip(start.get(name, self.model.qpos0[joint.qposadr[0]]), lower, upper))
                 self.controls.append(JointControl(name, side, group, units[name], lower, upper, initial))
         self.by_name = {control.name: control for control in self.controls}
+        if unknown := set(start) - set(self.by_name):
+            raise ValueError(f"Start pose names joints robot {package.name} does not have: {sorted(unknown)}")
         self.targets, self.pose_targets, self.velocity = {}, {}, set()  # Servo targets while simulating.
         self.reset()
 
     def reset(self):
-        """Every scalar joint at its zero (clipped to its limits), every pose joint at its model zero pose."""
+        """Every scalar joint at its initial position, every pose joint at its model zero pose."""
         for name in self.poses:
             address = self.model.joint(name).qposadr[0]
             self.data.qpos[address:address + 7] = self.model.qpos0[address:address + 7]
@@ -237,7 +243,9 @@ class RobotViewer:
         self.simulating = server.gui.add_checkbox(
             "Simulate", False, hint="Sliders and handles become servo targets; the robot alone is stepped in plain "
                                     "MuJoCo at 300 Hz in real time (not the evaluation's UniSim scene)")
-        self.reset = server.gui.add_button("Reset to initial pose", hint="Each joint at its zero, clipped to its limits")
+        self.reset = server.gui.add_button(
+            "Reset to initial pose", hint="The robot's start pose if configured, otherwise each joint at its zero, "
+                                          "clipped to its limits")
         self.sliders, self.readouts = {}, {}
         folders = [("robot", "base", "Base"), ("robot", "body", "Body")]
         folders += [(side, group, f"{side.capitalize()} {group}") for side in package.hands for group in ("arm", "fingers")]
@@ -402,6 +410,15 @@ def robot_package(path=None, *, suite_version=None, robot=None, hands=None, outp
                                             "output_root": str(output_root)}))
 
 
+def start_pose(robot):
+    """The start pose of a robot by name (joint positions in rad), empty when none is configured."""
+    from omegaconf import OmegaConf
+
+    from ..config import config_directory
+
+    return dict(OmegaConf.load(config_directory() / "view_placement.yaml").start_pose.get(robot, {}))
+
+
 def serve(path=None, *, suite_version=None, robot=None, hands=None, host="127.0.0.1", port=11112):
     """Serve one package or task directory, or a suite version's robot prepared into a temporary directory."""
     import viser
@@ -410,8 +427,8 @@ def serve(path=None, *, suite_version=None, robot=None, hands=None, host="127.0.
         raise ValueError("Give either a package or task directory, or a suite version with a robot and its hands")
     # The compiled model stays in memory, so a temporary package is removed before serving.
     with tempfile.TemporaryDirectory(prefix="h2r-view-robot-") as temporary:
-        pose = RobotPose(robot_package(path, suite_version=suite_version, robot=robot, hands=hands,
-                                       output_root=temporary))
+        package = robot_package(path, suite_version=suite_version, robot=robot, hands=hands, output_root=temporary)
+        pose = RobotPose(package, start_pose(package.name))
     server = viser.ViserServer(host=host, port=port)
     try:
         RobotViewer(server, pose)

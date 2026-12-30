@@ -5,7 +5,7 @@ Robots belong to a [suite version](suites/README.md): each has a configuration `
 | Robot | Version | Arm | Hand | Per hand |
 | --- | --- | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | v0.1, v0.2, v0.4, set3-v0.0, set1-v0.5 | `vw_free`: virtual wrist, one free joint from the world | [Sharpa Wave](../suites/_meshes/sharpa_wave/IMPORT.md) | 1 wrist pose joint + 22 finger joints |
-| `vw_free_wuji_hand2_2` | set1-v0.5 (in development) | `vw_free` | [Wuji Hand 2.2 with gloves](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) | 1 wrist pose joint + 20 finger joints |
+| `vw_free_wuji_hand2_2` | set1-v0.5 | `vw_free` | [Wuji Hand 2.2 with gloves](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md) | 1 wrist pose joint + 20 finger joints |
 
 ## Joint groups and control modes
 
@@ -40,10 +40,8 @@ The `physics` section of the robot configuration sets what the robot can do:
 The values are in the configuration file. Only these numeric values can be overridden when preparing a robot. Every robot body is gravity-compensated (`gravcomp="1"` in the model), so gravity acts on the objects but not on the robot.
 
 For Wuji in `set1-v0.5`, the finger gains are the vendor's MIT_V2 "Base" configuration, the torque limits are the
-firmware maximum, and the armatures are those of the vendor's model
+firmware maximum (4/3 of the limits in the "Base" configuration), and the armatures are those of the vendor's model
 ([sources](../suites/_meshes/wuji_hand2_2/ATTRIBUTION.md)).
-These finger parameters are provisional ([#16](https://github.com/DexRetargetBench/h2r-bench/issues/16)); a change gives
-the robot and its tasks new ids.
 
 The robot gives a wrist measurement frame (`wrist_frame_in_body`, a pose in the `wrist_body` frame) and joint membership, but no tracking points: a method chooses its own and does its own MANO calibration and IK. The URDFs expand each free wrist into three translations from the hand's zero position and three revolute joints (X-Y-Z); these are not protocol coordinates, so a method converts them to the wrist world pose before sending.
 

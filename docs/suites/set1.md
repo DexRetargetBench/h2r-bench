@@ -6,13 +6,9 @@ feasible. The [leaderboard](../evaluation/leaderboard.md) uses version `v0.4`. H
 
 ## Content
 
-The released versions use `vw_free_sharpa_wave`. The development version [`set1-v0.5`](../../suites/set1-v0.5/suite/default.yaml)
+Versions up to `v0.4` use `vw_free_sharpa_wave`. [`set1-v0.5`](../../suites/set1-v0.5/suite/default.yaml)
 pairs each demonstration with both Sharpa Wave and Wuji Hand 2.2 Glove on [free-floating wrists](../robots.md),
-giving 50 tasks per robot.
-
-`set1-v0.5` is for testing only. The finger gains of the Wuji hand are provisional
-([#16](https://github.com/DexRetargetBench/h2r-bench/issues/16)), so the robot and task ids of Wuji will change.
-Do not compare results across task ids; the leaderboard uses `v0.4`.
+giving 50 tasks per robot. Results of different robots are not compared.
 
 The default suite (`suite/default.yaml`) holds the `included` sequences of
 `suites/<version>/preprocess/<dataset>/sequences.yaml`:
@@ -31,6 +27,7 @@ The example suite (`suite=examples`) is one TACO sequence and needs only TACO an
 
 | Version | Released | `suite_id` | Changes |
 | --- | --- | --- | --- |
+| `set1-v0.5` | 2026-12-30, tag `suite/set1-v0.5` | `b811011429d6a113559260c9c819c959de66a8e6d3610a68fd47d3882e241fa8` | Second robot `vw_free_wuji_hand2_2`, 100 tasks in total; Newton iteration limit 100 instead of 20; table heights of the ARCTIC phone and four HOT3D sequences (keyboard, mustard bottle, vegetable model, juice carton) adjusted by up to 3.9 mm |
 | `v0.4` | 2026-12-07, tag `suite/v0.4`; leaderboard | `069350517d35ebd8b951ccd6208c2d1b7d50494222e3fc004338dbaca2e21c07` | MuJoCo default contact friction `[1.0, 0.005, 0.0001]` for objects, table, supports and robot (`condim: 4`, so rolling friction does not act); ARCTIC waffle iron `s04-waffleiron_use_02` instead of `s09-waffleiron_use_02`; ARCTIC phone hinge friction loss 0.1 Nm instead of 0.025; ids are the same on every machine |
 | `v0.2` | 2026-12-06, tag `suite/v0.2` | `197443ec8a2dd6e60f90636c328e353254f37d50a1caf470bc9094ce22fa6e36` | Finger targets clipped to the joint ranges of the robot model (`actuator_ctrl_limited: true`) |
 | `v0.1` | 2026-12-04, tag `suite/v0.1` | `fcb932dd0360a96bb3ac9256dcf93695a87962e2f7c705a501b0921c7041044f` | First release; finger targets beyond the joint ranges executed as given |
@@ -62,7 +59,7 @@ environment; `check-suite` tells whether you hold the released tasks. The ids of
 of the built files, which differ between processors, so for them `check-suite` may report different tasks on your
 machine although they are the same.
 
-For the development version, use the same data roots and choose either both robots or just Wuji.
+`set1-v0.5` uses the same data roots. Build both robots, or only one under its own suite name:
 
 ```bash
 h2r-bench prepare-suite suite_version=set1-v0.5

@@ -8,7 +8,8 @@ feasible. The [leaderboard](../evaluation/leaderboard.md) uses version `v0.4`. H
 
 The released versions use `vw_free_sharpa_wave`. The development version [`set1-v0.5`](../../suites/set1-v0.5/suite/default.yaml)
 pairs each demonstration with both Sharpa Wave and Wuji Hand 2.2 Glove on [free-floating wrists](../robots.md),
-giving 50 tasks per robot.
+giving 50 tasks per robot by default. The [Unitree Dex5-S preset](../../suites/set1-v0.5/suite/dex5s.yaml)
+uses the same 50 demonstrations with Dex5-S alone.
 
 `set1-v0.5` is for testing only. The finger gains of the Wuji hand are provisional
 ([#16](https://github.com/DexRetargetBench/h2r-bench/issues/16)), so the robot and task ids of Wuji will change.
@@ -62,11 +63,12 @@ environment; `check-suite` tells whether you hold the released tasks. The ids of
 of the built files, which differ between processors, so for them `check-suite` may report different tasks on your
 machine although they are the same.
 
-For the development version, use the same data roots and choose either both robots or just Wuji.
+For the development version, use the same data roots. Choose the default pair, Wuji alone or Unitree Dex5-S alone.
 
 ```bash
 h2r-bench prepare-suite suite_version=set1-v0.5
 h2r-bench prepare-suite suite_version=set1-v0.5 'suite.robots=[vw_free_wuji_hand2_2]' suite.name=h2r_suite_set1-v0.5_wuji
+h2r-bench prepare-suite suite_version=set1-v0.5 suite=dex5s
 ```
 
 Without the registration datasets ARCTIC and HOT3D, drop them and give the subset its own name, so that it is not

@@ -51,17 +51,12 @@ The robot gives a wrist measurement frame (`wrist_frame_in_body`, a pose in the 
 
 ## Prepare and view
 
-Set `V04_SUITE` to a built v0.4 suite directory. To try Dex5-S on one demo, prepare a standalone task. It keeps the original demo and gets a new task ID outside the released suite.
-
-```bash
-ROBOT=$(h2r-bench prepare-robot suite_version=set1-v0.5 robot=vw_free_unitree_dex5s)
-h2r-bench prepare-task --demo "$V04_SUITE/demos/taco/seq_20231002_063" \
-  --robot "$ROBOT" --output runs/dex5s-taco-063
-```
+For Unitree Dex5-S, use the [Set 1 v0.5 build instructions](suites/set1.md#build) to prepare all 50 tasks with the fitted finger dynamics.
 
 ```bash
 h2r-bench prepare-robot suite_version=v0.4                              # default robot
 h2r-bench prepare-robot suite_version=set1-v0.5 robot=vw_free_wuji_hand2_2
+h2r-bench prepare-robot suite_version=set1-v0.5 robot=vw_free_unitree_dex5s
 h2r-bench prepare-robot suite_version=v0.4 robot=vw_free_sharpa_wave \
   robot.physics.pose_servo.translation.kp=400                           # with an override
 h2r-bench prepare-robot --cfg job --resolve suite_version=v0.4          # print the configuration only

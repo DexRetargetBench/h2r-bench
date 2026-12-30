@@ -1,0 +1,6 @@
+defaults:
+  - default
+  - _self_
+
+name: h2r_suite_set1-v0.5_dex5s
+robots: [vw_free_unitree_dex5s]

@@ -141,7 +141,7 @@ Releases and the dashboard are described in [docs/evaluation/README.md](docs/eva
 
 | Task set | Latest version | Tasks | Datasets |
 | --- | --- | --- | --- |
-| [Set 1: 50 diverse and challenging tasks](docs/suites/set1.md) | `v0.4` (leaderboard) | 50 | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
+| [Set 1: 50 diverse and challenging tasks](docs/suites/set1.md) | `set1-v0.5`; leaderboard `v0.4` | 50 per robot | ARCTIC, OakInk2, HOT3D, TACO, DexterHand |
 | [Set 3: Dexify's large-scale tasks](docs/suites/set3.md) | `set3-v0.1` | 10,037 | DexCanvas, TACO, HOT3D, OakInk2, HRDexDB |
 
 You build a suite from the raw datasets; each set's page lists the data it needs, how to build it and how to check
